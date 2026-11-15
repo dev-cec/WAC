@@ -122,3 +122,12 @@ pas corriger ; ce qui n'a pas été examiné.
   dossier de validation (FR, EN) : chaque famille et ses deux sources ;
   guide des tests : les formes du contexte dans `hostile_input_test`
   (24 contrôles, 46 000 entrées).
+- 2026-11-15 : cycle `win11-test` sur le code revu (`907b9dcc`) : 318 ✅,
+  0 ❌, aucune demi-paire isolée dans les 120 JSON. Documentation de la
+  validation et des tests commitée (`cfb3a15a`).
+- 2026-11-15 : **5.1.0 publiée à la demande de l'utilisateur** (« push et
+  tag avec release notes ») : version portée par `bump-version.sh --minor`
+  (`4d53b240`), master poussé, tag `5.1.0` sur `4d53b240`, release GitHub
+  avec les binaires, `SHA256SUMS` (vérifié) et les PDF. Reste après la
+  publication : le cycle du contrôleur de domaine `srv2025-test` et un
+  dernier cycle client, sur le binaire publié.
