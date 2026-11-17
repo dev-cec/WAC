@@ -4548,7 +4548,15 @@ def check_dhcp_database(folder, leases, report):
             return ".".join(str((value >> shift) & 0xFF) for shift in (24, 16, 8, 0))
         independent = {dotted(row) for row in rows}
     read = {l.get("Address") for l in leases}
-    report(independent and independent <= read,
+    if not independent:
+        # A database whose rows are all still in its transaction logs (a new
+        # server: measured on srv2025-test, 2026-11-17): dissect reads the file
+        # without replaying them, WAC replays them. The server's own listing,
+        # checked above, is then the independent reference.
+        print(f"  ⏭️  dhcp.mdb: dissect reads no ClientTable row — its rows are still in the transaction logs, "
+              f"which dissect does not replay; WAC's {len(read)} lease(s) confronted with the server's listing")
+        return
+    report(independent <= read,
            f"dhcp.mdb: the {len(independent)} ClientTable row(s) dissect reads are among WAC's {len(read)}",
            f"dhcp.mdb: dissect reads {sorted(independent)}, WAC {sorted(read, key=str)}")
 

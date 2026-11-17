@@ -131,3 +131,17 @@ pas corriger ; ce qui n'a pas été examiné.
   avec les binaires, `SHA256SUMS` (vérifié) et les PDF. Reste après la
   publication : le cycle du contrôleur de domaine `srv2025-test` et un
   dernier cycle client, sur le binaire publié.
+- 2026-11-17 : cycle du contrôleur de domaine `srv2025-test` (DNS, DHCP,
+  Hyper-V, autorité de certification, serveurs web) sur le binaire publié :
+  371 ✅, 2 ❌, les neuf contrôles du contexte verts (AD, DNS, DHCP et IIS
+  compris), aucune demi-paire isolée dans les 120 JSON. Les deux échecs,
+  expliqués :
+  - le bail témoin `192.0.2.151`, posé deux minutes avant la collecte,
+    n'était pas encore écrit sur le disque par le serveur DHCP ; cycle
+    `--only=dhcp_server` vingt minutes après : les deux baux trouvés, client,
+    hôte et échéance comme le serveur les donne ;
+  - **défaut du contrôle, corrigé** : dissect lit `dhcp.mdb` sans rejouer
+    ses journaux de transactions ; sur un serveur neuf, toutes les lignes y
+    sont encore, dissect n'en lit aucune, et le contrôle exigeait au moins
+    une ligne. Il est désormais sauté avec sa raison, la liste du serveur
+    restant la référence indépendante.
