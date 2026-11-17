@@ -10,6 +10,7 @@ var consigne_8h =
     [ "ExhibitStoreAddFingerprint", "consigne_8h.html#af69ede93fe083f34a2a5f7728b35e06e", null ],
     [ "ExhibitStoreCheckLocation", "consigne_8h.html#ac7c990e675e55b36529d931af2ef06fd", null ],
     [ "ExhibitStoreCheckWorkingSpace", "consigne_8h.html#af9ebfdc7c12fb3138f2bd49effd413ba", null ],
+    [ "ExhibitStoreCollectedFile", "consigne_8h.html#aa1ef7a96a4c458e43a4318b6326c47ed", null ],
     [ "ExhibitStoreCurrent", "consigne_8h.html#a5f4b7691e1b746dee019ea72e94ffa3a", null ],
     [ "exhibitStoreFolder", "consigne_8h.html#a1129c4bdeff39121c0ed5c72be8e7252", null ],
     [ "ExhibitStoreFreeSpace", "consigne_8h.html#ad9c067276db577f8eb0c52df71620dc7", null ],

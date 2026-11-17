@@ -1,5 +1,7 @@
 var NAVTREEINDEX15 =
 {
+"structQuarantineEntry.html#aba6605fecafd418debc80ce98b79142a":[1,0,257,3],
+"structQuarantineField.html":[1,0,258],
 "structQuarantineField.html#a0aa4e5f660f5cbce782fd55d166c59ed":[1,0,258,0],
 "structQuarantineField.html#a870af9bcd3b5e7c80170cb9adcf5cb97":[1,0,258,1],
 "structQuarantineResource.html":[1,0,259],
@@ -247,7 +249,5 @@ var NAVTREEINDEX15 =
 "structRuns.html#a4e548488a4c98b07248d884720207a47":[1,0,287,3],
 "structRuns.html#a894681f9d1e81a19e7a91fb2da9fbec8":[1,0,287,2],
 "structRuns.html#a93f69405ea59102d78b12ea7e0fa86ff":[1,0,287,1],
-"structRuns.html#acfd69fc28aac7b095a40e89ddc62d0e3":[1,0,287,0],
-"structSPS.html":[1,0,322],
-"structSPS.html#a2964f1af975b1fe92cc89aa51cd4bf96":[1,0,322,6]
+"structRuns.html#acfd69fc28aac7b095a40e89ddc62d0e3":[1,0,287,0]
 };

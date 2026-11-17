@@ -1,5 +1,7 @@
 var NAVTREEINDEX5 =
 {
+"globals_func_d.html":[2,1,1,3],
+"globals_func_e.html":[2,1,1,4],
 "globals_func_f.html":[2,1,1,5],
 "globals_func_g.html":[2,1,1,6],
 "globals_func_h.html":[2,1,1,7],
@@ -247,7 +249,5 @@ var NAVTREEINDEX5 =
 "main_8cpp.html#a523d1e43e5b8b1d64df50286f9b4c5e1":[2,0,0,157,11],
 "main_8cpp.html#a67bbc3b881262c0cf72741a0266efcbb":[2,0,0,157,24],
 "main_8cpp.html#a6fa7f1d05238966f7cd1751cf2a70d8a":[2,0,0,157,1],
-"main_8cpp.html#a7469ddfe4b7e187a905b6ea5d3bf4067":[2,0,0,157,31],
-"main_8cpp.html#a77935dd9c527137a0547e653510b4b89":[2,0,0,157,12],
-"main_8cpp.html#a9608061026fdc57178c24546b4396b82":[2,0,0,157,0]
+"main_8cpp.html#a7469ddfe4b7e187a905b6ea5d3bf4067":[2,0,0,157,31]
 };

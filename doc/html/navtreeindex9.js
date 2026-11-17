@@ -1,5 +1,7 @@
 var NAVTREEINDEX9 =
 {
+"structArchiveFileContent.html#af3e4c284f506e95d236435d098a8aff1":[1,0,11,5],
+"structArtefactEntry.html":[1,0,12],
 "structArtefactEntry.html#a2741462bf42034d383ae95abe2351813":[1,0,12,0],
 "structArtefactEntry.html#a2aee086d65942aeccd4f21b78686ef49":[1,0,12,5],
 "structArtefactEntry.html#a5545d1b46b5f147b2da6d080f4200e8b":[1,0,12,1],
@@ -247,7 +249,5 @@ var NAVTREEINDEX9 =
 "structBootPartition.html#ab6a148445cb1d34798ea4e2ac3014b07":[1,0,50,3],
 "structBootPartition.html#ad4a68e17e954e421f874b02435fa7e15":[1,0,50,0],
 "structBootPartition.html#ad7216a98847412dd875b57b3da47f30d":[1,0,50,5],
-"structBootPartition.html#adb0437c4e6803f11f8addd919707a52b":[1,0,50,1],
-"structCarvedFile.html":[1,0,52],
-"structCarvedFile.html#a264d0e392ecb0c6a0e59620a3bbd2966":[1,0,52,2]
+"structBootPartition.html#adb0437c4e6803f11f8addd919707a52b":[1,0,50,1]
 };

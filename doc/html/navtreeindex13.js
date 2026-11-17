@@ -1,5 +1,7 @@
 var NAVTREEINDEX13 =
 {
+"structIntuneLogEntry.html#a8c485bacb14ac0a1a1a3f241fab2d71f":[1,0,175,1],
+"structIntuneLogEntry.html#ab4452bb251e58c028efbfbefce4e12be":[1,0,175,11],
 "structIntuneLogEntry.html#ac1c7bbc20efb09cd0370151525f5bc51":[1,0,175,5],
 "structIntuneLogEntry.html#ad588146e61338f9370e865c5307c44e5":[1,0,175,9],
 "structIntuneLogEntry.html#adbcc56c45aedf4681dd46e4986c3348f":[1,0,175,2],
@@ -247,7 +249,5 @@ var NAVTREEINDEX13 =
 "structMuicache.html#a1564e040d1070bc415898d611496aa77":[1,0,210,1],
 "structMuicache.html#a4a410c185199ddb48554ad7fb544c584":[1,0,210,5],
 "structMuicache.html#aacb9d27d216c09371a87f556a0d3e9e1":[1,0,210,0],
-"structMuicache.html#abed6011f68c058969a2e864108402242":[1,0,210,6],
-"structMuicache.html#ad18520c39dc4b05028409e321382db0f":[1,0,210,3],
-"structMuicache.html#ad3ed036a874c41c17857f7eae46e1592":[1,0,210,2]
+"structMuicache.html#abed6011f68c058969a2e864108402242":[1,0,210,6]
 };

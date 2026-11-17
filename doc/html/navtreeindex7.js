@@ -1,5 +1,7 @@
 var NAVTREEINDEX7 =
 {
+"raw__hive_8cpp.html#ab0f5ca400aaa1626345f2f1bf4b7f5fa":[2,0,0,203,1],
+"raw__hive_8cpp.html#ac62ab7e9783b47f29b324ab001678edd":[2,0,0,203,0],
 "raw__hive_8cpp.html#ac775e0840700d18e5aa6df7cdd50b351":[2,0,0,203,26],
 "raw__hive_8cpp.html#acc8af4f01e18e78112f44f8c57b3954c":[2,0,0,203,21],
 "raw__hive_8cpp.html#ad801b2e2058553205dfe1025af42e251":[2,0,0,203,15],
@@ -247,7 +249,5 @@ var NAVTREEINDEX7 =
 "sessions_8h.html#a537c97417c764813c7c5217d69c7412f":[2,0,0,263,3],
 "sessions_8h_source.html":[2,0,0,263],
 "setupapi__log_8cpp.html":[2,0,0,264],
-"setupapi__log_8cpp.html#a0eaa6ae76f78570b5a26b2cf9d1309ed":[2,0,0,264,1],
-"setupapi__log_8cpp.html#ae7610cb938b767c77c460dbbfe848d9d":[2,0,0,264,0],
-"setupapi__log_8h.html":[2,0,0,265]
+"setupapi__log_8cpp.html#a0eaa6ae76f78570b5a26b2cf9d1309ed":[2,0,0,264,1]
 };

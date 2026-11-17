@@ -1,5 +1,7 @@
 var NAVTREEINDEX12 =
 {
+"structExplorerInput.html#a9a2c47421b1860f7a973faae4f4f7476":[1,0,129,1],
+"structExplorerInput.html#ab5ea5b4341117b2d455aecccb1e107f4":[1,0,129,4],
 "structExplorerInput.html#aedb2b9b58e00cf98e5903c8213f2c73f":[1,0,129,2],
 "structExplorerInput.html#afe981aedfab4eea8b68a551dc820f471":[1,0,129,5],
 "structExplorerRecentDoc.html":[1,0,130],
@@ -247,7 +249,5 @@ var NAVTREEINDEX12 =
 "structIntuneLogEntry.html#a0ff59726b8cc47e8f257518f76d227b8":[1,0,175,7],
 "structIntuneLogEntry.html#a3eeb1ee375fb5b7f3d0e10219cb675c9":[1,0,175,4],
 "structIntuneLogEntry.html#a54bc70afd62d9a98a24df3fdc6217060":[1,0,175,0],
-"structIntuneLogEntry.html#a61b768d0ec1e17a2dd6f33071fa8754d":[1,0,175,10],
-"structIntuneLogEntry.html#a8c485bacb14ac0a1a1a3f241fab2d71f":[1,0,175,1],
-"structIntuneLogEntry.html#ab4452bb251e58c028efbfbefce4e12be":[1,0,175,11]
+"structIntuneLogEntry.html#a61b768d0ec1e17a2dd6f33071fa8754d":[1,0,175,10]
 };

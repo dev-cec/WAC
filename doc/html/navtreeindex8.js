@@ -1,5 +1,7 @@
 var NAVTREEINDEX8 =
 {
+"setupapi__log_8cpp.html#ae7610cb938b767c77c460dbbfe848d9d":[2,0,0,264,0],
+"setupapi__log_8h.html":[2,0,0,265],
 "setupapi__log_8h.html#a0eaa6ae76f78570b5a26b2cf9d1309ed":[2,0,0,265,3],
 "setupapi__log_8h.html#ae7610cb938b767c77c460dbbfe848d9d":[2,0,0,265,2],
 "setupapi__log_8h_source.html":[2,0,0,265],
@@ -247,7 +249,5 @@ var NAVTREEINDEX8 =
 "structArchiveFileContent.html#adeaf21700275f6813c8f21e6dd454bd3":[1,0,11,11],
 "structArchiveFileContent.html#ae49757caacda8dec6dd21fa70ebceb1e":[1,0,11,8],
 "structArchiveFileContent.html#ae5469f6aa92eb4cdb6efede8be0c5dea":[1,0,11,2],
-"structArchiveFileContent.html#af0e6dd4153e0866e22598caa839db075":[1,0,11,1],
-"structArchiveFileContent.html#af3e4c284f506e95d236435d098a8aff1":[1,0,11,5],
-"structArtefactEntry.html":[1,0,12]
+"structArchiveFileContent.html#af0e6dd4153e0866e22598caa839db075":[1,0,11,1]
 };

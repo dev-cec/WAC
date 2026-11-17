@@ -29,7 +29,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">WAC (Windows Artefacts Collector)<span id="projectnumber">&#160;5.1.0</span>
+   <div id="projectname">WAC (Windows Artefacts Collector)<span id="projectnumber">&#160;5.2.0</span>
    </div>
    <div id="projectbrief">Artefact collector for Windows 10 and later</div>
   </td>
@@ -131,6 +131,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a83f5e85d37dc2f3d62c500471046e7b3" id="r_a83f5e85d37dc2f3d62c500471046e7b3"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83f5e85d37dc2f3d62c500471046e7b3">exhibitPathContained</a> (const std::wstring &amp;relative)</td></tr>
 <tr class="memitem:a3b79ccd3f5d997668e6ae371176efee0" id="r_a3b79ccd3f5d997668e6ae371176efee0"><td class="memItemLeft" align="right" valign="top">HRESULT&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b79ccd3f5d997668e6ae371176efee0">ExhibitStoreLoad</a> (<a class="el" href="structExhibitStoreCheck.html">ExhibitStoreCheck</a> &amp;<a class="el" href="long__path__test_8cpp.html#a5f7767918ef4f9b2837319ccbbd1ae99">check</a>)</td></tr>
 <tr class="memitem:a658885cea2e09b14156aaefecfb662f2" id="r_a658885cea2e09b14156aaefecfb662f2"><td class="memItemLeft" align="right" valign="top">const std::map&lt; std::wstring, <a class="el" href="structStoredExhibit.html">StoredExhibit</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a658885cea2e09b14156aaefecfb662f2">ExhibitStoreIndex</a> ()</td></tr>
+<tr class="memitem:aa1ef7a96a4c458e43a4318b6326c47ed" id="r_aa1ef7a96a4c458e43a4318b6326c47ed"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1ef7a96a4c458e43a4318b6326c47ed">ExhibitStoreCollectedFile</a> (const std::wstring &amp;sourcePath)</td></tr>
 <tr class="memitem:a1d81cf6fbf82e5322d1974fc1518c20f" id="r_a1d81cf6fbf82e5322d1974fc1518c20f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d81cf6fbf82e5322d1974fc1518c20f">ExhibitSourceTimes</a> (const std::wstring &amp;workingCopy, FILETIME &amp;created, FILETIME &amp;modified, FILETIME &amp;accessed)</td></tr>
 <tr class="memitem:ac840ed3dd3458e6a329084ac1146e121" id="r_ac840ed3dd3458e6a329084ac1146e121"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac840ed3dd3458e6a329084ac1146e121">ExhibitStoreHolds</a> (const std::wstring &amp;storedPath)</td></tr>
 <tr class="memitem:a5f4b7691e1b746dee019ea72e94ffa3a" id="r_a5f4b7691e1b746dee019ea72e94ffa3a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f4b7691e1b746dee019ea72e94ffa3a">ExhibitStoreCurrent</a> (const std::wstring &amp;sourcePath, <a class="el" href="structRawHiveExtraction.html">RawHiveExtraction</a> &amp;stored)</td></tr>
@@ -381,6 +382,30 @@ or a drive / stream ":"). A forged manifest could otherwise have files elsewhere
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>ERROR_SUCCESS, or ERROR_DISK_FULL with the figures logged </dd></dl>
+
+</div>
+</div>
+<a id="aa1ef7a96a4c458e43a4318b6326c47ed" name="aa1ef7a96a4c458e43a4318b6326c47ed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1ef7a96a4c458e43a4318b6326c47ed">&#9670;&#160;</a></span>ExhibitStoreCollectedFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::wstring ExhibitStoreCollectedFile </td>
+          <td>(</td>
+          <td class="paramtype">const std::wstring &amp;</td>          <td class="paramname"><span class="paramname"><em>sourcePath</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The file of the examined machine <span class="tt">sourcePath</span> as the collection holds it: its WORKING copy, relative to the output folder ("working\C\Windows\…"), written as <span class="tt">File</span> in a Context (<a class="el" href="context_8cpp.html" title="The linking context of a record (see context.h).">context.cpp</a>) so that a reader of the collection — WAE — opens what WAC collected of it, as text, in hexadecimal or as strings, without a manifest to read (the exhibit store is never read by anyone but its verifier). WHY RELATIVE. The collection is moved — from the key to the analyst's machine — and its folder renamed; the relation to its own root stays. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sourcePath</td><td>the file as a Context names it ("C:\…", contextPath) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the relative path; "" when the content was not stored (a Microsoft binary fingerprinted only, a failed reading) or the file was not collected </dd></dl>
 
 </div>
 </div>

@@ -1,5 +1,7 @@
 var NAVTREEINDEX11 =
 {
+"structDetectionField.html#a2009b70a1d8cd278a62319ded3029af5":[1,0,93,0],
+"structDetectionField.html#a5b4fe9ce7b0717a41cd31989876720cd":[1,0,93,2],
 "structDetectionField.html#aaa21bfd5cd17a119a3245020edac3552":[1,0,93,1],
 "structDetectionField.html#ac3fcdfe52d2482b07c5f6258bac4b930":[1,0,93,3],
 "structDetectionProperty.html":[1,0,94],
@@ -247,7 +249,5 @@ var NAVTREEINDEX11 =
 "structExhibitStoreCheck.html#af42cfd710cbd6ed12ebe442cd8cdc12c":[1,0,128,4],
 "structExplorerInput.html":[1,0,129],
 "structExplorerInput.html#a060546f0f3793bfb2727eb44b9ddfc01":[1,0,129,3],
-"structExplorerInput.html#a2b0287a6bc4eb6a5c7fe527539d582c6":[1,0,129,0],
-"structExplorerInput.html#a9a2c47421b1860f7a973faae4f4f7476":[1,0,129,1],
-"structExplorerInput.html#ab5ea5b4341117b2d455aecccb1e107f4":[1,0,129,4]
+"structExplorerInput.html#a2b0287a6bc4eb6a5c7fe527539d582c6":[1,0,129,0]
 };

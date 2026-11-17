@@ -1,5 +1,7 @@
 var NAVTREEINDEX14 =
 {
+"structMuicache.html#ad18520c39dc4b05028409e321382db0f":[1,0,210,3],
+"structMuicache.html#ad3ed036a874c41c17857f7eae46e1592":[1,0,210,2],
 "structMuicache.html#ae5c88de2364db6b8c7ff044cbc7a66de":[1,0,210,4],
 "structMuicaches.html":[1,0,211],
 "structMuicaches.html#a6e738361ffb7f1e716ed741b3feae16c":[1,0,211,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX14 =
 "structQuarantineEntry.html#a97741a0ef9fd93cec3252c2458ce28b0":[1,0,257,2],
 "structQuarantineEntry.html#aa1917990ff2a7ab2cae7a679ca99e761":[1,0,257,5],
 "structQuarantineEntry.html#aa5c5854393ff48ca5d88fd946496450a":[1,0,257,4],
-"structQuarantineEntry.html#aa953bbcd08dbb2097dedc54c7268b8f5":[1,0,257,0],
-"structQuarantineEntry.html#aba6605fecafd418debc80ce98b79142a":[1,0,257,3],
-"structQuarantineField.html":[1,0,258]
+"structQuarantineEntry.html#aa953bbcd08dbb2097dedc54c7268b8f5":[1,0,257,0]
 };

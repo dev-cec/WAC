@@ -1,5 +1,7 @@
 var NAVTREEINDEX18 =
 {
+"structUsbstors.html#a8db49a85aca68f8604cca00b453b974d":[1,0,364,3],
+"structUsbstors.html#abde3d8cf5d7c2fb5bdc38735c0b20d83":[1,0,364,2],
 "structUsbstors.html#afb55356472816f5e65c00313aaeb4fcd":[1,0,364,0],
 "structUser.html":[1,0,365],
 "structUser.html#a02688b041ba63f1399a38adb8ac8504c":[1,0,365,2],
@@ -247,7 +249,5 @@ var NAVTREEINDEX18 =
 "structWebInstallation.html#a5832b82faaf489321408524c4a402d02":[1,0,396,2],
 "structWebInstallation.html#a7839d4c5e3ef798a134c512fcff7331c":[1,0,396,1],
 "structWebInstallation.html#ad031374301afbf170dc46b54055a18e4":[1,0,396,5],
-"structWebInstallation.html#af97ab8a59f0703e75c514bb3609c7ed2":[1,0,396,4],
-"structWebInstallation.html#afdfb11931f9430771398773a9d1bfe41":[1,0,396,0],
-"structWebServiceEntry.html":[1,0,398]
+"structWebInstallation.html#af97ab8a59f0703e75c514bb3609c7ed2":[1,0,396,4]
 };
