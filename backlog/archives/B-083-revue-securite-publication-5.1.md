@@ -2,7 +2,7 @@
 
 | Statut | Priorité | Effort |
 |---|---|---|
-| en cours | P1 | fort |
+| fait (4d53b240, tag 5.1.0) | P1 | fort |
 
 ## Pourquoi
 Demande de l'utilisateur (2026-11-14) : la prochaine version de WAC, celle
@@ -145,3 +145,13 @@ pas corriger ; ce qui n'a pas été examiné.
     sont encore, dissect n'en lit aucune, et le contrôle exigeait au moins
     une ligne. Il est désormais sauté avec sa raison, la liste du serveur
     restant la référence indépendante.
+- 2026-11-17 : dernier cycle `win11-test` sur le binaire publié : 315 ✅,
+  0 ❌. **Rapport** : examinés — secrets de l'historique, dépendances,
+  cppcheck, code ajouté depuis `5.0.0` (code mort, copier-coller, résultats
+  d'appels), entrées hostiles (formes du contexte, bases d'inventaire),
+  chaînes invalides dans tous les JSON, exécution sur la machine examinée,
+  secrets prélevés par le contexte. Constats : copier-coller (faible),
+  dossier d'innocuité incomplet (faible), validation et tests muets sur le
+  contexte (moyen), sept avertissements de cppcheck dans du code antérieur
+  (dont deux lectures non alignées), un contrôle DHCP du harnais faux ; tous
+  corrigés. Non examiné : rien du périmètre. Close.

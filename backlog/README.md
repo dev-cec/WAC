@@ -78,11 +78,11 @@ L'étude B-078 (faite, archivée) a arrêté le schéma, validé par l'utilisate
 le 2026-11-14 : le socle B-079, puis une fiche par famille d'artefacts
 (B-085 à B-094), et la revue avec la publication en dernier (B-083).
 Les fiches B-079 à B-082 et B-084 à B-094, validées par l'utilisateur le
-2026-11-15, sont closes et archivées ; reste B-083.
+2026-11-15, sont closes et archivées ; B-083 aussi, la 5.1.0 publiée le
+2026-11-15 (tag sur `4d53b240`).
 
 | Fiche | Sujet | Statut | Priorité | Effort |
 |---|---|---|---|---|
-| [B-083](B-083-revue-securite-publication-5.1.md) | Revue de code et de sécurité, puis publication de la 5.1.0 (en dernier) | en cours | P1 | fort |
 
 ## Réalisé
 
