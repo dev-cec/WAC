@@ -151,6 +151,15 @@ int wmain(int argc, wchar_t** argv){
 	check(copies == before.size(), "every file copied ("
 	         + std::to_string(copies) + "/" + std::to_string(before.size()) + ")");
 
+	// --- 2b. the collected file a Context names: its working copy, relative --
+	for (const std::wstring& name : hiveNames){
+		const std::wstring file = ExhibitStoreCollectedFile(L"C:\\WINDOWS\\System32\\config\\" + name);   // case aside
+		check(file.compare(0, 8, L"working\\") == 0 && std::filesystem::exists(std::filesystem::path(conf._outputDir) / file, ec),
+		      narrow(name) + ": its collected file is its working copy, relative (" + narrow(file) + ")");
+	}
+	check(ExhibitStoreCollectedFile(L"C:\\Windows\\not-collected.exe").empty(), "a file not collected names no collected file");
+	check(ExhibitStoreCollectedFile(L"").empty(), "an empty path names no collected file");
+
 	// --- 3. replay, which must touch ONLY the working copy ----------------
 	for (const std::wstring& name : hiveNames){
 		const std::wstring target = pathUnder(workingFolder(),

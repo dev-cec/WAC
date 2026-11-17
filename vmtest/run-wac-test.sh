@@ -695,8 +695,33 @@ fetch_results() {
   fi
 }
 
+# Fetches EVERY file WAC collected beside its JSON — the working copies
+# (working/), an e-mail's body and attachments (emails/), the RDP and thumbnail
+# exports… —, never the exhibit store: the records name them by a relative
+# File (WAC 5.2.0), and WAE imports and shows them (its backlog, E-023). Read
+# from the key's image on the host, read-only (7z), once Windows has written
+# its cache to the key: through the guest agent, the 13 000 files of a
+# Windows 11 working copy (3.3 GB) would take hours.
+#   $1 folder in the VM (under $WACDIR)   $2 folder on the host
+fetch_collected() {
+  local name="$1" host="$2" tmp count
+  $QGA run -- powershell.exe -NoProfile -Command "Write-VolumeCache -DriveLetter $KIT_LETTER" >/dev/null 2>&1 \
+    || $QGA run --shell "fsutil volume flush $KIT_LETTER: >nul 2>&1 & exit /b 0" >/dev/null 2>&1 || true
+  tmp="$(mktemp -d)"
+  if 7z x -y -o"$tmp" "$KIT_IMG" "wac/$name/*" -r '-xr!exhibits' >/dev/null 2>&1 && [[ -d "$tmp/wac/$name" ]]; then
+    # The sub-folders only: the top holds the JSON, fetched above, and the harness's own files.
+    rsync -a --exclude='/exhibits/' --include='/*/***' --exclude='/*' "$tmp/wac/$name/" "$host/"
+    count=$(find "$tmp/wac/$name" -mindepth 2 -type f | wc -l)
+    echo "   + $count collected file(s) (working copies, e-mail files…), exhibits left out"
+  else
+    echo "   ⚠️ the collected files were not read from the key's image"
+  fi
+  rm -rf "$tmp"
+}
+
 echo "== 5. Fetch of the JSON files == ($(date +%H:%M:%S))"
 fetch_results out "$OUTPUT"
+fetch_collected out "$OUTPUT"
 
 # References read by Windows itself, for the cross-checks of check-json.py:
 # the MountedDevices values through the live registry API (WAC reads them in
@@ -1055,6 +1080,7 @@ if [[ $SPLIT -eq 1 ]]; then
   fi
   $QGA run --shell "del /q $VMDIR\\exhibit-reads.txt $VMDIR\\exhibit-read-audit.ps1 >nul 2>&1 & exit /b 0" >/dev/null 2>&1 || true
   fetch_results split "$SPLIT_OUT"
+  fetch_collected split "$SPLIT_OUT"
   cp -r "$OUTPUT/reference" "$SPLIT_OUT/"
   # The copies Windows lists after THIS collection: it may have deleted the
   # oldest since the first one (VolSnap 33; Windows 7, measured).

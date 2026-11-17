@@ -240,6 +240,14 @@ const std::map<std::wstring, StoredExhibit>& ExhibitStoreIndex() {
 	return index;
 }
 
+std::wstring ExhibitStoreCollectedFile(const std::wstring& sourcePath) {
+	if (sourcePath.empty()) return std::wstring();
+	const std::map<std::wstring, StoredExhibit>& index = ExhibitStoreIndex();
+	const auto found = index.find(toLower(sourcePath));
+	if (found == index.end() || !found->second.contentStored || found->second.workingFile.empty()) return std::wstring();
+	return pathBelow(found->second.workingFile, conf._outputDir);   // "working\\…"
+}
+
 void ExhibitStoreSummary(size_t* exhibits, size_t* failures, unsigned long long* bytes) {
 	size_t count = 0, failed = 0;
 	unsigned long long total = 0;

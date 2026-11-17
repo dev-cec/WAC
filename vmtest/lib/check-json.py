@@ -512,6 +512,7 @@ def cross_checks(folder):
     found += guarded(check_context_devices, folder)
     found += guarded(check_context_network, folder)
     found += guarded(check_context_traces, folder)
+    found += guarded(check_context_files, folder)
     found += guarded(check_no_lone_surrogates, folder)
     found += guarded(check_prefetch_mft_references, folder)
     found += guarded(check_cited_fingerprints, folder)
@@ -6143,6 +6144,61 @@ def contexts(folder, name):
         lists = [v for v in d.values() if isinstance(v, list)] if isinstance(d, dict) else []
         rows = lists[0] if lists else []
     return [(r, r.get("Context") or {}) for r in rows if isinstance(r, dict)]
+
+
+def check_context_files(folder):
+    """The collected file a Context names (WAC 5.2.0): every File of a
+    Context's file — subject, related, process, parent, evidence — is the
+    relative path of a working copy the collection holds: relative, never
+    climbing out, never in the exhibit store, with its Path beside it, and
+    present among the files fetched from the key (fetch_collected). A
+    Prefetch's Evidence names its .pf so: the family is not empty.
+    """
+    if not os.path.isdir(os.path.join(folder, "working")):
+        print("  ⏭️  no working copy fetched: the Context's collected files not checked")
+        return 0
+    wrong, named, prefetch = [], 0, 0
+    # Windows' file names ignore case: the JSON says System32 where the
+    # folder WAC created is system32, the first spelling met.
+    held = set()
+    for root, _, names in os.walk(os.path.join(folder, "working")):
+        for n in names:
+            held.add(os.path.relpath(os.path.join(root, n), folder).replace(os.sep, "\\").lower())
+    def objects(c):
+        yield c.get("Subject")
+        yield from (c.get("Related") or [])
+        yield (c.get("Actor") or {}).get("Process")
+        yield (c.get("How") or {}).get("Parent")
+        yield c.get("Evidence")
+    for name in sorted(n for n in os.listdir(folder) if n.endswith(".json")):
+        try:
+            rows = contexts(folder, name)
+        except Exception:   # a file another check reports
+            continue
+        for _, c in rows:
+            for o in objects(c):
+                if not isinstance(o, dict) or "File" not in o:
+                    continue
+                named += 1
+                f = o["File"]
+                parts = f.split("\\") if isinstance(f, str) else []
+                if (not isinstance(f, str) or not f or ":" in f or f.startswith("\\") or ".." in parts
+                        or any(p.lower() == "exhibits" for p in parts) or parts[0] != "working"):
+                    wrong.append(f"{name}: File {f!r} not a relative working copy")
+                elif not o.get("Path"):
+                    wrong.append(f"{name}: File {f} without its Path")
+                elif f.lower() not in held:
+                    wrong.append(f"{name}: File {f} not in the collection")
+                if name == "prefetchs.json" and o is c.get("Evidence"):
+                    prefetch += 1
+    has_prefetch = os.path.exists(os.path.join(folder, "prefetchs.json"))
+    if has_prefetch and prefetch == 0:
+        wrong.append("no Prefetch's Evidence names its collected .pf")
+    ok = not wrong
+    print(f"  {'✅' if ok else '❌'} Context's collected files: {named} File(s), each a working copy the collection holds"
+          f"{f', {prefetch} Prefetch evidence' if has_prefetch else ''}"
+          + ("" if ok else f": {len(wrong)} wrong, {wrong[:3]}"))
+    return 0 if ok else 1
 
 
 def check_context_volumes(folder):

@@ -250,6 +250,20 @@ struct StoredExhibit {
  *  @return the index */
 const std::map<std::wstring, StoredExhibit>& ExhibitStoreIndex();
 
+/*! The file of the examined machine `sourcePath` as the collection holds it:
+ *  its WORKING copy, relative to the output folder ("working\C\Windows\…"),
+ *  written as `File` in a Context (context.cpp) so that a reader of the
+ *  collection — WAE — opens what WAC collected of it, as text, in hexadecimal
+ *  or as strings, without a manifest to read (the exhibit store is never read
+ *  by anyone but its verifier).
+ *  WHY RELATIVE. The collection is moved — from the key to the analyst's
+ *  machine — and its folder renamed; the relation to its own root stays.
+ *  @param sourcePath the file as a Context names it ("C:\…", contextPath)
+ *  @return the relative path; "" when the content was not stored (a
+ *          Microsoft binary fingerprinted only, a failed reading) or the file
+ *          was not collected */
+std::wstring ExhibitStoreCollectedFile(const std::wstring& sourcePath);
+
 /*! Timestamps of the SOURCE file of a working copy, as the raw reading
  *  recorded them ($STANDARD_INFORMATION, in the manifest).
  *

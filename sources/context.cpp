@@ -8,6 +8,7 @@
 #include "tools.h"
 #include "account_names.h"
 #include "binaires.h"
+#include "consigne.h"
 #include "user_shell_folders.h"
 
 namespace {
@@ -23,6 +24,7 @@ std::wstring withoutSurroundingSpace(std::wstring text) {
 Json processJson(const ContextProcess& p) {
 	Json o = Json::obj();
 	o.add(L"Path", Json::str(p.path));
+	o.add(L"File", Json::str(ExhibitStoreCollectedFile(p.path)));   // its collected copy, if WAC holds it
 	if (p.pidKnown) o.add(L"Pid", Json::num(p.pid));
 	o.add(L"Guid", Json::str(p.guid));
 	return o;
@@ -55,6 +57,7 @@ Json ContextObject::toJson() const {
 	Json o = Json::obj();
 	o.add(L"Role", Json::str(role));
 	o.add(L"Path", Json::str(path));
+	o.add(L"File", Json::str(ExhibitStoreCollectedFile(path)));   // its collected copy, if WAC holds it
 	o.add(L"Ntfs", Json::str(ntfs));
 	o.add(L"Sha1", Json::str(sha1));
 	o.add(L"Sha256", Json::str(sha256));
@@ -100,6 +103,7 @@ Json RecordContext::toJson() const {
 	o.add(L"How", std::move(way));
 	Json source = Json::obj();
 	source.add(L"Path", Json::str(evidence));
+	source.add(L"File", Json::str(ExhibitStoreCollectedFile(evidence)));   // the file read, as collected
 	o.add(L"Evidence", std::move(source));
 	return o;
 }

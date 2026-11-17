@@ -2687,6 +2687,16 @@ la collecte, qui servent à ces résolutions. Dans \fichier{mft.json} et
 \champ{Path} de l'enregistrement : le sujet est alors ce \champ{Path}, s'il
 est complet (sans \champ{PathIncomplete}).
 
+Un fichier du \champ{Context} dont \wac{} a prélevé le contenu --- le sujet,
+un objet lié, un processus, son parent, le fichier lu en \champ{Evidence} ---
+porte en plus \champ{File} : le chemin \emph{relatif} de sa copie de travail
+dans la collecte (\path|working\Windows\Prefetch\CMD.EXE-0BD30981.pf|). Un outil
+d'analyse, comme WAE, ouvre ainsi ce que \wac{} a prélevé de ce fichier
+sans lire le manifeste ni la consigne. Relatif, il reste juste quand la
+collecte est déplacée de la clé vers le poste d'analyse. Absent quand le
+contenu n'a pas été copié : un binaire Microsoft authentifié, seulement
+empreinté, ou une lecture en échec.
+
 \section{Un champ absent n'est pas un champ vide}
 
 Une valeur sans source n'est pas émise du tout. Une clé vide se lirait comme une

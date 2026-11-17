@@ -2574,6 +2574,16 @@ hundreds of thousands of records each, \champ{Subject.Path} is not written
 when it equals the record's own \champ{Path}: the subject is then that
 \champ{Path}, when it is complete (no \champ{PathIncomplete}).
 
+A file of the \champ{Context} whose content \wac{} collected --- the subject, a
+related object, a process, its parent, the file read in \champ{Evidence} ---
+also carries \champ{File}: the \emph{relative} path of its working copy in the
+collection (\path|working\Windows\Prefetch\CMD.EXE-0BD30981.pf|). An analysis
+tool, such as WAE, thus opens what \wac{} collected of that file without
+reading the manifest or the exhibit store. Relative, it stays right when the
+collection is moved from the key to the analyst's machine. Absent when the
+content was not copied: an authenticated Microsoft binary, fingerprinted
+only, or a failed reading.
+
 \section{A missing field is not an empty field}
 
 A value with no source is not emitted at all. An empty key would read as a
