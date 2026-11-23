@@ -75,9 +75,9 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   sa ligne du tableau de couverture de WAE passée de `wac` à `query`.
 
 ## Tâches
-- [ ] Lot 1 : registre (persistance, RunMRU), témoins, contrôles — écrit, cycle à passer
-- [ ] Lot 2 : signature refusée — écrit, à compiler après le cycle
-- [ ] Lot 3 : droits des clés de service — écrit, à compiler après le cycle
+- [ ] Lot 1 : registre (persistance, RunMRU), témoins, contrôles — cycle en cours
+- [ ] Lot 2 : signature refusée — compilé, mutation vue, cycle en cours
+- [ ] Lot 3 : droits des clés de service — compilé, cycle en cours
 - [ ] Lot 4 : extensions
 - [ ] Lot 5 : cache DNS
 - [ ] Lot 6 : Outlook
@@ -130,3 +130,21 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   comme `$Secure`). Manuels FR et EN. Règle WAE T1574.011 écrite. Reste :
   témoin (une clé de service ouverte aux Utilisateurs) et son contrôle,
   après le cycle.
+- 2026-11-23 : le cycle du lot 1 n'avait pas commencé (encore dans son
+  attente de 20 minutes) : arrêté, pour qu'un seul cycle valide les lots 1
+  à 3. Lots 2 et 3 compilés sans avertissement (`refusedSignatureState`
+  sorti de l'espace de noms anonyme où il était tombé). `consigne_test` :
+  les deux vérifications B-095 passent ; mutation (une chaîne refusée dite
+  `Unverified`) vue échouer, source restaurée, recompilée, `bin/WAC.exe`
+  identique à `build-windows/WAC.exe`. Le seul échec de `consigne_test` sur
+  une ruche de `working/` (rien à rejouer, copie inchangée) tient à
+  l'entrée, pas à ce changement. `offline_registry_test` compare désormais
+  aussi `ORGetKeySecurity` à offreg.dll : il demande la DLL de Microsoft,
+  à passer sous Windows.
+  - Témoins (`place-file-artefacts.ps1`, section 8b) : deux clés de service
+    écrites dans le registre, jamais démarrées, chacune nommant une copie
+    d'un exécutable de System32 à signature intégrée, un octet changé
+    (`Altered`), puis aussi ses certificats retirés (`Unsigned`) ; la
+    seconde clé ouverte en `SetValue` aux Utilisateurs ; le propriétaire de
+    la clé de Spooler relu par Get-Acl. Contrôle `check_service_witnesses`.
+  - Cycle complet `win11-test` lancé.
