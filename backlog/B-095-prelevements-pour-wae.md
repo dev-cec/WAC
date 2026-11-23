@@ -75,9 +75,9 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   sa ligne du tableau de couverture de WAE passée de `wac` à `query`.
 
 ## Tâches
-- [ ] Lot 1 : registre (persistance, RunMRU), témoins, contrôles — cycle en cours
-- [ ] Lot 2 : signature refusée — compilé, mutation vue, cycle en cours
-- [ ] Lot 3 : droits des clés de service — compilé, cycle en cours
+- [x] Lot 1 : registre (persistance, RunMRU), témoins, contrôles (e11e0a70)
+- [x] Lot 2 : signature refusée (7be0c700)
+- [x] Lot 3 : droits des clés de service (07895808) ; `offline_registry_test` contre offreg.dll à passer sous Windows
 - [ ] Lot 4 : extensions
 - [ ] Lot 5 : cache DNS
 - [ ] Lot 6 : Outlook
@@ -148,3 +148,22 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
     seconde clé ouverte en `SetValue` aux Utilisateurs ; le propriétaire de
     la clé de Spooler relu par Get-Acl. Contrôle `check_service_witnesses`.
   - Cycle complet `win11-test` lancé.
+- 2026-11-23 : **cycle complet `win11-test` des lots 1 à 3** : 671 ✅,
+  4 ❌, tous deux contrôles comptés deux fois (collecte et conversion),
+  défaut du contrôle et non de WAC : WAC écrit la DLL ET la fonction des
+  fournisseurs SIP et de confiance, le contrôle ne comparait qu'à la DLL
+  lue en direct. Contrôle restreint à la valeur `Dll` / `$DLL`, rejoué sur
+  la même collecte : 334 ✅ 0 ❌, sortie convertie 335 ✅ 0 ❌. Tous les
+  témoins B-095 retrouvés : processeurs d'impression (1), fournisseurs de
+  temps (3), SIP (19), politiques finales (14), PATH machine et
+  utilisateur, RunMRU en tête sans `\1` ; `WacSignatureAltered` dit
+  `Altered` (« file modified since it was signed », signataire Microsoft),
+  `WacSignatureUnsigned` dit `Unsigned`, sa clé ouverte aux Utilisateurs
+  (masque 0x2), le propriétaire de la clé de Spooler égal à Get-Acl
+  (S-1-5-18). Innocuité verte. Témoins non posés attendus (IIS,
+  MountPoints2, installations web). Manuels : 0 débordement. Sur la
+  collecte : 86 Prefetch, 7 Amcache, 2 services (QEMU-GA, témoin), 2
+  processus, 1 ShimCache disent `Unsigned` ; un `Untrusted` réel
+  (`netkvmco.exe`, Red Hat, racine hors du jeu de confiance) — ce qui a
+  fait corriger la règle WAE T1553.002 (seuls les refus qui disent un
+  abus). Commits 7be0c700 (lot 2) et 07895808 (lot 3, témoins, bin).
