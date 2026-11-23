@@ -1,0 +1,91 @@
+# B-095 — Prélèvements demandés par l'analyse de WAE (E-015)
+
+| Statut | Priorité | Effort |
+|---|---|---|
+| en cours | P2 | gros |
+
+## Pourquoi
+Demande de l'utilisateur (2026-11-23) : « ouvre la fiche côté WAC et
+continue avec ». WAE (fiche E-015) a tranché chacune des 479 techniques
+Windows d'ATT&CK 20.0 : règle YARA, règle SQL, binaire, aucune trace,
+contexte, ou **à prélever par WAC** — la trace existe sur le disque, mais
+WAC ne la relève pas, et aucune règle ne peut l'attendre. Cette fiche
+reprend ces dernières, une par une, revérifiées dans les sources de WAC et
+dans trois collectes réelles (deux ont été retirées de la liste ainsi :
+le `ServiceDll` d'un service est relevé, et les droits NTFS d'un fichier
+le sont par le `SecurityId` du MFT et `$Secure`).
+
+## Ce qui manque, par lot
+
+### Lot 1 — valeurs de registre isolées (artefact `persistence`, et `mrus`)
+| Technique | Clé | Valeur |
+|---|---|---|
+| T1553.003 SIP et fournisseurs de confiance | SOFTWARE `Microsoft\Cryptography\OID\EncodingType 0\CryptSIPDll*\{GUID}` (et `WOW6432Node`) ; `Microsoft\Cryptography\Providers\Trust\*\{GUID}` | `Dll`, `FuncName` ; `$DLL`, `$Function` |
+| T1547.003 fournisseurs de temps | SYSTEM `Services\W32Time\TimeProviders\*` | `DllName` |
+| T1547.012 processeurs d'impression | SYSTEM `Control\Print\Environments\Windows x64\Print Processors\*` (et `Windows NT x86`) | `Driver` |
+| T1547.008 extensions de LSASS | SYSTEM `Services\NTDS` ; `Control\LsaExtensionConfig\LsaSrv` | `DirectoryServiceExtPt`, `LsaDbExtPt` ; `Extensions` |
+| T1574.007 PATH | SYSTEM `Control\Session Manager\Environment` ; NTUSER `Environment` | `Path` |
+| T1204.004 boîte « Exécuter » | NTUSER `Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU` | chaque lettre, dans l'ordre de `MRUList` |
+
+### Lot 2 — la signature refusée (T1036.001, T1553.002, T1014)
+WAC n'écrit `Signature` que valide : un binaire dont la signature est
+invalide, révoquée ou d'une chaîne non approuvée ne se distingue pas, dans
+le JSON, d'un binaire non vérifié. Écrire le verdict refusé et sa raison
+(`SignatureRefused` : la raison que `recordedVerdict` a déjà), partout où
+`addFingerprints` écrit les empreintes.
+
+### Lot 3 — droits des clés de registre des services (T1574.011)
+La DACL de la clé `Services\<nom>` (`ORGetKeySecurity`), comme `$Secure`
+pour les fichiers : un utilisateur qui peut changer `ImagePath` prend le
+service.
+
+### Lot 4 — extensions de navigateur et d'IDE (T1176.001, T1176.002)
+Chromium (Chrome, Edge, Brave) : `Extensions\<id>\<version>\manifest.json`
+et `Preferences` (installées, activées, forcées par stratégie) ; Firefox :
+`extensions.json` ; VS Code : `.vscode\extensions\extensions.json`. Un
+artefact nouveau, sa clé dans `wac.yml`.
+
+### Lot 5 — cache DNS du client (T1071.004, T1568.002)
+État vivant (`DnsGetCacheDataTable`), relevé avec l'état réseau : les noms
+résolus récemment, qu'une règle juge par leur longueur et leur entropie.
+
+### Lot 6 — règles et formulaires d'Outlook (T1137.005, T1137.003)
+Dans la boîte (PST, OST) : les messages cachés `IPM.Rule.Version2.Message`
+du dossier Boîte de réception, les formulaires `IPM.Microsoft.FolderDesign`
+et le cache des formulaires d'Outlook (`%LOCALAPPDATA%\Microsoft\FORMS`).
+
+### Hors du principe de WAC, à trancher avec l'utilisateur
+- T1027.011 : le registre entier et les propriétés WMI à la recherche d'une
+  charge encodée — contraire à l'empreinte minimale ;
+- T1036.008 : le type réel de chaque fichier (son en-tête) — idem.
+
+## Référence indépendante
+Pour chaque lot, un témoin du harnais (`vmtest/guest/place-file-artefacts.ps1`)
+posé avec une valeur connue — un fournisseur SIP, un processeur d'impression,
+un PATH avec un dossier d'utilisateur, une commande dans la boîte
+« Exécuter », un binaire à signature cassée, une clé de service ouverte aux
+utilisateurs, une extension — et le contrôle de `check-json.py` qui la
+retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
+
+## Critères d'acceptation
+- Chaque valeur relevée dans son JSON, en lecture hors ligne de la ruche
+  (lot 1, 3), sans champ vide émis.
+- Cycle `win11-test` vert, un témoin de valeur connue par lot.
+- Manuels FR et EN à jour ; la règle WAE de chaque technique écrite et
+  sa ligne du tableau de couverture de WAE passée de `wac` à `query`.
+
+## Tâches
+- [ ] Lot 1 : registre (persistance, RunMRU), témoins, contrôles
+- [ ] Lot 2 : signature refusée
+- [ ] Lot 3 : droits des clés de service
+- [ ] Lot 4 : extensions
+- [ ] Lot 5 : cache DNS
+- [ ] Lot 6 : Outlook
+- [ ] Décision de l'utilisateur sur T1027.011 et T1036.008
+- [ ] Cycle VM, manuels, règles WAE
+
+## Journal
+- 2026-11-23 : fiche créée à la demande de l'utilisateur, depuis le
+  tableau de couverture de WAE (E-015). Deux besoins retirés après
+  vérification dans les sources (`ServiceDll` relevé, droits NTFS par
+  `$Secure`) : leurs règles WAE sont écrites.

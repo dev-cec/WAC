@@ -84,6 +84,15 @@ Les fiches B-079 à B-082 et B-084 à B-094, validées par l'utilisateur le
 | Fiche | Sujet | Statut | Priorité | Effort |
 |---|---|---|---|---|
 
+### Prélèvements demandés par l'analyse de WAE
+
+Décision utilisateur du 2026-11-23 : ce que les règles de WAE (E-015)
+attendent et que WAC ne relève pas encore, technique ATT&CK par technique.
+
+| Fiche | Sujet | Statut | Priorité | Effort |
+|---|---|---|---|---|
+| [B-095](B-095-prelevements-pour-wae.md) | Prélèvements demandés par l'analyse de WAE | en cours | P2 | gros |
+
 ## Réalisé
 
 Dans [archives/](archives/) :
