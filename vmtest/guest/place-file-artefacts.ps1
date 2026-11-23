@@ -428,6 +428,61 @@ try { if (Wants 'persistence') {
     Write-Output "pathuser=$wacSid|$userPath"
 } } catch { WitnessFailure 'persistence' $_ }
 
+# 8b. B-095, lots 2 and 3: two service keys written straight into the
+#     registry (never started, never told to the service manager), each
+#     naming a copy of an executable of System32 that carries an embedded
+#     signature. One copy has a byte changed (its signature no longer intact:
+#     "Altered"), the other the same and its signature stripped ("Unsigned":
+#     no signature, and no catalog holds its hash). The second key lets
+#     BUILTIN\Users set values: who may rewrite ImagePath takes the service.
+#     And, read live for comparison, the owner of Spooler's key. Remade
+#     identical each cycle: nothing accumulates.
+try { if (Wants 'services') {
+    $dir = 'C:\wactest\b095'
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    # The PE security directory (entry 4 of the data directories): offset and size of the certificates.
+    function SecurityDirectory([byte[]]$b) {
+        $pe = [BitConverter]::ToInt32($b, 0x3C)
+        $magic = [BitConverter]::ToUInt16($b, $pe + 24)
+        $at = $pe + 24 + $(if ($magic -eq 0x20B) { 112 } else { 96 }) + 4 * 8
+        return @($at, [BitConverter]::ToUInt32($b, $at), [BitConverter]::ToUInt32($b, $at + 4))
+    }
+    $source = $null
+    foreach ($f in Get-ChildItem C:\Windows\System32\*.exe | Where-Object { $_.Length -lt 2MB } | Sort-Object Name) {
+        $sd = SecurityDirectory ([IO.File]::ReadAllBytes($f.FullName))
+        if ($sd[2] -gt 0 -and (Get-AuthenticodeSignature $f.FullName).Status -eq 'Valid') { $source = $f.FullName; break }
+    }
+    if (-not $source) { throw 'no executable of System32 with an embedded signature' }
+    $bytes = [IO.File]::ReadAllBytes($source)
+    $sd = SecurityDirectory $bytes
+    $bytes[[int]($sd[1] / 2)] = $bytes[[int]($sd[1] / 2)] -bxor 0xFF   # inside the hashed part, before the certificates
+    $altered = "$dir\wac-signature-altered.exe"
+    [IO.File]::WriteAllBytes($altered, $bytes)
+    $stripped = New-Object byte[] $sd[1]
+    [Array]::Copy($bytes, $stripped, $sd[1])
+    for ($i = 0; $i -lt 8; $i++) { $stripped[$sd[0] + $i] = 0 }
+    $unsigned = "$dir\wac-signature-unsigned.exe"
+    [IO.File]::WriteAllBytes($unsigned, $stripped)
+    $services = 'HKLM:\SYSTEM\CurrentControlSet\Services'
+    foreach ($w in @(@('WacSignatureAltered', $altered, 'Altered'), @('WacSignatureUnsigned', $unsigned, 'Unsigned'))) {
+        $key = "$services\$($w[0])"
+        New-Item -Force $key | Out-Null
+        New-ItemProperty -Force -Path $key -Name 'Type' -PropertyType DWord -Value 16 | Out-Null
+        New-ItemProperty -Force -Path $key -Name 'Start' -PropertyType DWord -Value 4 | Out-Null
+        New-ItemProperty -Force -Path $key -Name 'ErrorControl' -PropertyType DWord -Value 0 | Out-Null
+        New-ItemProperty -Force -Path $key -Name 'ImagePath' -PropertyType ExpandString -Value $w[1] | Out-Null
+        Write-Output ("signature=$($w[0])|$($w[1])|$($w[2])|" + (Get-FileHash -Algorithm SHA256 -LiteralPath $w[1]).Hash + "|$source")
+    }
+    $key = "$services\WacSignatureUnsigned"
+    $acl = Get-Acl $key
+    $users = New-Object Security.Principal.SecurityIdentifier 'S-1-5-32-545'
+    $acl.AddAccessRule((New-Object Security.AccessControl.RegistryAccessRule $users, 'SetValue', 'Allow'))
+    Set-Acl -Path $key -AclObject $acl
+    Write-Output "keyacl=WacSignatureUnsigned|S-1-5-32-545"
+    $owner = (Get-Acl "$services\Spooler").GetOwner([Security.Principal.SecurityIdentifier]).Value
+    Write-Output "keyowner=Spooler|$owner"
+} } catch { WitnessFailure 'services' $_ }
+
 # 9. Second-lot registry witnesses, in the hive of the user "wac" (loaded: the
 #    user is logged on) and in the firewall policy. Harmless.
 try { if (Wants 'office_trust_records', 'typed_paths', 'word_wheel_query', 'run_mru', 'internet_settings', 'firewall', 'root_certificates') {

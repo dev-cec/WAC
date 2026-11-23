@@ -532,6 +532,29 @@ DWORD ORGetValue(ORHKEY Handle, PCWSTR lpSubKey, PCWSTR lpValue,
 	return copyData(data, static_cast<PBYTE>(pvData), pcbData, true);
 }
 
+DWORD ORGetKeySecurity(ORHKEY Handle, SECURITY_INFORMATION SecurityInformation,
+                       PSECURITY_DESCRIPTOR pSecurityDescriptor, PDWORD lpcbSecurityDescriptor) {
+	(void)SecurityInformation;   // the whole descriptor, as the cell holds it
+	if (!lpcbSecurityDescriptor) return ERROR_INVALID_PARAMETER;
+	const Key* key = findKey(Handle);
+	if (!key) return ERROR_INVALID_HANDLE;
+	Reader r{ *key->hive };
+	KeyCell k;
+	if (!readKeyCell(r, key->cell, k)) return ERROR_BADDB;
+	// "sk": signature, reserved, Flink, Blink, reference count, then the descriptor's size and bytes.
+	const size_t SK_DESCRIPTOR = 0x14;
+	const BYTE* d;
+	size_t n;
+	if (k.security == 0xFFFFFFFF || !r.signedCell(k.security, "sk", d, n) || n < SK_DESCRIPTOR) return ERROR_BADDB;
+	const uint32_t size = field<uint32_t>(d, 0x10);
+	if (size > n - SK_DESCRIPTOR) return ERROR_BADDB;   // a size that lies: never read past the cell
+	const DWORD room = *lpcbSecurityDescriptor;
+	*lpcbSecurityDescriptor = size;
+	if (!pSecurityDescriptor || room < size) return ERROR_INSUFFICIENT_BUFFER;
+	memcpy(pSecurityDescriptor, d + SK_DESCRIPTOR, size);
+	return ERROR_SUCCESS;
+}
+
 DWORD ORQueryInfoKey(ORHKEY Handle, PWSTR lpClass, PDWORD lpcClass,
                      PDWORD lpcSubKeys, PDWORD lpcMaxSubKeyLen,
                      PDWORD lpcMaxClassLen, PDWORD lpcValues,

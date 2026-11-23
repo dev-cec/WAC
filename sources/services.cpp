@@ -139,6 +139,23 @@ HRESULT snapshotServiceStates() {
 	return writeLiveSnapshot("service-states.json", snapshot, L"current state of the services (service manager)");
 }
 
+/*! Reads the security descriptor of the service's key into \a s (B-095):
+ *  its size asked first, then the bytes; nothing kept when either call fails. */
+static void readKeySecurity(ORHKEY key, ServiceStruct& s) {
+	const SECURITY_INFORMATION all = OWNER_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION
+	                               | DACL_SECURITY_INFORMATION;
+	DWORD size = 0;
+	if (ORGetKeySecurity(key, all, nullptr, &size) != ERROR_INSUFFICIENT_BUFFER || size == 0) {
+		log(2, L"🔥ORGetKeySecurity Services\\" + s.serviceName);
+		return;
+	}
+	s.keySecurity.resize(size);
+	if (ORGetKeySecurity(key, all, s.keySecurity.data(), &size) != ERROR_SUCCESS || size != s.keySecurity.size()) {
+		log(2, L"🔥ORGetKeySecurity Services\\" + s.serviceName);
+		s.keySecurity.clear();
+	}
+}
+
 Json ServiceStruct::toJson() const {
 	log(3, L"🔈service toJson");
 	Json o = Json::obj();
@@ -182,6 +199,13 @@ Json ServiceStruct::toJson() const {
 	   telling. */
 	o.add(L"LastWriteTime",    Json::str(utcTimeToIso8601Local(lastWriteTimeUtc)));
 	o.add(L"LastWriteTimeUtc", Json::str(timeToIso8601Utc(lastWriteTimeUtc)));
+	/* Who may change the key (B-095, T1574.011): owner, group and DACL, decoded
+	   as for $Secure. A user allowed to write ImagePath runs code as the
+	   service's account. */
+	if (!keySecurity.empty()) {
+		Json security = securityDescriptorToJson(keySecurity.data(), keySecurity.size());
+		if (!security.empty()) o.add(L"KeySecurity", std::move(security));
+	}
 
 	/* Volatile state. The flag goes along with the value: without it, "stopped"
 	   and "not read" would be confused. */
@@ -270,6 +294,7 @@ HRESULT Services::getData() {
 		log(3, L"🔈ORQueryInfoKey Services\\" + s.serviceName);
 		ORQueryInfoKey(hService, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 		               &s.lastWriteTimeUtc);
+		readKeySecurity(hService, s);
 
 		getRegSzValue(hService, nullptr, L"DisplayName", &s.serviceDisplayName);
 		if (s.serviceDisplayName.empty()) s.serviceDisplayName = s.serviceName;

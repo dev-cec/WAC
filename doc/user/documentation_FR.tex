@@ -669,6 +669,14 @@ l'authentification retenue, par exemple
 « \texttt{Microsoft (catalog C:\textbackslash{}Windows\textbackslash{}\ldots.cat)} »,
 « \texttt{Microsoft (embedded signature)} » ou
 « \texttt{Package (package C:\textbackslash{}Program Files\textbackslash{}WindowsApps\textbackslash{}\ldots)} ».
+Une signature vérifiée et refusée est dite aussi, à la place :
+\champ{SignatureState} vaut \texttt{Unsigned} (ni signature ni catalogue),
+\texttt{Altered} (signé, mais le fichier n'est plus tel que signé),
+\texttt{Untrusted} (intacte, sa chaîne refusée par le jeu de confiance : racine
+inconnue, certificat révoqué ou désavoué, pilote vulnérable) ou
+\texttt{Unverified} (intacte, sans jeu de confiance pour juger sa chaîne), avec
+\champ{SignatureSigner}, le signataire, et \champ{SignatureReason}, la raison du
+refus. Un binaire non vérifié n'a aucun de ces champs.
 
 Les \textbf{scripts} sont authentifiés de la même façon : par les catalogues de
 Windows, et, pour PowerShell (\fichier{ps1}, \fichier{psm1}, \fichier{psd1},
@@ -1188,7 +1196,9 @@ n'est pas émis (voir chapitre~\ref{chap:lecture}).
         d'un \champ{State}.
   \item[\fichier{services.json}] services et pilotes, configuration lue dans la
         ruche : type, démarrage, compte, binaire et DLL hébergée, commande en cas
-        d'échec, dépendances, dernière écriture de la clé ; état courant ; avec
+        d'échec, dépendances, dernière écriture de la clé et ses droits
+        (\champ{KeySecurity} : propriétaire, groupe, DACL ; qui peut la
+        modifier prend le service) ; état courant ; avec
         \opt{binary}, empreintes du binaire et de la DLL.
   \item[\fichier{ScheduledTasks.json}] tâches planifiées, lues dans leurs
         définitions XML : auteur, compte d'exécution, état, dernière exécution et

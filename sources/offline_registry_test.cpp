@@ -45,6 +45,7 @@ struct Reference {
 	DWORD (WINAPI* getValue)(ORHKEY, PCWSTR, PCWSTR, PDWORD, PVOID, PDWORD) = nullptr;
 	DWORD (WINAPI* queryInfo)(ORHKEY, PWSTR, PDWORD, PDWORD, PDWORD, PDWORD, PDWORD,
 	                          PDWORD, PDWORD, PDWORD, PFILETIME) = nullptr;
+	DWORD (WINAPI* keySecurity)(ORHKEY, SECURITY_INFORMATION, PSECURITY_DESCRIPTOR, PDWORD) = nullptr;
 
 	bool load(const wchar_t* path) {
 		HMODULE m = LoadLibraryW(path);
@@ -56,7 +57,8 @@ struct Reference {
 		};
 		return get(openHive, "OROpenHive") && get(closeHive, "ORCloseHive") && get(openKey, "OROpenKey")
 		    && get(closeKey, "ORCloseKey") && get(enumKey, "OREnumKey") && get(enumValue, "OREnumValue")
-		    && get(getValue, "ORGetValue") && get(queryInfo, "ORQueryInfoKey");
+		    && get(getValue, "ORGetValue") && get(queryInfo, "ORQueryInfoKey")
+		    && get(keySecurity, "ORGetKeySecurity");
 	}
 };
 
@@ -107,6 +109,19 @@ void compare(ORHKEY mine, ORHKEY ref, const std::wstring& path, int depth) {
 	if (a.maxValueName != b.maxValueName) differ(path, L"max value name " + num(a.maxValueName) + L" vs " + num(b.maxValueName));
 	if (a.maxValue != b.maxValue) differ(path, L"max value data " + num(a.maxValue) + L" vs " + num(b.maxValue));
 	if (a.security != b.security) differ(path, L"security size " + num(a.security) + L" vs " + num(b.security));
+	// The descriptor itself, byte for byte (B-095: the DACL of a service's key).
+	{
+		const SECURITY_INFORMATION all = OWNER_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION
+		                               | DACL_SECURITY_INFORMATION | SACL_SECURITY_INFORMATION;
+		DWORD sa = 0, sb = 0;
+		const DWORD pa = ORGetKeySecurity(mine, all, nullptr, &sa), pb = ms.keySecurity(ref, all, nullptr, &sb);
+		if (pa != pb || sa != sb) differ(path, L"security probe " + num(pa) + L"/" + num(sa) + L" vs " + num(pb) + L"/" + num(sb));
+		else if (sa > 0) {
+			std::vector<BYTE> da(sa), db(sb);
+			const DWORD ra = ORGetKeySecurity(mine, all, da.data(), &sa), rb = ms.keySecurity(ref, all, db.data(), &sb);
+			if (ra != rb || sa != sb || std::memcmp(da.data(), db.data(), sa) != 0) differ(path, L"security descriptor " + num(ra) + L" vs " + num(rb));
+		}
+	}
 	if (CompareFileTime(&a.lastWrite, &b.lastWrite) != 0) differ(path, L"last write time");
 	if (a.cls != b.cls || a.classLength != b.classLength) differ(path, L"class \"" + a.cls + L"\" vs \"" + b.cls + L"\"");
 

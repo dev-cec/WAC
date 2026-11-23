@@ -66,6 +66,10 @@ struct ServiceStruct
 	BinaryFingerprint serviceFingerprint;      //!< fingerprints of the binary, if `--binary`
 	BinaryFingerprint serviceDllFingerprint;   //!< fingerprints of the ServiceDll, if `--binary`
 	FILETIME lastWriteTimeUtc = { 0, 0 };   //!< last write to the key, in UTC
+	/*! The key's security descriptor, self-relative, as the hive holds it
+	 *  (B-095, T1574.011): who may change ImagePath takes the service.
+	 *  Empty when the hive gives none. */
+	std::vector<BYTE> keySecurity;
 
 	// --- volatile state, measured live ---
 	bool         stateRead = false;        //!< true if the SCM answered for this service

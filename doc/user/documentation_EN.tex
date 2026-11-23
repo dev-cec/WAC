@@ -661,6 +661,14 @@ the artefact files, the \champ{Signature} field (or \champ{ServiceDllSignature},
 ``\texttt{Microsoft (catalog C:\textbackslash{}Windows\textbackslash{}\ldots.cat)}'',
 ``\texttt{Microsoft (embedded signature)}'' or
 ``\texttt{Package (package C:\textbackslash{}Program Files\textbackslash{}WindowsApps\textbackslash{}\ldots)}''.
+A signature checked and refused is said too, instead: \champ{SignatureState}
+is \texttt{Unsigned} (neither signature nor catalog), \texttt{Altered} (signed,
+but the file is no longer as signed), \texttt{Untrusted} (intact, its chain
+refused by the trust set: unknown root, revoked or distrusted certificate,
+vulnerable driver) or \texttt{Unverified} (intact, no trust set to judge its
+chain), with \champ{SignatureSigner}, the signer, and
+\champ{SignatureReason}, why it was refused. A binary not checked has none of
+these fields.
 
 \textbf{Scripts} are authenticated the same way: by Windows' catalogs and, for
 PowerShell (\fichier{ps1}, \fichier{psm1}, \fichier{psd1},
@@ -1165,7 +1173,9 @@ a value is not emitted (see chapter~\ref{chap:lecture}).
         static ARP entry) in place of a \champ{State}.
   \item[\fichier{services.json}] services and drivers, configuration read from
         the hive: type, start mode, account, binary and hosted DLL, failure
-        command, dependencies, last write of the key; current state; with
+        command, dependencies, last write of the key and its rights
+        (\champ{KeySecurity}: owner, group, DACL; whoever may change it takes
+        the service); current state; with
         \opt{binary}, fingerprints of the binary and of the DLL.
   \item[\fichier{ScheduledTasks.json}] scheduled tasks, read from their XML
         definitions: author, run-as account, state, last run and its result,

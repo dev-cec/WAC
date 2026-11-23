@@ -2486,16 +2486,18 @@ def check_small_file_artefacts(folder):
                f"persistence.json: the {len(monitors)} print monitors and their DLL as Windows reads them",
                f"persistence.json: print monitors {monitors} / Windows {expected}")
         # B-095: each value WAC read in the hive against Windows' own reading.
-        def same(mechanisms, key, label):
+        # names: the values Windows was read for (a SIP provider's Dll, not its
+        # FuncName, which WAC writes too).
+        def same(mechanisms, key, label, names=None):
             mine = sorted((p["Key"].split("\\")[-1] + "=" + (p.get("Value") or "")).lower() for p in persistence
-                          if p.get("Mechanism") in mechanisms)
+                          if p.get("Mechanism") in mechanisms and (names is None or p.get("Name") in names))
             theirs = sorted(x.lower() for x in reference.get(key, "").split("|") if x)
             report(mine == theirs, f"persistence.json: the {len(mine)} {label} as Windows reads them",
                    f"persistence.json: {label} {mine} / Windows {theirs}")
         same(("Print processor",), "processors", "print processors")
         same(("Time provider",), "timeproviders", "time providers")
-        same(("SIP provider (GetSignedDataMsg)",), "sip", "SIP providers (GetSignedDataMsg)")
-        same(("Trust provider final policy",), "finalpolicy", "trust providers' final policies")
+        same(("SIP provider (GetSignedDataMsg)",), "sip", "SIP providers (GetSignedDataMsg)", ("Dll",))
+        same(("Trust provider final policy",), "finalpolicy", "trust providers' final policies", ("$DLL",))
         lsa_ext = sorted((p["Name"] + "=" + (p.get("Value") or "")).lower() for p in persistence
                          if p.get("Mechanism") in ("LSA extension (directory service)", "LSA extension (LSA database)"))
         report(lsa_ext == sorted(x.lower() for x in reference.get("lsaext", "").split("|") if x),
@@ -8059,6 +8061,58 @@ def check_services(folder):
         found += 1
     else:
         print(f"  ✅ services.json: {drivers} driver(s) present")
+    return found + check_service_witnesses(folder, d)
+
+
+def check_service_witnesses(folder, services):
+    """B-095, lots 2 and 3: the service keys the harness wrote. Each names a
+    copy of a System32 executable with an embedded signature, one byte
+    changed: WAC must say its signature Altered, and Unsigned once its
+    certificates are stripped, under the SHA-256 Get-FileHash computed. The
+    second key lets BUILTIN\\Users set values: its KeySecurity must hold that
+    ACE (KEY_SET_VALUE, 0x2). And the owner of Spooler's key, as Get-Acl
+    reads it live."""
+    path = os.path.join(folder, "reference", "file-artefacts.txt")
+    if not os.path.exists(path):
+        return 0
+    with open(path, encoding="utf-8-sig", errors="replace") as f:
+        lines = [l.strip() for l in f]
+    witnesses = [l[len("signature="):].split("|") for l in lines if l.startswith("signature=")]
+    if not witnesses:
+        if not skipped_unplaced(folder, "services", witnesses):
+            print("  ⏭️  services.json: no service witness placed (B-095): signatures and key rights not confronted")
+        return 0
+    by_name = {s.get("Name"): s for s in services}
+    found = 0
+    for name, binary, state, sha256, source in witnesses:
+        s = by_name.get(name)
+        if s is None:
+            print(f"  ❌ services.json: the witness service {name} missing")
+            found += 1
+        elif "SHA256" not in s:
+            print(f"  ⏭️  services.json: {name} without fingerprints (no --binary): its signature not confronted")
+        elif s.get("SHA256", "").upper() == sha256.upper() and s.get("SignatureState") == state and "Signature" not in s:
+            print(f"  ✅ services.json: {name}, a copy of {source} {state.lower()}, its signature said {state} ({s.get('SignatureReason')})")
+        else:
+            print(f"  ❌ services.json: {name}: SignatureState {s.get('SignatureState')!r} / {state}, SHA-256 {s.get('SHA256')} / {sha256}")
+            found += 1
+    acl = next((l[len("keyacl="):].split("|") for l in lines if l.startswith("keyacl=")), None)
+    if acl:
+        dacl = ((by_name.get(acl[0]) or {}).get("KeySecurity") or {}).get("Dacl") or []
+        granted = [a for a in dacl if a.get("Type") == "Allow" and a.get("Sid") == acl[1] and int(a.get("Mask", "0x0"), 16) & 0x2]
+        if granted:
+            print(f"  ✅ services.json: the key of {acl[0]} lets {acl[1]} set values (KeySecurity, mask {granted[0].get('Mask')})")
+        else:
+            print(f"  ❌ services.json: the key of {acl[0]}: no Allow ACE of {acl[1]} with KEY_SET_VALUE in {dacl}")
+            found += 1
+    owner = next((l[len("keyowner="):].split("|") for l in lines if l.startswith("keyowner=")), None)
+    if owner:
+        mine = ((by_name.get(owner[0]) or {}).get("KeySecurity") or {}).get("Owner")
+        if mine == owner[1]:
+            print(f"  ✅ services.json: the owner of {owner[0]}'s key as Get-Acl reads it ({mine})")
+        else:
+            print(f"  ❌ services.json: the owner of {owner[0]}'s key {mine!r} / Get-Acl {owner[1]}")
+            found += 1
     return found
 
 

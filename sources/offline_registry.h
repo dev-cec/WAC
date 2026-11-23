@@ -114,6 +114,18 @@ DWORD ORGetValue(ORHKEY Handle, PCWSTR lpSubKey, PCWSTR lpValue,
  *  @param lpcbSecurityDescriptor size of its security descriptor
  *  @param lpftLastWriteTime its last write time
  *  @return ERROR_SUCCESS, ERROR_MORE_DATA (class buffer), ERROR_BADDB */
+/*! The security descriptor of a key (its "sk" cell), self-relative, whole:
+ *  owner, group, DACL and SACL (B-095: who may change a service's key).
+ *  @param Handle the key
+ *  @param SecurityInformation what is asked; the whole descriptor is given
+ *  @param pSecurityDescriptor the buffer, or nullptr to learn the size
+ *  @param lpcbSecurityDescriptor its size in bytes; set to the size needed
+ *  @return ERROR_SUCCESS, ERROR_INSUFFICIENT_BUFFER (size set),
+ *          ERROR_INVALID_HANDLE, ERROR_BADDB (no security cell, or one whose
+ *          announced size passes its cell: never read beyond) */
+DWORD ORGetKeySecurity(ORHKEY Handle, SECURITY_INFORMATION SecurityInformation,
+                       PSECURITY_DESCRIPTOR pSecurityDescriptor, PDWORD lpcbSecurityDescriptor);
+
 DWORD ORQueryInfoKey(ORHKEY Handle, PWSTR lpClass, PDWORD lpcClass,
                      PDWORD lpcSubKeys, PDWORD lpcMaxSubKeyLen,
                      PDWORD lpcMaxClassLen, PDWORD lpcValues,
