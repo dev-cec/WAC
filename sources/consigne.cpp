@@ -234,7 +234,7 @@ const std::map<std::wstring, StoredExhibit>& ExhibitStoreIndex() {
 				              StoredExhibit{ p.extracted.volumePath, workingCopyOf(p.extracted.outputPath), p.contentStored,
 				                             p.extracted.fingerprints.md5, p.extracted.fingerprints.sha1,
 				                             p.extracted.fingerprints.sha256, p.extracted.fingerprints.authenticodeSha256,
-				                             p.verdict.label, p.extracted.fingerprints.leadingSparseBytes, p.verdict.checked });
+				                             p.extracted.fingerprints.leadingSparseBytes, p.verdict });
 		return built;
 	}();
 	return index;
@@ -623,6 +623,12 @@ HRESULT ExhibitStoreLoad(ExhibitStoreCheck& check) {
 		p.verdict.valid = text(L"SignatureVerified") == L"true";
 		p.verdict.label = text(L"Signature");
 		p.verdict.reason = text(L"SignatureReason");
+		// Who signed, whether intact, its chain (B-095): what a refused signature is.
+		p.verdict.embeddedSigner = text(L"EmbeddedSigner");
+		p.verdict.embeddedIntact = text(L"EmbeddedSignatureIntact") == L"true";
+		p.verdict.chainChecked = item.find(L"EmbeddedChainTrusted") != nullptr;
+		p.verdict.chainTrusted = text(L"EmbeddedChainTrusted") == L"true";
+		p.verdict.chainReason = text(L"EmbeddedChainReason");
 		p.contentStored = text(L"ContentStored") != L"false";
 		if (p.contentStored) {
 			const std::wstring relative = text(L"ExhibitPath");

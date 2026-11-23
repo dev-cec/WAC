@@ -234,9 +234,11 @@ struct StoredExhibit {
 	bool contentStored = true; //!< false: fingerprinted and authenticated only
 	std::wstring md5, sha1, sha256;   //!< its fingerprints, as recorded (absent for a fingerprint-only PE)
 	std::wstring authenticodeSha256;  //!< Authenticode SHA-256 of a PE, if recorded
-	std::wstring signature;    //!< Microsoft authenticity verdict, if recorded
 	uint64_t leadingSparseBytes = 0;  //!< offset of the copy in its stream (the change journal)
-	bool signatureChecked = false;    //!< the collection checked its signature (SignatureVerified), valid or not
+	/*! The collection's signature check, as recorded: valid (its label), or
+	 *  refused with its signer, its integrity, its chain and its reason — what
+	 *  the conversion writes again (B-095). `checked` false when none was made. */
+	SignatureVerdict verdict;
 };
 
 /*! The exhibits of the manifest loaded by ExhibitStoreLoad, by source path in

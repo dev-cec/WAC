@@ -760,6 +760,15 @@ std::wstring signatureLabel(const VerdictMicrosoft& verdict) {
  *  like recordedVerdict. */
 std::set<std::string> g_missingCrls;
 
+/*! Writes into \a e the refused signature of \a verdict (state, signer,
+ *  reason: the chain's when the chain is refused), nothing for a valid one. */
+void setRefusedSignature(BinaryFingerprint& e, const SignatureVerdict& verdict) {
+	e.signatureState = refusedSignatureState(verdict);
+	if (e.signatureState.empty()) return;
+	e.signatureSigner = verdict.embeddedSigner;
+	e.signatureReason = e.signatureState == L"Untrusted" && !verdict.chainReason.empty() ? verdict.chainReason : verdict.reason;
+}
+
 SignatureVerdict recordedVerdict(const VerdictMicrosoft& verdict) {
 	g_missingCrls.insert(verdict.chainMissingCrls.begin(), verdict.chainMissingCrls.end());
 	SignatureVerdict v;
@@ -812,11 +821,12 @@ const BinaryFingerprint& FingerprintFile(const std::wstring& rawPath) {
 	if (conf.mode == RunMode::Convert) {
 		const std::map<std::wstring, StoredExhibit>& index = ExhibitStoreIndex();
 		const auto stored = index.find(key);
-		if (stored != index.end() && (!stored->second.contentStored || stored->second.signatureChecked)) {
+		if (stored != index.end() && (!stored->second.contentStored || stored->second.verdict.checked)) {
 			e.md5 = stored->second.md5;
 			e.sha1 = stored->second.sha1;
 			e.sha256 = stored->second.sha256;
-			e.signature = stored->second.signature;
+			e.signature = stored->second.verdict.label;
+			setRefusedSignature(e, stored->second.verdict);
 			e.authenticodeSha256 = stored->second.authenticodeSha256;
 			e.result = ERROR_SUCCESS;
 			++g_read;
@@ -889,7 +899,10 @@ const BinaryFingerprint& FingerprintFile(const std::wstring& rawPath) {
 			// --binary-all: collected all the same, the verdict recorded with it.
 			if (!conf.binaryAll) return g_cache.emplace(key, std::move(e)).first->second;
 		}
-		else log(3, L"🔈Collected (" + decodeText(v.reason) + L") : " + path);
+		else {
+			log(3, L"🔈Collected (" + decodeText(v.reason) + L") : " + path);
+			setRefusedSignature(e, recordedVerdict(v));   // what WAE's rules read (B-095)
+		}
 	}
 
 	/* Already in the exhibit store (extracted by another phase) — known from
@@ -928,6 +941,12 @@ void addFingerprints(Json& o, const BinaryFingerprint& e,
 	if (!e.sha256.empty()) o.add(prefix + L"SHA256" + suffix, Json::str(e.sha256));
 	if (!e.authenticodeSha256.empty()) o.add(prefix + L"AuthenticodeSHA256" + suffix, Json::str(e.authenticodeSha256));
 	if (!e.signature.empty()) o.add(prefix + L"Signature" + suffix, Json::str(e.signature));
+	// A refused signature (B-095): its state, its signer, why. Nothing for a valid or unchecked one.
+	if (!e.signatureState.empty()) {
+		o.add(prefix + L"SignatureState" + suffix, Json::str(e.signatureState));
+		if (!e.signatureSigner.empty()) o.add(prefix + L"SignatureSigner" + suffix, Json::str(e.signatureSigner));
+		if (!e.signatureReason.empty()) o.add(prefix + L"SignatureReason" + suffix, Json::str(e.signatureReason));
+	}
 }
 
 BinarySummary BinariesSummary() {
@@ -1477,4 +1496,13 @@ void BinariesFinish() {
 	g_reader.reset();
 	std::error_code ec;
 	std::filesystem::remove_all(stagingFolder(), ec);
+}
+
+/*! See binaires.h. */
+std::wstring refusedSignatureState(const SignatureVerdict& verdict) {
+	if (!verdict.checked || verdict.valid) return std::wstring();
+	if (verdict.embeddedSigner.empty()) return L"Unsigned";       // no signature, and no catalog lists it
+	if (!verdict.embeddedIntact) return L"Altered";               // signed, but no longer as signed
+	if (verdict.chainChecked) return verdict.chainTrusted ? std::wstring() : L"Untrusted";
+	return L"Unverified";                                         // intact; no trust set to judge its chain
 }

@@ -15,6 +15,7 @@
  *  Excluded from WAC's build by the "_test.cpp" pattern of build-windows.sh.
  */
 #include "consigne.h"
+#include "binaires.h"
 #include "hive_recover.h"
 #include "sha.h"
 #include "quickdigest5.h"
@@ -234,6 +235,35 @@ int wmain(int argc, wchar_t** argv){
 	check(!exhibitPathContained(L"exhibits\\C:\\x.exe"), "a drive inside the path is refused");
 	check(!exhibitPathContained(L"working\\x.exe"), "a path outside exhibits\\ is refused");
 	check(!exhibitPathContained(L"exhibits\\a\\.."), "a trailing \"..\" is refused");
+
+	// --- 7. a refused signature, as WAE's rules read it (B-095) ------------
+	SignatureVerdict unchecked, valid, unsignedFile, altered, untrusted, trusted, unverified;
+	valid.checked = unsignedFile.checked = altered.checked = untrusted.checked = trusted.checked = unverified.checked = true;
+	valid.valid = true;
+	altered.embeddedSigner = untrusted.embeddedSigner = trusted.embeddedSigner = unverified.embeddedSigner = L"Contoso, Contoso Ltd";
+	untrusted.embeddedIntact = trusted.embeddedIntact = unverified.embeddedIntact = true;
+	untrusted.chainChecked = trusted.chainChecked = true;
+	trusted.chainTrusted = true;
+	untrusted.reason = L"not authenticated";
+	untrusted.chainReason = L"certificate revoked";
+	check(refusedSignatureState(unchecked).empty() && refusedSignatureState(valid).empty()
+	      && refusedSignatureState(unsignedFile) == L"Unsigned" && refusedSignatureState(altered) == L"Altered"
+	      && refusedSignatureState(untrusted) == L"Untrusted" && refusedSignatureState(trusted).empty()
+	      && refusedSignatureState(unverified) == L"Unverified",
+	      "a refused signature: unsigned, altered, untrusted, unverified; nothing when valid or unchecked (B-095)");
+	BinaryFingerprint refused;
+	refused.signatureState = L"Untrusted";
+	refused.signatureSigner = L"Contoso, Contoso Ltd";
+	refused.signatureReason = L"certificate revoked";
+	Json written = Json::obj();
+	addFingerprints(written, refused, L"ServiceDll");
+	const Json* state = written.find(L"ServiceDllSignatureState");
+	const Json* reason = written.find(L"ServiceDllSignatureReason");
+	Json none = Json::obj();
+	addFingerprints(none, BinaryFingerprint{});
+	check(state && state->text() == L"Untrusted" && reason && reason->text() == L"certificate revoked"
+	      && written.find(L"ServiceDllSignatureSigner") && !none.find(L"SignatureState") && !none.find(L"SignatureReason"),
+	      "a refused signature written with the fingerprints, under their prefix; nothing for a binary without one (B-095)");
 
 	std::cout << (failures ? "FAILURES: " : "all passed (failures: ") << failures
 	          << (failures ? "\n" : ")\n");

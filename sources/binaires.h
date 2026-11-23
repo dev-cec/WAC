@@ -42,6 +42,7 @@
 #include <vector>
 #include "raw_hive.h"
 #include "json.h"
+#include "consigne.h"
 
 /*! Fingerprints of a cited file, and what was done with it. */
 struct BinaryFingerprint {
@@ -57,7 +58,21 @@ struct BinaryFingerprint {
     /*! Microsoft authenticity verified (Windows catalog or embedded signature):
      *  the binary is not collected. Empty otherwise. See authenticode.h. */
     std::wstring signature;
+    /*! A signature checked and refused (B-095), empty when valid or not
+     *  checked: "Unsigned" (no signature, no catalog), "Altered" (signed, the
+     *  file no longer as signed), "Untrusted" (intact, its chain refused by
+     *  the trust set: unknown root, revoked, distrusted, a vulnerable
+     *  driver), "Unverified" (intact, no trust set to judge its chain). What
+     *  WAE's rules tell an invalid signature (T1036.001), an abused one
+     *  (T1553.002) and an unsigned driver (T1014) by. */
+    std::wstring signatureState;
+    std::wstring signatureSigner;   //!< the embedded signer, "CN, O"; empty when none
+    std::wstring signatureReason;   //!< why refused, as the check says it
 };
+
+/*! The state of a refused signature (see BinaryFingerprint::signatureState),
+ *  from the check's verdict; empty for a valid or unchecked one. */
+std::wstring refusedSignatureState(const SignatureVerdict& verdict);
 
 /*! Summary of the phase, for the investigation log. */
 struct BinarySummary {
@@ -82,10 +97,12 @@ struct BinarySummary {
  */
 const BinaryFingerprint& FingerprintFile(const std::wstring& rawPath);
 
-/*! Adds the three fingerprints to a JSON object, under the keys
- *  `<prefix>MD5<suffix>`, `<prefix>SHA1<suffix>`, `<prefix>SHA256<suffix>`.
- *  A missing fingerprint is not emitted: an empty field would read as a
- *  software defect. */
+/*! Adds the fingerprints and the signature to a JSON object, under the keys
+ *  `<prefix>MD5<suffix>`, `<prefix>SHA1<suffix>`, `<prefix>SHA256<suffix>`,
+ *  `<prefix>AuthenticodeSHA256<suffix>`, `<prefix>Signature<suffix>` when
+ *  valid, and `<prefix>SignatureState<suffix>`, `…SignatureSigner…`,
+ *  `…SignatureReason…` when refused (B-095). A missing value is not
+ *  emitted: an empty field would read as a software defect. */
 void addFingerprints(Json& o, const BinaryFingerprint& e,
                        const std::wstring& prefix = L"", const std::wstring& suffix = L"");
 
