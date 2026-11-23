@@ -1010,6 +1010,7 @@ void convertShadowCopies() {
 		convertQuietly<Persistence>(a.persistence);
 		convertQuietly<ApplicationRegistry>(a.applicationRegistry);
 		convertQuietly<TypedPaths>(a.typedPaths);
+		convertQuietly<RunMru>(a.runMru);
 		convertQuietly<InstalledPrograms>(a.installedPrograms);
 		convertQuietly<KnownNetworks>(a.knownNetworks);
 		convertQuietly<Devices>(a.devices);
@@ -1259,6 +1260,7 @@ void convertArtefacts(bool systemAvailable) {
 	                     L"artefacts.typed_paths", Text::StepTypedPaths);
 	convertArtefact<WordWheelQueries>(conf.artefacts.wordWheelQuery, "word_wheel_query.json", Text::ArtefactWordWheelQueries,
 	                     L"artefacts.word_wheel_query", Text::StepWordWheelQueries);
+	convertArtefact<RunMru>(conf.artefacts.runMru, "run_mru.json", Text::ArtefactRunMru, L"artefacts.run_mru", Text::StepRunMru);
 	convertArtefact<RootCertificates>(conf.artefacts.rootCertificates, "root_certificates.json", Text::ArtefactRootCertificates,
 	                     L"artefacts.root_certificates", Text::StepRootCertificates);
 	convertArtefact<InternetSettingsSet>(conf.artefacts.internetSettings, "internet_settings.json", Text::ArtefactInternetSettingsSet,

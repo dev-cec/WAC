@@ -15,6 +15,7 @@
  *   - TypedPaths: the paths typed in Explorer's address bar (a share, a USB
  *     key's folder).
  *   - WordWheelQuery: the terms searched in Explorer.
+ *   - RunMRU: the commands run from the Run box (B-095).
  *   - Root certificates: a root added to a store makes Windows trust whatever
  *     it signs — interception of TLS, signed malware. The SHA-1 of each
  *     certificate is checked against its key's name, the thumbprint Windows
@@ -65,20 +66,44 @@ private:
 
 // ------------------------------------------------------------ Explorer input
 
-/*! A path typed, or a term searched, in Explorer. */
+/*! What a user typed in Explorer: what it was. */
+enum class InputKind {
+	Search,       //!< a term searched (WordWheelQuery): a text, never a path
+	TypedPath,    //!< a location typed in the address bar (TypedPaths)
+	RunCommand    //!< a command run from the Run box (RunMRU): an execution
+};
+
+/*! A path typed, a term searched, or a command run, in Explorer. */
 struct ExplorerInput {
 	std::wstring sid;
 	/*! Position in the list, 0 for the most recent: the same name and origin
 	 *  as the shellbags' (it was a "Rank" from 1, a second name for one concept). */
 	unsigned mruPosition = 0;
 	std::wstring text;
-	bool typedPath = false;     //!< a location typed in Explorer's address bar; otherwise a searched text
+	InputKind kind = InputKind::Search;
 	FILETIME keyLastWriteUtc = { 0 };   //!< the key's last write: the date of position 0
 	Json toJson() const;        //!< @return the entry as a JSON object
 };
 
 //! Paths typed in Explorer's address bar (typed_paths.json).
 class TypedPaths {
+public:
+	HRESULT getData();
+	HRESULT toJson();
+	void clear();
+private:
+	std::vector<ExplorerInput> entries_;
+};
+
+/*! A RunMRU value as the command typed: Explorer ends each with "\\1"
+ *  (its own marker, not typed), removed when it is there. */
+std::wstring runMruCommand(const std::wstring& value);
+
+/*! Commands run from the Run box (Win+R), most recent first (run_mru.json,
+ *  B-095): the values "a", "b"… in the order of MRUList. A command typed
+ *  there is an execution by the user, which no other artefact keeps as typed
+ *  (T1204.004: a command pasted there by a lure, "ClickFix"). */
+class RunMru {
 public:
 	HRESULT getData();
 	HRESULT toJson();

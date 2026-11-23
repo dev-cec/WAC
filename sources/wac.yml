@@ -247,4 +247,5 @@ artefacts:
     max_database_mib:      1024   # a database outside the sites, an engine's data folder, larger: said, not copied; unlimited: no bound
   wmi:                     true   # WMI repository: event subscriptions (filters, consumers, bindings), read offline
   word_wheel_query:        true   # terms searched in Explorer
+  run_mru:                 true   # commands run from the Run box (Win+R)
   zone_identifiers:        true   # Zone.Identifier streams (Mark of the Web): where downloaded files came from

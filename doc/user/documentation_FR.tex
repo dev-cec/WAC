@@ -467,6 +467,7 @@ artefacts:              # une clé par artefact ; une clé absente vaut true
     max_database_mib:      1024   # base hors des sites, données d'un moteur, au-delà : signalés, pas copiés ; unlimited : aucun plafond
   wmi:                     true   # dépôt WMI lu hors ligne : abonnements (filtres, consommateurs, liaisons)
   word_wheel_query:        true   # recherches de l'Explorateur
+  run_mru:                 true   # commandes de la boîte Exécuter (Win+R)
   zone_identifiers:        true   # flux Zone.Identifier : d'où viennent les fichiers téléchargés
 \end{lstlisting}
 
@@ -1302,7 +1303,14 @@ n'est pas émis (voir chapitre~\ref{chap:lecture}).
         moniteurs d'impression, \texttt{BootExecute}, Active Setup, assistants
         NetSh, commandes d'ouverture des types exécutables (\texttt{exefile},
         \texttt{batfile}, \texttt{cmdfile}\ldots, machine et utilisateur), et
-        détournements COM des classes de chaque utilisateur (UsrClass.dat). Pour chaque valeur : mécanisme (\champ{Mechanism}),
+        détournements COM des classes de chaque utilisateur (UsrClass.dat),
+        fournisseurs SIP et de confiance qui vérifient les signatures
+        (\texttt{CryptSIPDllGetSignedDataMsg},
+        \texttt{CryptSIPDllVerifyIndirectData}, \texttt{FinalPolicy}, natifs
+        et 32~bits), fournisseurs de temps, processeurs d'impression, points
+        d'extension de LSASS (\texttt{DirectoryServiceExtPt},
+        \texttt{LsaDbExtPt}, \texttt{LsaExtensionConfig}), et le PATH de la
+        machine et de chaque utilisateur, tel qu'écrit (non développé). Pour chaque valeur : mécanisme (\champ{Mechanism}),
         ruche, clé, nom, type, valeur telle qu'écrite, dernière écriture de la
         clé, et avec \opt{binary} les empreintes du fichier visé. Toutes les
         valeurs sont données, celles de Windows comprises : distinguer
@@ -1316,6 +1324,11 @@ n'est pas émis (voir chapitre~\ref{chap:lecture}).
         tapés dans la barre d'adresse de l'Explorateur et termes qui y ont été
         cherchés, par utilisateur et par position (\champ{MruPosition}, 0 = le plus
         récent, comme dans \fichier{shellbags.json}).
+  \item[\fichier{run\_mru.json}] commandes lancées depuis la boîte Exécuter
+        (Win+R), par utilisateur, dans l'ordre de \texttt{MRUList} (0 = la plus
+        récente), sans le \texttt{\textbackslash 1} que l'Explorateur ajoute :
+        une exécution que nul autre artefact ne garde telle que tapée, la porte
+        des leurres qui font coller une commande à l'utilisateur.
   \item[\fichier{root\_certificates.json}] certificats des magasins racines de la
         machine et de chaque utilisateur : sujet, émetteur, validité ; une
         racine ajoutée fait accepter tout ce qu'elle signe (interception TLS,

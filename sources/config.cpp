@@ -91,7 +91,7 @@ std::vector<std::pair<std::string, bool*>> artefactSwitches(AppliConf& conf) {
 		{ "dns_server", &a.dnsServer }, { "dhcp_server", &a.dhcpServer }, { "hyperv", &a.hyperV }, { "user_access_log", &a.userAccessLog }, { "application_registry", &a.applicationRegistry }, { "active_directory", &a.activeDirectory }, { "group_policies", &a.groupPolicies }, { "web_client", &a.webClient }, { "web_server", &a.webServer },
 		{ "zone_identifiers", &a.zoneIdentifiers }, { "security", &a.security },
 		{ "persistence", &a.persistence },
-		{ "office_trust_records", &a.officeTrustRecords }, { "typed_paths", &a.typedPaths }, { "word_wheel_query", &a.wordWheelQuery }, { "root_certificates", &a.rootCertificates }, { "internet_settings", &a.internetSettings }, { "intune_logs", &a.intuneLogs }, { "firewall", &a.firewall }, { "firewall_log", &a.firewallLog },
+		{ "office_trust_records", &a.officeTrustRecords }, { "typed_paths", &a.typedPaths }, { "word_wheel_query", &a.wordWheelQuery }, { "run_mru", &a.runMru }, { "root_certificates", &a.rootCertificates }, { "internet_settings", &a.internetSettings }, { "intune_logs", &a.intuneLogs }, { "firewall", &a.firewall }, { "firewall_log", &a.firewallLog },
 		{ "wmi", &a.wmi }, { "srum", &a.srum }, { "bits", &a.bits },
 		{ "boot_records", &a.bootRecords },
 		{ "cloud_identity", &a.cloudIdentity },

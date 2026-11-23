@@ -75,7 +75,7 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   sa ligne du tableau de couverture de WAE passée de `wac` à `query`.
 
 ## Tâches
-- [ ] Lot 1 : registre (persistance, RunMRU), témoins, contrôles
+- [ ] Lot 1 : registre (persistance, RunMRU), témoins, contrôles — écrit, cycle à passer
 - [ ] Lot 2 : signature refusée
 - [ ] Lot 3 : droits des clés de service
 - [ ] Lot 4 : extensions
@@ -89,3 +89,25 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   tableau de couverture de WAE (E-015). Deux besoins retirés après
   vérification dans les sources (`ServiceDll` relevé, droits NTFS par
   `$Secure`) : leurs règles WAE sont écrites.
+- 2026-11-23 : **lot 1 écrit** (registre), à valider par un cycle :
+  - `persistence.json` reçoit les fournisseurs SIP (`GetSignedDataMsg`,
+    `VerifyIndirectData` : `Dll` et `FuncName`) et la politique finale des
+    fournisseurs de confiance (`$DLL`, `$Function`), natifs et 32 bits ;
+    les fournisseurs de temps (`DllName`) ; les processeurs d'impression
+    (`Driver`, x64 et x86) ; les points d'extension de LSASS
+    (`DirectoryServiceExtPt`, `LsaDbExtPt`, `LsaExtensionConfig`) ; le PATH
+    de la machine et de chaque utilisateur, tel qu'écrit ;
+  - artefact nouveau `run_mru` (`run_mru.json`, clé `wac.yml`, catalogue,
+    clichés instantanés) : les commandes de la boîte Exécuter dans l'ordre
+    de `MRUList`, sans le `\1` de l'Explorateur, chacune une exécution
+    (`Context` `Execution`, `How.CommandLine`). `ExplorerInput` porte
+    désormais une nature (recherche, chemin tapé, commande) au lieu d'un
+    booléen. Test unitaire (`file_artefacts_test`, 404 vérifications) vu
+    échouer par mutation (le `\1` non retiré).
+  - Harnais : témoins posés (un dossier ajouté une seule fois au PATH de
+    l'utilisateur, une commande en tête de RunMRU) ; les valeurs de Windows
+    relues en direct pour comparaison (processeurs, fournisseurs de temps,
+    SIP, politique finale, extensions NTDS, PATH brut de la machine) ;
+    contrôles dans `check-json.py`.
+  - Manuels FR et EN (persistance, `run_mru.json`, `wac.yml`), tableau des
+    artefacts régénéré : 0 débordement. Catalogue : 1 084 vérifications.

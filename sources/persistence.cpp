@@ -41,6 +41,36 @@ const Rule RULES[] = {
 	{ L"LSA Notification Packages", Hive::System, L"Control\\Lsa", L"Notification Packages", false },
 	{ L"LSA Security Packages (OSConfig)", Hive::System, L"Control\\Lsa\\OSConfig", L"Security Packages", false },
 	{ L"Print monitor", Hive::System, L"Control\\Print\\Monitors\\*", L"Driver", true },
+	/* B-095, what WAE's rules attend (E-015). SIP and trust providers
+	   (T1553.003): the DLL Windows calls to check a signature, replaced to
+	   make any file pass; the two SIP functions hijacked, and the trust
+	   provider's final policy, natively and for 32-bit programs. */
+	{ L"SIP provider (GetSignedDataMsg)", Hive::Software, L"Microsoft\\Cryptography\\OID\\EncodingType 0\\CryptSIPDllGetSignedDataMsg\\*", L"Dll", true },
+	{ L"SIP provider (GetSignedDataMsg)", Hive::Software, L"Microsoft\\Cryptography\\OID\\EncodingType 0\\CryptSIPDllGetSignedDataMsg\\*", L"FuncName", false },
+	{ L"SIP provider (VerifyIndirectData)", Hive::Software, L"Microsoft\\Cryptography\\OID\\EncodingType 0\\CryptSIPDllVerifyIndirectData\\*", L"Dll", true },
+	{ L"SIP provider (VerifyIndirectData)", Hive::Software, L"Microsoft\\Cryptography\\OID\\EncodingType 0\\CryptSIPDllVerifyIndirectData\\*", L"FuncName", false },
+	{ L"SIP provider (GetSignedDataMsg, 32-bit)", Hive::Software, L"WOW6432Node\\Microsoft\\Cryptography\\OID\\EncodingType 0\\CryptSIPDllGetSignedDataMsg\\*", L"Dll", true },
+	{ L"SIP provider (GetSignedDataMsg, 32-bit)", Hive::Software, L"WOW6432Node\\Microsoft\\Cryptography\\OID\\EncodingType 0\\CryptSIPDllGetSignedDataMsg\\*", L"FuncName", false },
+	{ L"SIP provider (VerifyIndirectData, 32-bit)", Hive::Software, L"WOW6432Node\\Microsoft\\Cryptography\\OID\\EncodingType 0\\CryptSIPDllVerifyIndirectData\\*", L"Dll", true },
+	{ L"SIP provider (VerifyIndirectData, 32-bit)", Hive::Software, L"WOW6432Node\\Microsoft\\Cryptography\\OID\\EncodingType 0\\CryptSIPDllVerifyIndirectData\\*", L"FuncName", false },
+	{ L"Trust provider final policy", Hive::Software, L"Microsoft\\Cryptography\\Providers\\Trust\\FinalPolicy\\*", L"$DLL", true },
+	{ L"Trust provider final policy", Hive::Software, L"Microsoft\\Cryptography\\Providers\\Trust\\FinalPolicy\\*", L"$Function", false },
+	{ L"Trust provider final policy (32-bit)", Hive::Software, L"WOW6432Node\\Microsoft\\Cryptography\\Providers\\Trust\\FinalPolicy\\*", L"$DLL", true },
+	{ L"Trust provider final policy (32-bit)", Hive::Software, L"WOW6432Node\\Microsoft\\Cryptography\\Providers\\Trust\\FinalPolicy\\*", L"$Function", false },
+	// Time providers (T1547.003): DLLs the time service loads at start, as LocalService.
+	{ L"Time provider", Hive::System, L"Services\\W32Time\\TimeProviders\\*", L"DllName", true },
+	// Print processors (T1547.012): DLLs the spooler loads at start, as SYSTEM.
+	{ L"Print processor", Hive::System, L"Control\\Print\\Environments\\Windows x64\\Print Processors\\*", L"Driver", true },
+	{ L"Print processor (32-bit)", Hive::System, L"Control\\Print\\Environments\\Windows NT x86\\Print Processors\\*", L"Driver", true },
+	/* LSASS's extensions (T1547.008): the directory service's and the LSA
+	   database's extension points, and the extensions LSASS loads. */
+	{ L"LSA extension (directory service)", Hive::System, L"Services\\NTDS", L"DirectoryServiceExtPt", true },
+	{ L"LSA extension (LSA database)", Hive::System, L"Services\\NTDS", L"LsaDbExtPt", true },
+	{ L"LSA extension", Hive::System, L"Control\\LsaExtensionConfig\\LsaSrv", L"Extensions", false },
+	/* The PATH (T1574.007): a user-writable folder before System32 makes a
+	   program found there first. The machine's and each user's. */
+	{ L"PATH", Hive::System, L"Control\\Session Manager\\Environment", L"Path", false },
+	{ L"PATH (user)", Hive::NtUser, L"Environment", L"Path", false },
 	{ L"BootExecute", Hive::System, L"Control\\Session Manager", L"BootExecute", false },
 	{ L"Active Setup StubPath", Hive::Software, L"Microsoft\\Active Setup\\Installed Components\\*", L"StubPath", true },
 	{ L"NetSh helper", Hive::Software, L"Microsoft\\NetSh", L"", true },

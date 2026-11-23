@@ -99,6 +99,8 @@ PHRASES = [
     ("master key file, version 2", "fichier de clé maîtresse, version 2"),
     ("MRUList and strings", "MRUList et chaînes"), ("MRUListEx and shell items", "MRUListEx et éléments de shell"),
     ("MRUListEx and UTF-16 strings", "MRUListEx et chaînes UTF-16"),
+    ("REG_SZ values a, b… in the order of MRUList, each ending with \\1",
+     "valeurs REG_SZ a, b… dans l'ordre de MRUList, chacune terminée par \\1"),
     ("NTFS 3.1 file records, data runs, index blocks; FAT directory entries; PE, ZIP, PDF carved", "enregistrements de fichier NTFS 3.1, plages de clusters, blocs d'index ; entrées de répertoire FAT ; PE, ZIP, PDF taillés"),
     ("$MFT, $Bitmap, $I30, free clusters; FAT and exFAT volumes", "$MFT, $Bitmap, $I30, clusters libres ; volumes FAT et exFAT"),
     ("NTFS 3.1 file records", "enregistrements de fichier NTFS 3.1"),

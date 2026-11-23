@@ -182,6 +182,7 @@ struct AppliConf {
 		bool officeTrustRecords = true;          //!< Office trusted documents: macros enabled by the user, and when
 		bool typedPaths = true;          //!< paths typed in Explorer's address bar
 		bool wordWheelQuery = true;          //!< terms searched in Explorer
+		bool runMru = true;                  //!< commands run from the Run box (B-095)
 		bool rootCertificates = true;          //!< root certificates of the machine and of each user
 		bool intuneLogs = true;        //!< the Intune Management Extension's logs: scripts and applications the tenant pushed (intune_logs.h)
 		bool internetSettings = true;          //!< each user's proxy and automatic configuration script
@@ -223,7 +224,7 @@ struct AppliConf {
 		 *  @return true if one of them is switched on */
 		bool needsUserHives() const {
 			return muiCache || userAssist || runKeys || shellbags || mru || mruApps
-			    || persistence || officeTrustRecords || typedPaths || wordWheelQuery
+			    || persistence || officeTrustRecords || typedPaths || wordWheelQuery || runMru
 			    || rootCertificates || internetSettings || installedPrograms || explorerRecentDocs || mountPoints || programUsages
 			    || userShellFolders || webClient   // web client: TypedURLs
 			    || rdpClient   // the servers reached, in NTUSER.DAT

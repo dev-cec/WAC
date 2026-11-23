@@ -84,9 +84,15 @@ Json ExplorerInput::toJson() const {
 	/* An access (B-090): the folder typed, or the text searched — no
 	   object then, its name the text, which another search may share. */
 	RecordContext context;
-	context.kind = ContextKind::Access;
-	if (typedPath) setCitedLocation(context, text, sid);
-	if (context.subject.path.empty() && context.how.url.empty() && context.how.host.empty()) context.subject.name = text;
+	if (kind == InputKind::RunCommand) {
+		// An execution (B-095): the command as typed; the program it names is the command's to say.
+		context.kind = ContextKind::Execution;
+		context.how.commandLine = text;
+	} else {
+		context.kind = ContextKind::Access;
+		if (kind == InputKind::TypedPath) setCitedLocation(context, text, sid);
+		if (context.subject.path.empty() && context.how.url.empty() && context.how.host.empty()) context.subject.name = text;
+	}
 	context.actor.sid = sid;
 	context.evidence = userHiveEvidence(sid);
 	addContext(o, context);
@@ -110,7 +116,7 @@ HRESULT TypedPaths::getData() {
 			e.sid = sid;
 			e.mruPosition = number - 1;
 			e.text = valueText(type, data);
-			e.typedPath = true;
+			e.kind = InputKind::TypedPath;
 			e.keyLastWriteUtc = written;
 			entries_.push_back(std::move(e));
 		}
@@ -148,6 +154,43 @@ HRESULT WordWheelQueries::getData() {
 
 HRESULT WordWheelQueries::toJson() { return writeList("word_wheel_query.json", entries_); }
 void WordWheelQueries::clear() { entries_.clear(); }
+
+std::wstring runMruCommand(const std::wstring& value) {
+	if (value.size() >= 2 && value.compare(value.size() - 2, 2, L"\\1") == 0) return value.substr(0, value.size() - 2);
+	return value;
+}
+
+HRESULT RunMru::getData() {
+	forEachProfileHive(L"\\ntuser.dat", [this](ORHKEY root, const std::wstring& sid) {
+		ORHKEY key = NULL;
+		if (OROpenKey(root, L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU", &key) != ERROR_SUCCESS) return;
+		const FILETIME written = lastWrite(key);
+		// MRUList: one letter per value, the most recent first ("cba").
+		std::wstring order;
+		if (getRegSzValue(key, nullptr, L"MRUList", &order) != ERROR_SUCCESS) {   // no list: no order to trust
+			ORCloseKey(key);
+			return;
+		}
+		unsigned position = 0;
+		for (const wchar_t letter : order) {
+			if (letter < L'a' || letter > L'z') continue;   // a hostile list: only the letters Explorer writes
+			std::wstring value;
+			if (getRegSzValue(key, nullptr, std::wstring(1, letter).c_str(), &value) != ERROR_SUCCESS) continue;
+			ExplorerInput e;
+			e.sid = sid;
+			e.mruPosition = position++;
+			e.text = runMruCommand(value);
+			e.kind = InputKind::RunCommand;
+			e.keyLastWriteUtc = written;
+			entries_.push_back(std::move(e));
+		}
+		ORCloseKey(key);
+	});
+	return ERROR_SUCCESS;
+}
+
+HRESULT RunMru::toJson() { return writeList("run_mru.json", entries_); }
+void RunMru::clear() { entries_.clear(); }
 
 // ------------------------------------------------------------ Root certificates
 

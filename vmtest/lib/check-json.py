@@ -160,7 +160,7 @@ def check_configuration(folder):
                      asked("events", "rdp_server")),
                     ("user hives", lambda p: p.endswith("\\ntuser.dat"),
                      asked("muicache", "userassist", "run_keys", "shellbags", "mru", "mru_apps", "persistence",
-                           "office_trust_records", "typed_paths", "word_wheel_query", "root_certificates",
+                           "office_trust_records", "typed_paths", "word_wheel_query", "run_mru", "root_certificates",
                            "internet_settings", "installed_programs", "explorer_recent_docs", "mount_points",
                            "program_usage", "user_shell_folders", "web_client", "rdp_client", "shortcuts"))]
     for name, matches, needed in dependencies:
@@ -2485,6 +2485,31 @@ def check_small_file_artefacts(folder):
         report(not witness_not_placed(folder, "persistence") and sorted(monitors, key=str.lower) == sorted(expected, key=str.lower),
                f"persistence.json: the {len(monitors)} print monitors and their DLL as Windows reads them",
                f"persistence.json: print monitors {monitors} / Windows {expected}")
+        # B-095: each value WAC read in the hive against Windows' own reading.
+        def same(mechanisms, key, label):
+            mine = sorted((p["Key"].split("\\")[-1] + "=" + (p.get("Value") or "")).lower() for p in persistence
+                          if p.get("Mechanism") in mechanisms)
+            theirs = sorted(x.lower() for x in reference.get(key, "").split("|") if x)
+            report(mine == theirs, f"persistence.json: the {len(mine)} {label} as Windows reads them",
+                   f"persistence.json: {label} {mine} / Windows {theirs}")
+        same(("Print processor",), "processors", "print processors")
+        same(("Time provider",), "timeproviders", "time providers")
+        same(("SIP provider (GetSignedDataMsg)",), "sip", "SIP providers (GetSignedDataMsg)")
+        same(("Trust provider final policy",), "finalpolicy", "trust providers' final policies")
+        lsa_ext = sorted((p["Name"] + "=" + (p.get("Value") or "")).lower() for p in persistence
+                         if p.get("Mechanism") in ("LSA extension (directory service)", "LSA extension (LSA database)"))
+        report(lsa_ext == sorted(x.lower() for x in reference.get("lsaext", "").split("|") if x),
+               f"persistence.json: the {len(lsa_ext)} extension points of NTDS as Windows reads them",
+               f"persistence.json: NTDS extension points {lsa_ext} / Windows {reference.get('lsaext')}")
+        machine_path = [p.get("Value") for p in persistence if p.get("Mechanism") == "PATH"]
+        report(machine_path == [reference.get("pathmachine")], "persistence.json: the machine's PATH as the hive holds it",
+               f"persistence.json: PATH {machine_path} / Windows {reference.get('pathmachine')}")
+        if "pathuser" in reference:
+            sid, value = reference["pathuser"].split("|", 1)
+            user_path = [p.get("Value") for p in persistence if p.get("Mechanism") == "PATH (user)" and p.get("SID") == sid]
+            report(user_path == [value] and "C:\\wactest\\wac-path-witness" in value,
+                   "persistence.json: the user's PATH with the witness folder, as written",
+                   f"persistence.json: the user's PATH {user_path} / written {value}")
 
     def lot2(file, key, find, success, failure):
         data = load(folder, file)
@@ -2500,6 +2525,12 @@ def check_small_file_artefacts(folder):
     lot2("word_wheel_query.json", "search",
          lambda d, r: [t for t in d if t.get("SID") == r[0] and t.get("MruPosition") == 0 and t.get("Text") == r[1]],
          "word_wheel_query.json: the searched term found first (MRUListEx)", "word_wheel_query.json: the searched term missing or not first")
+    lot2("run_mru.json", "runmru",
+         lambda d, r: [t for t in d if t.get("SID") == r[0] and t.get("MruPosition") == 0 and t.get("Text") == r[1]
+                       and (t.get("Context") or {}).get("Kind") == "Execution"
+                       and ((t.get("Context") or {}).get("How") or {}).get("CommandLine") == r[1]],
+         "run_mru.json: the Run box's command found first (MRUList), without Explorer's \\1, an execution",
+         "run_mru.json: the Run box's command missing, not first, or not an execution")
     lot2("internet_settings.json", "proxy",
          lambda d, r: [t for t in d if t.get("SID") == r[0] and t.get("ProxyServer") == r[1]],
          "internet_settings.json: the user's proxy found", "internet_settings.json: the user's proxy missing")

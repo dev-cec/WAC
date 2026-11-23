@@ -464,6 +464,7 @@ artefacts:              # one key per artefact; a missing key is true
     max_database_mib:      1024   # a database outside the sites, an engine's data, larger: said, not copied; unlimited: no bound
   wmi:                     true   # WMI repository: event subscriptions (filters, consumers, bindings), read offline
   word_wheel_query:        true   # terms searched in Explorer
+  run_mru:                 true   # commands run from the Run box (Win+R)
   zone_identifiers:        true   # Zone.Identifier streams (Mark of the Web): where downloaded files came from
 \end{lstlisting}
 
@@ -1273,7 +1274,13 @@ a value is not emitted (see chapter~\ref{chap:lecture}).
         print monitors, \texttt{BootExecute}, Active Setup, NetSh helpers, the
         open commands of the executable file types (\texttt{exefile},
         \texttt{batfile}, \texttt{cmdfile}\ldots, machine and user), and COM
-        hijacking in each user's classes (UsrClass.dat). For each value:
+        hijacking in each user's classes (UsrClass.dat), the SIP and trust
+        providers that check signatures (\texttt{CryptSIPDllGetSignedDataMsg},
+        \texttt{CryptSIPDllVerifyIndirectData}, \texttt{FinalPolicy}, native
+        and 32-bit), time providers, print processors, LSASS's extension
+        points (\texttt{DirectoryServiceExtPt}, \texttt{LsaDbExtPt},
+        \texttt{LsaExtensionConfig}), and the PATH of the machine and of each
+        user, as written (not expanded). For each value:
         mechanism (\champ{Mechanism}), hive, key, name, type, value as written,
         the key's last write, and with \opt{binary} the fingerprints of the
         file it names. Every value is given, Windows' own included: telling the
@@ -1287,6 +1294,11 @@ a value is not emitted (see chapter~\ref{chap:lecture}).
         typed in Explorer's address bar and terms searched there, per user and
         position (\champ{MruPosition}, 0 = the most recent, as in
         \fichier{shellbags.json}).
+  \item[\fichier{run\_mru.json}] commands run from the Run box (Win+R), per
+        user, in the order of \texttt{MRUList} (0 = the most recent), without
+        the \texttt{\textbackslash 1} Explorer adds: an execution no other
+        artefact keeps as typed, the door of the lures that make the user paste
+        a command.
   \item[\fichier{root\_certificates.json}] certificates of the machine's and each
         user's root stores: subject, issuer, validity; a root added makes Windows
         trust whatever it signs (TLS interception, signed malware).

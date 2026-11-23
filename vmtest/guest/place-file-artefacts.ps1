@@ -395,17 +395,42 @@ try { if (Wants 'persistence') {
         $monitors = Get-ChildItem $printMonitors | ForEach-Object { $_.PSChildName + '=' + $_.GetValue('Driver') } | Sort-Object
     }
     Write-Output ("monitors=" + ($monitors -join '|'))
+    # B-095: what Windows holds itself, read live, to compare. A key absent
+    # (no spooler, no NTDS on a client) gives an empty line.
+    function SubkeyValues($path, $value) {
+        if (-not (Test-Path $path)) { return '' }
+        (Get-ChildItem $path | ForEach-Object { $_.PSChildName + '=' + $_.GetValue($value, $null, 'DoNotExpandEnvironmentNames') } | Sort-Object) -join '|'
+    }
+    Write-Output ("processors=" + (SubkeyValues 'HKLM:\SYSTEM\CurrentControlSet\Control\Print\Environments\Windows x64\Print Processors' 'Driver'))
+    Write-Output ("timeproviders=" + (SubkeyValues 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\TimeProviders' 'DllName'))
+    Write-Output ("sip=" + (SubkeyValues 'HKLM:\SOFTWARE\Microsoft\Cryptography\OID\EncodingType 0\CryptSIPDllGetSignedDataMsg' 'Dll'))
+    Write-Output ("finalpolicy=" + (SubkeyValues 'HKLM:\SOFTWARE\Microsoft\Cryptography\Providers\Trust\FinalPolicy' '$DLL'))
+    $ntds = 'HKLM:\SYSTEM\CurrentControlSet\Services\NTDS'
+    $ext = @()
+    if (Test-Path $ntds) { foreach ($n in 'DirectoryServiceExtPt', 'LsaDbExtPt') { $v = (Get-Item $ntds).GetValue($n); if ($v) { $ext += "$n=$v" } } }
+    Write-Output ("lsaext=" + ($ext -join '|'))
+    # The raw PATH, %SystemRoot% unexpanded, as the hive holds it.
+    Write-Output ("pathmachine=" + (Get-Item 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment').GetValue('Path', $null, 'DoNotExpandEnvironmentNames'))
     # Last: in the user's hive, absent when it is not loaded, and its failure
     # must not lose the machine's references above.
     $com = "Registry::HKEY_USERS\$($wacSid)_Classes\CLSID\{0000FACE-0000-4AC0-8000-000000000002}\InprocServer32"
     New-Item -Force $com | Out-Null
     Set-ItemProperty -Path $com -Name '(default)' -Value 'C:\wactest\wac-com.dll'
     Write-Output "comhijack=$wacSid|{0000FACE-0000-4AC0-8000-000000000002}|C:\wactest\wac-com.dll"
+    # B-095: a folder of the witnesses at the end of the user's PATH, once
+    # (never added again by the next cycle). Harmless: it holds no program.
+    $environment = "Registry::HKEY_USERS\$wacSid\Environment"
+    $userPath = (Get-Item $environment).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+    if ($userPath -notlike '*C:\wactest\wac-path-witness*') {
+        $userPath = (($userPath.TrimEnd(';'), 'C:\wactest\wac-path-witness') | Where-Object { $_ }) -join ';'
+        New-ItemProperty -Force -Path $environment -Name 'Path' -PropertyType ExpandString -Value $userPath | Out-Null
+    }
+    Write-Output "pathuser=$wacSid|$userPath"
 } } catch { WitnessFailure 'persistence' $_ }
 
 # 9. Second-lot registry witnesses, in the hive of the user "wac" (loaded: the
 #    user is logged on) and in the firewall policy. Harmless.
-try { if (Wants 'office_trust_records', 'typed_paths', 'word_wheel_query', 'internet_settings', 'firewall', 'root_certificates') {
+try { if (Wants 'office_trust_records', 'typed_paths', 'word_wheel_query', 'run_mru', 'internet_settings', 'firewall', 'root_certificates') {
     $user = "Registry::HKEY_USERS\$wacSid"
     $trust = "$user\Software\Microsoft\Office\16.0\Word\Security\Trusted Documents\TrustRecords"
     New-Item -Force $trust | Out-Null
@@ -427,6 +452,13 @@ try { if (Wants 'office_trust_records', 'typed_paths', 'word_wheel_query', 'inte
     $bytes = @(); foreach ($v in @(99) + $ids) { $bytes += [BitConverter]::GetBytes([uint32]$v) }; $bytes += [BitConverter]::GetBytes([uint32]::MaxValue)
     New-ItemProperty -Force -Path $wheel -Name 'MRUListEx' -PropertyType Binary -Value ([byte[]]$bytes) | Out-Null
     Write-Output "search=$wacSid|wac-secret-search"
+    # B-095: a command in the Run box, the most recent (z first in MRUList; Explorer ends each with \1).
+    $runmru = "$user\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU"
+    if (-not (Test-Path $runmru)) { New-Item -Force $runmru | Out-Null }
+    New-ItemProperty -Force -Path $runmru -Name 'z' -Value 'cmd /c echo wac-run-witness\1' | Out-Null
+    $letters = ((Get-ItemProperty $runmru -ErrorAction SilentlyContinue).MRUList) -replace 'z', ''
+    New-ItemProperty -Force -Path $runmru -Name 'MRUList' -Value ('z' + $letters) | Out-Null
+    Write-Output "runmru=$wacSid|cmd /c echo wac-run-witness"
     $internet = "$user\Software\Microsoft\Windows\CurrentVersion\Internet Settings"
     New-ItemProperty -Force -Path $internet -Name 'ProxyServer' -Value '127.0.0.1:3128' | Out-Null
     Write-Output "proxy=$wacSid|127.0.0.1:3128"
@@ -439,7 +471,7 @@ try { if (Wants 'office_trust_records', 'typed_paths', 'word_wheel_query', 'inte
     Write-Output ("roots=" + ($roots -join ','))
     $first = Get-ChildItem Cert:\LocalMachine\Root | Where-Object { $roots -contains $_.Thumbprint } | Select-Object -First 1
     if ($first) { Write-Output ("rootsubject=" + $first.Thumbprint + '|' + $first.GetNameInfo('SimpleName', $false)) }
-} } catch { WitnessFailure 'office_trust_records,typed_paths,word_wheel_query,internet_settings,firewall,root_certificates' $_ }
+} } catch { WitnessFailure 'office_trust_records,typed_paths,word_wheel_query,run_mru,internet_settings,firewall,root_certificates' $_ }
 
 # 10. The data volume (a second fixed NTFS disk, label WACDATA): a file kept,
 #     a file created then deleted — the second $MFT and change journal.
