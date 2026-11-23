@@ -76,8 +76,8 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
 
 ## Tâches
 - [ ] Lot 1 : registre (persistance, RunMRU), témoins, contrôles — écrit, cycle à passer
-- [ ] Lot 2 : signature refusée
-- [ ] Lot 3 : droits des clés de service
+- [ ] Lot 2 : signature refusée — écrit, à compiler après le cycle
+- [ ] Lot 3 : droits des clés de service — écrit, à compiler après le cycle
 - [ ] Lot 4 : extensions
 - [ ] Lot 5 : cache DNS
 - [ ] Lot 6 : Outlook
@@ -111,3 +111,22 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
     contrôles dans `check-json.py`.
   - Manuels FR et EN (persistance, `run_mru.json`, `wac.yml`), tableau des
     artefacts régénéré : 0 débordement. Catalogue : 1 084 vérifications.
+- 2026-11-23 : **lot 2 écrit** (non compilé : le cycle du lot 1 tourne).
+  `StoredExhibit` porte le verdict entier (`SignatureVerdict`), le manifeste
+  relu donne aussi `EmbeddedSigner`, `EmbeddedSignatureIntact`,
+  `EmbeddedChainTrusted`, `EmbeddedChainReason` ; une seule décision,
+  `refusedSignatureState` : `Unsigned` (aucun signataire), `Altered` (non
+  intacte), `Untrusted` (chaîne vérifiée et refusée), `Unverified`
+  (intacte, chaîne non jugée) ; rien pour valide ou non vérifié. Même
+  fonction à la collecte et à la conversion ; `addFingerprints` écrit
+  `SignatureState`, `SignatureSigner`, `SignatureReason` sous le préfixe des
+  empreintes. Test ajouté à `consigne_test` (décision et écriture). Manuels
+  FR et EN. Règles WAE écrites (T1036.001, T1553.002, T1014, et T1204.004
+  pour RunMRU).
+- 2026-11-23 : **lot 3 écrit** (non compilé). Le lecteur de ruches gagne
+  `ORGetKeySecurity` (cellule `sk`, taille annoncée bornée par la cellule),
+  comparé octet par octet à offreg.dll dans `offline_registry_test` ;
+  `services.json` reçoit `KeySecurity` (propriétaire, groupe, DACL, décodés
+  comme `$Secure`). Manuels FR et EN. Règle WAE T1574.011 écrite. Reste :
+  témoin (une clé de service ouverte aux Utilisateurs) et son contrôle,
+  après le cycle.
