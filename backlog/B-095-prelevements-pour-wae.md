@@ -78,7 +78,7 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
 - [x] Lot 1 : registre (persistance, RunMRU), témoins, contrôles (e11e0a70)
 - [x] Lot 2 : signature refusée (7be0c700)
 - [x] Lot 3 : droits des clés de service (07895808) ; `offline_registry_test` contre offreg.dll à passer sous Windows
-- [ ] Lot 4 : extensions
+- [ ] Lot 4 : extensions — étude faite (2026-11-24), code à écrire
 - [ ] Lot 5 : cache DNS
 - [ ] Lot 6 : Outlook
 - [ ] Décision de l'utilisateur sur T1027.011 et T1036.008
@@ -167,3 +167,31 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   (`netkvmco.exe`, Red Hat, racine hors du jeu de confiance) — ce qui a
   fait corriger la règle WAE T1553.002 (seuls les refus qui disent un
   abus). Commits 7be0c700 (lot 2) et 07895808 (lot 3, témoins, bin).
+- 2026-11-24 : **lot 4, étude** (lecture seule, sans test ni cycle à la
+  demande de l'utilisateur). WAC prélève déjà brut, sans le convertir :
+  `Preferences` et `Secure Preferences` de chaque profil Chromium,
+  `extensions.json` de Firefox (`web_client.cpp`, `CHROMIUM_PROFILE_FILES`,
+  `FIREFOX_PROFILE_FILES`). Mesuré sur la collecte Windows 11 du cycle des
+  lots 1 à 3 (Edge 157) : `extensions.settings` est dans **Secure
+  Preferences** (10 extensions), vide dans `Preferences` ; chaque entrée
+  porte `location` (5 = composant), `path`, `creation_flags`,
+  `from_webstore`, `first_install_time`, `last_update_time`,
+  `disable_reasons`, `active_permissions`, `was_installed_by_default`,
+  `was_installed_by_oem` et, ici, `manifest` (nom). Une extension du
+  magasin peut ne pas y recopier son manifeste : le nom et les permissions
+  déclarées viennent alors de `Extensions\<id>\<version>\manifest.json`,
+  **non prélevé**. Plan : (1) prélever `Extensions\*\*\manifest.json` de
+  chaque profil Chromium (borné en taille) ; (2) convertir dans un artefact
+  `browser_extensions.json` (clé `wac.yml`) : navigateur, profil, SID, id,
+  nom, version, emplacement (`location` traduit : énumération
+  `ManifestLocation` de Chromium, à vérifier dans ses sources, nombre gardé
+  sinon), activée ou non (`disable_reasons`), installée par stratégie
+  (`location` 5/10 externe ou `ExtensionInstallForcelist`), permissions
+  actives, dates (`first_install_time` : microsecondes depuis 1601) ; Firefox
+  depuis `extensions.json` (`addons[]` : id, type, version, active,
+  installDate, sourceURI, `userPermissions`) ; VS Code depuis
+  `.vscode\extensions\extensions.json` (non prélevé aujourd'hui).
+  Témoin : une extension décompressée chargée dans Edge par stratégie
+  (`ExtensionInstallForcelist` ou dossier local), contrôle par
+  `check-json.py`. Prochaine étape : le code, puis compilation et tests
+  quand l'utilisateur le permet.
