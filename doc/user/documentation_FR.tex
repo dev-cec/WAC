@@ -2074,7 +2074,20 @@ n'est pas émis (voir chapitre~\ref{chap:lecture}).
         par l'expéditeur, n'est jamais pris pour un chemin : le fichier porte
         son rang et, si elle est simple, son extension. Un message joint (un
         rendez-vous, un courriel transféré en pièce jointe) donne son objet et
-        sa classe. Les fichiers qu'Outlook a ouverts depuis un message
+        sa classe. Les messages associés de chaque dossier, cachés au lecteur
+        — les règles d'Outlook dans la boîte de réception, les formulaires
+        publiés dans un dossier, ses vues et réglages — sont des fiches de type
+        \champ{AssociatedMessage} aux mêmes champs (la classe dit ce qu'il
+        est, le script d'un formulaire est parmi ses pièces jointes ; la boîte
+        les compte dans \champ{AssociatedMessageCount}) : une règle qui lance
+        un programme ou fait suivre le courrier, un formulaire qui exécute un
+        script y sont laissés. Une règle ajoute \champ{RuleName},
+        \champ{RuleProvider}, \champ{RuleSequence}, \champ{RuleState} (ses
+        bits par leur nom : \champ{Enabled}, \champ{OnlyWhenOof}\ldots) et sa
+        condition et ses actions telles qu'enregistrées
+        (\champ{RuleCondition}, \champ{RuleActions}, \champ{RulesStream} :
+        binaires, écrits à côté du JSON avec leur SHA-256). Les fichiers
+        qu'Outlook a ouverts depuis un message
         (\fichier{INetCache\textbackslash Content.Outlook}) et les données
         locales du nouvel Outlook (\fichier{AppData\textbackslash Local\textbackslash Microsoft\textbackslash Olk})
         sont prélevés tels quels. Non décodés : le chiffrement « élevé »

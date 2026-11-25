@@ -96,9 +96,11 @@ bool forEachPstMessage(PstFile& file, const std::function<void(PstMessage&)>& on
 		folders[n.nid] = { name, n.parent };
 	}
 	for (const PstNode& n : nodes) {
-		if (pstNodeType(n.nid) != PST_NODE_MESSAGE || pstNodeType(n.parent) != PST_NODE_FOLDER) continue;
+		const uint32_t type = pstNodeType(n.nid);
+		if ((type != PST_NODE_MESSAGE && type != PST_NODE_ASSOCIATED) || pstNodeType(n.parent) != PST_NODE_FOLDER) continue;
 		PstMessage m;
 		m.nid = n.nid;
+		m.associated = type == PST_NODE_ASSOCIATED;
 		if (!file.properties(n.dataBid, n.subnodeBid, m.properties)) { ++unreadable; continue; }
 		m.folder = folderPath(folders, n.parent);
 		std::map<uint32_t, PstSubnode> subs;

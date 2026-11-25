@@ -27,6 +27,17 @@
  *  attachment's own name, chosen by whoever sent it, is never a path: the
  *  file is named by its rank, with the name's extension when it is a plain
  *  one; the name itself is in the JSON.
+ *
+ *  THE ASSOCIATED MESSAGES. Each folder of a PST or OST also holds messages
+ *  the reader never sees (FAI): Outlook's rules in the Inbox, the forms
+ *  published in a folder, its views. An attacker who holds the mailbox
+ *  leaves there a rule that starts a program or forwards the mail, or a form
+ *  that runs a script (ATT&CK T1137.005, T1137.003). Each is a record of
+ *  type AssociatedMessage, with the same fields as a message (its class
+ *  tells what it is, a form's script is among its attachments); a rule adds
+ *  its name, provider, rank, state, and its condition and actions as stored,
+ *  exported next to the JSON. Its linking context is a Configuration, not an
+ *  arrival.
  */
 #pragma once
 

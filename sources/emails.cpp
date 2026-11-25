@@ -70,6 +70,47 @@ void addTime(Json& o, const wchar_t* key, const PstMessage& m, uint16_t id) {
 	if (m.time(id, t)) addDate(o, key, t);
 }
 
+/*! The state of a rule's message, its bits by name ([MS-OXORULE] 2.2.1.3.1.3,
+ *  PidTagRuleState): an unknown bit as its number. */
+Json ruleState(uint32_t state) {
+	static const std::pair<uint32_t, const wchar_t*> BITS[] = {
+		{ 0x01, L"Enabled" }, { 0x02, L"Error" }, { 0x04, L"OnlyWhenOof" }, { 0x08, L"KeepOofHistory" },
+		{ 0x10, L"ExitLevel" }, { 0x20, L"SkipIfSclIsSafe" }, { 0x40, L"ParseError" } };
+	Json list = Json::arr();
+	for (const auto& bit : BITS)
+		if (state & bit.first) { list.push(Json::str(bit.second)); state &= ~bit.first; }
+	for (uint32_t bit = 1; state; bit <<= 1)
+		if (state & bit) { list.push(Json::num((unsigned long long)bit)); state &= ~bit; }
+	return list;
+}
+
+/*! The fields of a rule, when an associated message is one: its name, who
+ *  runs it, its rank and state, and its conditions and actions as stored —
+ *  binary, exported next to the JSON: the program a rule starts, the address
+ *  it forwards to, are in them.
+ *  @param o the message's record
+ *  @param m the associated message
+ *  @param folder its export folder, relative to the output */
+void addRule(Json& o, const PstMessage& m, const std::wstring& folder) {
+	addText(o, L"RuleName", m.text(PST_RULE_NAME));
+	addText(o, L"RuleProvider", m.text(PST_RULE_PROVIDER));
+	for (const auto& integer : { std::make_pair(PST_RULE_SEQUENCE, L"RuleSequence"), std::make_pair(PST_RULE_STATE, L"RuleState") }) {
+		const auto it = m.properties.find(integer.first);
+		if (it == m.properties.end() || it->second.type != 0x0003 || it->second.bytes.size() != 4) continue;
+		const uint32_t value = readLittleEndian<uint32_t>(it->second.bytes.data());
+		o.add(integer.second, integer.first == PST_RULE_STATE ? ruleState(value) : Json::num((unsigned long long)value));
+	}
+	static const struct { uint16_t id; const wchar_t* key; const wchar_t* file; } STREAMS[] = {
+		{ PST_RULE_CONDITION, L"RuleCondition", L"rule_condition.bin" },
+		{ PST_RULE_ACTIONS, L"RuleActions", L"rule_actions.bin" },
+		{ PST_RULES_STREAM, L"RulesStream", L"rules_stream.bin" } };
+	for (const auto& stream : STREAMS) {
+		const auto it = m.properties.find(stream.id);
+		if (it != m.properties.end() && it->second.type == 0x0102 && !it->second.bytes.empty())
+			o.add(stream.key, exported(folder, stream.file, it->second.bytes));
+	}
+}
+
 //! A message as its JSON record, its bodies and attachments exported to `folder`.
 Json messageRecord(const PstMessage& m, const std::wstring& folder) {
 	Json o = Json::obj();
@@ -125,6 +166,7 @@ Json messageRecord(const PstMessage& m, const std::wstring& folder) {
 		}
 		o.add(L"Attachments", std::move(list));
 	}
+	if (m.associated) addRule(o, m, folder);
 	if (!m.readWhole) o.add(L"ReadWhole", Json::boolean(false));
 	return o;
 }
@@ -165,6 +207,20 @@ Json mboxRecord(const MimeMessage& m, const std::wstring& folder) {
 		o.add(L"Attachments", std::move(list));
 	}
 	return o;
+}
+
+/*! The linking context of an associated message: a setting of the mailbox
+ *  (a rule, a form, a view), not an arrival — the profile's account, the
+ *  mailbox the evidence.
+ *  @param record the message's record
+ *  @param sid the profile's account
+ *  @param mailbox the mailbox on the examined machine */
+void addAssociatedContext(Json& record, const std::wstring& sid, const std::wstring& mailbox) {
+	RecordContext context;
+	context.kind = ContextKind::Configuration;
+	context.actor.sid = sid;
+	context.evidence = contextPath(mailbox);
+	addContext(record, context);
 }
 
 } // namespace
@@ -225,21 +281,23 @@ HRESULT Emails::getData() {
 				continue;
 			}
 			const std::wstring base = L"emails\\" + sid + L"\\" + path.filename().wstring();
-			size_t count = 0, unreadable = 0;
+			size_t count = 0, associated = 0, unreadable = 0;
 			const bool whole = forEachPstMessage(file, [&](PstMessage& m) {
 				Json o = messageRecord(m, base + L"\\" + std::to_wstring(m.nid));
 				Json record = Json::obj();
-				record.add(L"Type", Json::str(L"Message"));
+				record.add(L"Type", Json::str(m.associated ? L"AssociatedMessage" : L"Message"));
 				addUser(record, sid);
 				record.add(L"Source", Json::str(source));
 				record.merge(o);
-				addMessageContext(record, sid, source);
+				if (m.associated) addAssociatedContext(record, sid, source);
+				else addMessageContext(record, sid, source);
 				records_.push(std::move(record));
-				++count;
+				++(m.associated ? associated : count);
 			}, unreadable);
 			store.add(L"Kind", Json::str(file.kind()));
 			store.add(L"Version", Json::num((unsigned long long)file.version()));
 			store.add(L"MessageCount", Json::num((unsigned long long)count));
+			if (associated) store.add(L"AssociatedMessageCount", Json::num((unsigned long long)associated));
 			if (unreadable) store.add(L"UnreadableMessages", Json::num((unsigned long long)unreadable));
 			if (!whole) store.add(L"NodeTreeWhole", Json::boolean(false));
 			records_.push(std::move(store));

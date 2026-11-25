@@ -3,7 +3,12 @@
  *         attachments, bodies — the messaging layer on pst_file.h.
  *
  *  A message is a node of type 4 whose parent is a folder (type 2): the node
- *  B-tree gives them all, with no need for the folders' contents tables. Its
+ *  B-tree gives them all, with no need for the folders' contents tables. A
+ *  folder also holds associated messages (FAI, type 8), hidden from the
+ *  reader: Outlook's rules (IPM.Rule.Version2.Message, in the Inbox), the
+ *  forms published in a folder, its views and settings — where an attacker
+ *  leaves a rule that starts a program, or a form that runs a script
+ *  (ATT&CK T1137.005, T1137.003). They are read as the messages are. Its
  *  properties are its property context; its recipients and its attachments
  *  are table contexts among its subnodes (0x692, 0x671), each attachment a
  *  property context of its own subnode. The folder path is built from the
@@ -43,6 +48,7 @@ struct PstRecipient {
 /*! A message (or a contact, an appointment: whatever the folders hold). */
 struct PstMessage {
 	uint32_t nid = 0;                  //!< its node: what ties it to libpff's identifier
+	bool associated = false;           //!< an associated message of its folder (FAI), not one of its contents
 	std::wstring folder;               //!< folder path, display names joined by "/"
 	PstProperties properties;          //!< every property read
 	std::vector<PstRecipient> recipients;
@@ -59,7 +65,7 @@ struct PstMessage {
 	bool time(uint16_t id, FILETIME& utc) const;
 };
 
-/*! Every message of a file, one at a time, its attachments' data read: a
+/*! Every message of a file, the associated ones too, one at a time, its attachments' data read: a
  *  mailbox of gigabytes is never held whole in memory.
  *  @param file the opened file
  *  @param onMessage called for each message, in the node tree's order; the
@@ -88,3 +94,11 @@ const uint16_t PST_HTML = 0x1013;
 const uint16_t PST_CREATION_TIME = 0x3007;
 const uint16_t PST_LAST_MODIFICATION_TIME = 0x3008;
 const uint16_t PST_DISPLAY_NAME = 0x3001;
+// The properties of a rule's message ([MS-OXORULE] 2.2.9, [MS-PST] 2.4.8.8).
+const uint16_t PST_RULE_STATE = 0x65E9;             //!< PidTagRuleMessageState: bit 0 enabled
+const uint16_t PST_RULE_PROVIDER = 0x65EB;          //!< PidTagRuleMessageProvider: who runs it ("RuleOrganizer" for Outlook)
+const uint16_t PST_RULE_NAME = 0x65EC;              //!< PidTagRuleMessageName
+const uint16_t PST_RULE_SEQUENCE = 0x65F3;          //!< PidTagRuleMessageSequence: its rank
+const uint16_t PST_RULE_ACTIONS = 0x0E99;           //!< PidTagExtendedRuleMessageActions: binary
+const uint16_t PST_RULE_CONDITION = 0x0E9A;         //!< PidTagExtendedRuleMessageCondition: binary
+const uint16_t PST_RULES_STREAM = 0x6802;           //!< PidTagRwRulesStream: Outlook's own rules, binary

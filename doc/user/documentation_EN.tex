@@ -1999,7 +1999,19 @@ a value is not emitted (see chapter~\ref{chap:lecture}).
         with their size and SHA-256; an attachment's name, chosen by the
         sender, is never taken as a path: the file bears its rank and, when it
         is a plain one, its extension. An attached message (an appointment, a
-        mail forwarded as attachment) gives its subject and class. The files
+        mail forwarded as attachment) gives its subject and class. Each
+        folder's associated messages, hidden from the reader — Outlook's
+        rules in the Inbox, the forms published in a folder, its views and
+        settings — are records of type \champ{AssociatedMessage} with the same
+        fields (the class tells what it is, a form's script is among its
+        attachments; the mailbox counts them in
+        \champ{AssociatedMessageCount}): a rule that starts a program or
+        forwards the mail, a form that runs a script, are left there. A rule
+        adds \champ{RuleName}, \champ{RuleProvider}, \champ{RuleSequence},
+        \champ{RuleState} (its bits by name: \champ{Enabled},
+        \champ{OnlyWhenOof}\ldots) and its condition and actions as stored
+        (\champ{RuleCondition}, \champ{RuleActions}, \champ{RulesStream}:
+        binary, written next to the JSON with their SHA-256). The files
         Outlook opened from a message (\fichier{INetCache\textbackslash
         Content.Outlook}) and the new Outlook's local data
         (\fichier{AppData\textbackslash Local\textbackslash Microsoft\textbackslash Olk})

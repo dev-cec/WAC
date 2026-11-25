@@ -19,7 +19,8 @@
 #
 # Needs: curl, and a Python with pypff (pip install libpff-python), given by
 # $PYTHON (python3 by default).
-# Usage: pst_fixtures.sh <folder>   → <folder>/*.pst|*.ost, <folder>/pst-reference.txt
+# Usage: pst_fixtures.sh <folder>   → <folder>/*.pst|*.ost, <folder>/pst-reference.txt,
+#        <folder>/pst-associated.txt (the folders' associated messages)
 set -euo pipefail
 OUT="${1:?usage: pst_fixtures.sh <folder>}"
 PYTHON="${PYTHON:-python3}"
@@ -81,4 +82,45 @@ for name in ("dist-list.pst", "passworded.pst", "example-2013.ost", "zl_south-s_
     walk(name, p.get_root_folder())
     p.close()
 PY
-echo "$(wc -l < "$OUT/pst-reference.txt") items -> $OUT/pst-reference.txt"
+# The associated messages (node type 8) of each folder, which pypff gives
+# only in its item tree, not among a folder's messages: one line each,
+#   file|identifier|class|subject
+# an item pypff cannot open (a folder's tables, type 13 to 15) is passed.
+"$PYTHON" - "$OUT" > "$OUT/pst-associated.txt" <<'PY'
+import os, sys, pypff
+folder = sys.argv[1]
+
+def clean(text):
+    return (text or "").replace("|", " ").replace("\n", " ").replace("\r", " ")
+
+def recorded(item, identifier):
+    """A string property of the item's first record set, as pypff reads it."""
+    if item.number_of_record_sets:
+        rs = item.get_record_set(0)
+        for i in range(rs.number_of_entries):
+            e = rs.get_entry(i)
+            if e.entry_type == identifier and e.value_type in (0x1E, 0x1F):
+                return e.data_as_string
+    return ""
+
+def walk(name, item, parent_type):
+    for i in range(item.number_of_sub_items):
+        try:
+            sub = item.get_sub_item(i)
+        except (OSError, MemoryError):
+            continue
+        kind = sub.identifier & 0x1F
+        if kind == 8 and parent_type == 2:
+            subject = recorded(sub, 0x0037)
+            if len(subject) >= 2 and subject[0] == "\x01":
+                subject = subject[2:]
+            print("|".join([name, str(sub.identifier), clean(recorded(sub, 0x001A)), clean(subject)]))
+        walk(name, sub, kind)
+
+for name in ("dist-list.pst", "passworded.pst", "example-2013.ost", "zl_south-s_000.pst"):
+    p = pypff.file()
+    p.open(os.path.join(folder, name))
+    walk(name, p.root_item, 0)
+    p.close()
+PY
+echo "$(wc -l < "$OUT/pst-reference.txt") items -> $OUT/pst-reference.txt, $(wc -l < "$OUT/pst-associated.txt") associated -> $OUT/pst-associated.txt"

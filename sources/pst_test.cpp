@@ -8,7 +8,9 @@
  *  WAC, reads the same files: subject, sender, delivery and submission
  *  times, every attachment's name, size and SHA-256, and the plain body's
  *  SHA-256 must be the same for each message. The items pypff itself cannot
- *  read must not stop WAC.
+ *  read must not stop WAC. The folders' associated messages (rules, forms,
+ *  views) are confronted apart, by their class and subject: pypff lists them
+ *  in its item tree only (pst-associated.txt).
  *
  *  Usage (runs under wine): pst_test.exe `<folder of pst_fixtures.sh>`
  */
@@ -134,6 +136,14 @@ int wmain(int argc, wchar_t** argv) {
 	const std::wstring folder = argv[1];
 	std::ifstream in(std::filesystem::path(folder + L"\\pst-reference.txt"), std::ios::binary);
 	if (!in) { std::printf("no pst-reference.txt in the folder\n"); return 2; }
+	std::ifstream associatedIn(std::filesystem::path(folder + L"\\pst-associated.txt"), std::ios::binary);
+	if (!associatedIn) { std::printf("no pst-associated.txt in the folder\n"); return 2; }
+	std::map<std::string, std::map<uint32_t, std::string>> associatedReference;   // file -> identifier -> class|subject
+	for (std::string line; std::getline(associatedIn, line);) {
+		const size_t first = line.find('|'), second = line.find('|', first + 1);
+		if (first == std::string::npos || second == std::string::npos) continue;
+		associatedReference[line.substr(0, first)][(uint32_t)std::stoul(line.substr(first + 1, second - first - 1))] = line.substr(second + 1);
+	}
 	forgedFile(folder);
 	std::map<std::string, std::vector<std::vector<std::string>>> reference;   // file -> its lines
 	std::map<std::string, size_t> pyUnreadable;
@@ -154,9 +164,15 @@ int wmain(int argc, wchar_t** argv) {
 		check(opened, std::string(name) + ": not opened: " + utf8(why));
 		if (!opened) continue;
 		std::map<uint32_t, std::vector<std::string>> byNid;   // what WAC read of each message
+		std::map<uint32_t, std::string> associated;           // and of each associated message: class|subject
 		size_t unreadable = 0;
-		check(forEachPstMessage(file, [&](PstMessage& m) { byNid[m.nid] = fieldsOf(m); }, unreadable),
-		      std::string(name) + ": node tree not walked whole");
+		check(forEachPstMessage(file, [&](PstMessage& m) {
+			if (m.associated) associated[m.nid] = cleaned(utf8(m.text(PST_MESSAGE_CLASS))) + "|" + cleaned(utf8(m.subject()));
+			else byNid[m.nid] = fieldsOf(m);
+		}, unreadable), std::string(name) + ": node tree not walked whole");
+		check(associated == associatedReference[name], std::string(name) + ": " + std::to_string(associated.size())
+		      + " associated message(s) read, pypff lists " + std::to_string(associatedReference[name].size())
+		      + " (identifier, class, subject)");
 		size_t same = 0;
 		for (const std::vector<std::string>& ref : reference[name]) {
 			const auto it = byNid.find((uint32_t)std::stoul(ref[1]));
@@ -172,8 +188,8 @@ int wmain(int argc, wchar_t** argv) {
 			}
 			if (all) ++same;
 		}
-		std::printf("%s: %zu message(s) read, %zu identical to pypff's %zu; %zu unreadable for WAC, %zu for pypff\n",
-		            name, byNid.size(), same, reference[name].size(), unreadable, pyUnreadable[name]);
+		std::printf("%s: %zu message(s) read, %zu identical to pypff's %zu; %zu unreadable for WAC, %zu for pypff; %zu associated\n",
+		            name, byNid.size(), same, reference[name].size(), unreadable, pyUnreadable[name], associated.size());
 	}
 	std::printf("%llu check(s), %llu failure(s)\n", g_checks, g_failures);
 	return g_failures ? 1 : 0;

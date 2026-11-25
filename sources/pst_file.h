@@ -55,6 +55,7 @@ inline uint32_t pstNodeType(uint32_t nid) { return nid & 0x1F; }
 const uint32_t PST_NODE_FOLDER = 0x02;       //!< a folder
 const uint32_t PST_NODE_MESSAGE = 0x04;      //!< a message (or a contact, an appointment…)
 const uint32_t PST_NODE_ATTACHMENT = 0x05;   //!< an attachment, in a message's subnodes
+const uint32_t PST_NODE_ASSOCIATED = 0x08;   //!< an associated message of a folder: a rule, a form, a view…
 const uint32_t PST_NID_ROOT_FOLDER = 0x122;  //!< the root of the folders
 const uint32_t PST_NID_ATTACHMENT_TABLE = 0x671;   //!< a message's attachment table, a subnode
 const uint32_t PST_NID_RECIPIENT_TABLE = 0x692;    //!< a message's recipient table, a subnode
