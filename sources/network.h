@@ -13,14 +13,27 @@
  *    - Neighbours: the ARP (IPv4) and NDP (IPv6) caches — the machines of the
  *      local network this one spoke with lately, a lateral movement's trail;
  *    - Interfaces: addresses, gateways, DNS servers, DHCP;
- *    - Routes: the routing table, where a route added to divert traffic shows.
+ *    - Routes: the routing table, where a route added to divert traffic shows;
+ *    - DnsCache: the names the DNS client resolved lately, and the hosts
+ *      file's (B-095) — the trail of a beacon, of a domain generation
+ *      algorithm, judged by the names themselves.
  *
  *  THE FOOTPRINT. Reads of the TCP/IP stack's state, through iphlpapi:
  *  in-memory queries, no packet sent, no event logged. iphlpapi.dll is
  *  loaded at run time, from System32, and only when this artefact is asked
  *  for (wac.yml, artefacts.network): WAC.exe imports no network library, and
  *  Winsock is not used at all — the addresses are formatted by WAC
- *  (ip_address.h).
+ *  (ip_address.h). The DNS cache is read the same way through dnsapi.dll
+ *  (DnsGetCacheDataTable): the DNS client service lists its cache over a
+ *  local call, no name is resolved, no packet sent. That function is not
+ *  documented: only what the public descriptions agree on is read — the
+ *  next entry, the name, the first record type. A recent Windows 11 refuses
+ *  it to any caller but ipconfig and WMI's provider: there, and only there,
+ *  the cache is asked of WMI (MSFT_DNSClientCache, documented), which gives
+ *  each record's data, section, status and time to live too — COM loaded at
+ *  that moment, from System32, and the query logged by WMI-Activity.
+ *  DnsCacheReadBy says which. Both are confronted on Windows with
+ *  Get-DnsClientCache.
  *
  *  WHAT IT DOES NOT SEE: a connection already closed (its trace, if any, is
  *  in the event logs), nor one a kernel rootkit hides from the stack's
@@ -96,12 +109,46 @@ struct Route {
 	Json toJson() const;
 };
 
+/*! One name of the DNS client's cache. Through dnsapi, its name and type
+ *  only; through WMI (MSFT_DNSClientCache), the record too. */
+struct DnsCacheEntry {
+	std::wstring name;              //!< the name, as the cache holds it
+	std::wstring type;              //!< its record type: A, AAAA, CNAME, PTR…, the number for another
+	std::wstring recordName;        //!< WMI: the record's own name, when it is not the entry's (a CNAME's target answered)
+	std::wstring data;              //!< WMI: the record's data as Windows writes it (an address, a name)
+	std::wstring section;           //!< WMI: Answer, Authority, Additional
+	std::wstring status;            //!< WMI: Success, NameError (a name that does not exist), NoRecords; the number for another
+	unsigned long timeToLive = 0;   //!< WMI: seconds the entry has left
+	bool timeToLiveKnown = false;   //!< timeToLive was given
+	/*! Converts the entry to JSON. @return its JSON object. */
+	Json toJson() const;
+};
+
+/*! The name of a DNS record type (windns.h).
+ *  @param type the type's number
+ *  @return A, NS, CNAME, SOA, PTR, MX, TXT, AAAA, SRV, SVCB, HTTPS, ANY; the
+ *          number for another */
+std::wstring dnsTypeName(unsigned type);
+
+/*! The name of a DNS cache entry's status (MSFT_DNSClientCache.Status).
+ *  @param status 0, or the DNS error the cache keeps for the name
+ *  @return Success, NameError (9003), NoRecords (9501); the number for another */
+std::wstring dnsStatusName(unsigned long status);
+
+/*! The name of a DNS record's section (MSFT_DNSClientCache.Section).
+ *  @param section 1, 2 or 3
+ *  @return Answer, Authority, Additional; the number for another */
+std::wstring dnsSectionName(unsigned long section);
+
 /*! The network state while the collection runs. */
 struct NetworkState {
 	std::vector<Connection> connections;       //!< TCP and UDP, IPv4 and IPv6
 	std::vector<Neighbour> neighbours;         //!< ARP and NDP caches
 	std::vector<NetworkInterface> interfaces;  //!< interfaces and their configuration
 	std::vector<Route> routes;                 //!< routing table
+	std::vector<DnsCacheEntry> dnsCache;       //!< the DNS client's cache
+	//! How it was read: DnsGetCacheDataTable, or MSFT_DNSClientCache where dnsapi refuses WAC; empty if not read
+	std::wstring dnsCacheReadBy;
 	/*! The tables Windows refused to give: recorded, since a table not read is
 	 *  not an empty table. */
 	std::vector<std::wstring> tablesNotRead;
@@ -109,7 +156,8 @@ struct NetworkState {
 	 *  know IPv4 only: no IPv6 row in them, whatever the machine holds. */
 	std::vector<std::wstring> tablesIpv4Only;
 
-	/*! Loads iphlpapi.dll from System32 and reads the four tables.
+	/*! Loads iphlpapi.dll from System32 and reads the four tables, then
+	 *  dnsapi.dll for the DNS cache.
 	 *  @return S_OK (a table not read is in tablesNotRead), or why iphlpapi
 	 *          could not be loaded. */
 	HRESULT getData();

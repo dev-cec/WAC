@@ -26,6 +26,7 @@
 #include "shortcuts.h"
 #include "dpapi_master_keys.h"
 #include "web_client.h"
+#include "browser_extensions.h"
 #include "live_snapshot.h"
 #include "event_log_files.h"
 #include "sysmon.h"
@@ -363,8 +364,23 @@ namespace {
  *  CHROMIUM_PROFILE_FILES with their -journal and -wal. Found by listing the
  *  folders raw, through ONE RawReader: each volume is opened once, and the
  *  caches beside the databases are never walked.
+ *
+ *  The extensions (browser_extensions.h), when asked for: each profile's two
+ *  preferences files, the manifest of each version of each extension of its
+ *  Extensions folder (never the extension's code), Firefox's
+ *  extensions.json, and the list of each code editor's extensions. Either
+ *  artefact may be asked for alone: a file both need is taken once.
  *  @return S_OK, or S_FALSE if a file could not be read */
 HRESULT extractBrowserFiles() {
+	const bool history = conf.artefacts.webClient, extensions = conf.artefacts.browserExtensions;
+	std::vector<std::wstring> chromiumFiles = history ? CHROMIUM_PROFILE_FILES : std::vector<std::wstring>();
+	std::vector<std::wstring> firefoxFiles = history ? FIREFOX_PROFILE_FILES : std::vector<std::wstring>();
+	if (extensions) {
+		for (const std::wstring& name : CHROMIUM_EXTENSION_FILES)
+			if (std::find(chromiumFiles.begin(), chromiumFiles.end(), name) == chromiumFiles.end()) chromiumFiles.push_back(name);
+		if (std::find(firefoxFiles.begin(), firefoxFiles.end(), FIREFOX_EXTENSION_FILE) == firefoxFiles.end())
+			firefoxFiles.push_back(FIREFOX_EXTENSION_FILE);
+	}
 	RawReader reader;
 	std::vector<RawHiveExtraction> reading;
 	HRESULT result = S_OK;
@@ -406,12 +422,31 @@ HRESULT extractBrowserFiles() {
 		if (name != L"*") { take(path, inside, name); return; }
 		for (const auto& e : inside) if (!e.second.isDirectory) takeOne(path, e.second);
 	};
+	/* Extensions\<id>\<version>\manifest.json of a Chromium profile, each
+	   bounded: a manifest larger than EXTENSION_MANIFEST_MAX is no manifest. */
+	auto takeExtensionManifests = [&](const std::wstring& folder, const std::map<std::wstring, RawDirEntry>& entries) {
+		const auto found = entries.find(toLower(CHROMIUM_EXTENSIONS_FOLDER));
+		std::map<std::wstring, RawDirEntry> ids, versions, files;
+		if (found == entries.end() || !found->second.isDirectory) return;
+		const std::wstring root = folder + L"\\" + found->second.name;
+		if (!listing(root, ids)) return;
+		for (const auto& id : ids) {
+			if (!id.second.isDirectory || !listing(root + L"\\" + id.second.name, versions)) continue;
+			for (const auto& version : versions) {
+				const std::wstring path = root + L"\\" + id.second.name + L"\\" + version.second.name;
+				if (!version.second.isDirectory || !listing(path, files)) continue;
+				const auto manifest = files.find(L"manifest.json");
+				if (manifest != files.end() && !manifest->second.isDirectory && manifest->second.size <= EXTENSION_MANIFEST_MAX)
+					takeOne(path, manifest->second);
+			}
+		}
+	};
 	for (const std::tuple<std::wstring, std::wstring>& profileEntry : conf.profiles)
 		for (size_t i = 0; i < CHROMIUM_ROOT_COUNT; ++i) {
 			const std::wstring root = std::get<1>(profileEntry) + CHROMIUM_ROOTS[i].relative;
 			std::map<std::wstring, RawDirEntry> rootEntries;
 			if (!listing(root, rootEntries)) continue;   // no such browser for this user
-			for (const std::wstring& name : CHROMIUM_ROOT_FILES) take(root, rootEntries, name);
+			if (history) for (const std::wstring& name : CHROMIUM_ROOT_FILES) take(root, rootEntries, name);
 			std::vector<std::wstring> folders = { root };   // Opera keeps a profile at its root
 			for (const auto& e : rootEntries) if (e.second.isDirectory) folders.push_back(root + L"\\" + e.second.name);
 			for (const std::wstring& folder : folders) {
@@ -421,7 +456,8 @@ HRESULT extractBrowserFiles() {
 				std::vector<std::wstring> names;
 				for (const auto& e : entries) names.push_back(e.second.name);
 				if (!isChromiumProfile(names)) continue;
-				for (const std::wstring& file : CHROMIUM_PROFILE_FILES) takeListed(folder, entries, file);
+				for (const std::wstring& file : chromiumFiles) takeListed(folder, entries, file);
+				if (extensions) takeExtensionManifests(folder, entries);
 			}
 		}
 	// Firefox: every subfolder of Profiles is a profile.
@@ -434,9 +470,17 @@ HRESULT extractBrowserFiles() {
 			const std::wstring folder = profiles + L"\\" + f.second.name;
 			std::map<std::wstring, RawDirEntry> entries;
 			if (!listing(folder, entries)) continue;
-			for (const std::wstring& file : FIREFOX_PROFILE_FILES) takeListed(folder, entries, file);
+			for (const std::wstring& file : firefoxFiles) takeListed(folder, entries, file);
 		}
 	}
+	// The code editors' lists of extensions.
+	if (extensions)
+		for (const std::tuple<std::wstring, std::wstring>& profileEntry : conf.profiles)
+			for (const IdeExtensionRoot& ide : IDE_EXTENSION_ROOTS) {
+				const std::wstring folder = std::get<1>(profileEntry) + ide.relative;
+				std::map<std::wstring, RawDirEntry> entries;
+				if (listing(folder, entries)) take(folder, entries, IDE_EXTENSION_LIST);
+			}
 	ExhibitStoreAdd(reading, L"Raw NTFS reading (RawReader — $MFT, directory indexes, $DATA attribute); "
 	                         L"no file opened by the system");
 	for (const RawHiveExtraction& line : reading)
@@ -1071,7 +1115,7 @@ HRESULT ExtractFileArtefactsRaw() {
 		trees.push_back({ SEARCH_INDEX_FOLDER, { L".db", L".db-wal", L".db-journal", L".edb", L".log", L".chk", L".jrs",
 		                                         L".crwl", L".gthr" }, 4, L"Windows Search index" });
 	// The browsers: their profiles found by listing, their databases only.
-	if (conf.artefacts.webClient && extractBrowserFiles() != S_OK) global = S_FALSE;
+	if ((conf.artefacts.webClient || conf.artefacts.browserExtensions) && extractBrowserFiles() != S_OK) global = S_FALSE;
 	/* Shortcuts outside Recent: the Start menu and Quick Launch are trees, the
 	   desktops plain folders. The Startup folder inside the Start menu is left
 	   to the startup folders, which take it whole. */

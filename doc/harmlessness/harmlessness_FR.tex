@@ -222,7 +222,9 @@ outre le runtime .NET~9 sur la machine examinée.
 
 Chaque opération est consignée dans \fichier{investigation.json} avec, dans le
 champ \champ{Footprint}, la trace qu'elle est censée laisser. Le tableau
-ci-dessous les reprend toutes.
+ci-dessous les reprend toutes. Dans le \fichier{wac.yml} de référence, une ligne
+\texttt{TRACE if on:} précède chaque artefact qui en laisse plus que la lecture
+brute du volume, s'il est activé.
 
 \begin{longtable}{@{}L{4.3cm}L{10.1cm}@{}}
 \toprule
@@ -257,7 +259,8 @@ Secteurs de démarrage (\opt{boot\_records}) & Lus en brut par le
   en lecture seule : premier mébioctet, premiers secteurs de chaque
   partition, fichiers de la partition système EFI par le lecteur FAT de
   \wac{} — la partition n'est pas montée, aucune lettre ne lui est donnée.
-  Le disque du support de collecte n'est pas lu, sauf s'il porte le système. \\
+  Le disque du support de collecte n'est pas lu, sauf s'il porte le système.
+  Aucune écriture, mais un EDR peut signaler cet accès brut au disque. \\
 Caches de jetons Entra ID (\opt{cloud\_identity}) & Lus par la lecture directe
   et prélevés tels quels, chiffrés par DPAPI : \wac{} ne les déchiffre pas et
   ne s'en sert pas ; aucun service en nuage n'est contacté. \\
@@ -295,8 +298,15 @@ Sessions & Une requête en lecture à LSASS
   SC\_MANAGER\_CONNECT}. Aucun service n'est ouvert ; la configuration vient
   de la ruche copiée. \\
 État réseau (\texttt{artefacts.network}) & Lecture en mémoire des tables de la
-  pile TCP/IP par \fichier{iphlpapi.dll}, chargée à ce moment seulement. Aucun
-  paquet émis, aucun nom résolu. \\
+  pile TCP/IP par \fichier{iphlpapi.dll}, chargée à ce moment seulement, et du
+  cache du client DNS par \fichier{dnsapi.dll} (un appel local au service
+  client DNS). Sous un Windows qui refuse cette énumération à tout programme
+  sauf \texttt{ipconfig} et WMI (un Windows~11 récent), et là seulement : une
+  requête WMI de \texttt{MSFT\_DNSClientCache}, que le journal
+  \texttt{Microsoft-Windows-WMI-Activity/Operational} enregistre ;
+  \fichier{investigation.json} la consigne à part (« DNS CACHE collection
+  through WMI »), qu'elle ait répondu ou non. Aucun paquet émis, aucun nom
+  résolu. \\
 Horloge et démarrage & Requêtes en mémoire au noyau
   (\texttt{NtQuerySystemInformation}, \texttt{GetTickCount64}). \\
 Réglages de la machine & Lecteur système, page de code, fuseau horaire, volumes
@@ -326,7 +336,10 @@ courant.
 
 \begin{itemize}
   \item Créer un cliché instantané (VSS), appeler COM ou WMI : aucune de ces
-        bibliothèques n'est importée. Les clichés existants sont lus en brut
+        bibliothèques n'est importée. Une exception, pour le seul cache du
+        client DNS, sous un Windows qui refuse son énumération à \wac{} (voir
+        l'état réseau) : \fichier{ole32.dll} et \fichier{oleaut32.dll} sont
+        alors chargées, pour une requête WMI en lecture. Les clichés existants sont lus en brut
         sur le volume (catalogue et magasins de la zone de différences), par
         le même accès en lecture seule que le reste : aucun n'est monté,
         exposé ni demandé au service.
@@ -403,12 +416,14 @@ Hors \fichier{msvcrt.dll} (la bibliothèque C) :
     dossier de sortie, sa copie de travail ou son dossier d'attente.
 \end{description}
 
-\textbf{Chargements dynamiques.} Trois bibliothèques seulement, depuis
+\textbf{Chargements dynamiques.} Six bibliothèques seulement, depuis
 \path|System32| (\texttt{LOAD\_LIBRARY\_}\allowbreak\texttt{SEARCH\_SYSTEM32} ou,
 sous un Windows qui ne connaît pas ce drapeau, leur chemin absolu dans ce
 dossier) :
-\fichier{iphlpapi.dll}, pour l'état réseau, quand \texttt{artefacts.network}
-est demandé ; \fichier{winhttp.dll}, pour \opt{update-trust} seul, et
+\fichier{iphlpapi.dll} et \fichier{dnsapi.dll}, pour l'état réseau, quand
+\texttt{artefacts.network} est demandé, et \fichier{ole32.dll} et
+\fichier{oleaut32.dll} pour son cache DNS, sous un Windows qui refuse
+l'énumération de \fichier{dnsapi.dll} à \wac{} seulement ; \fichier{winhttp.dll}, pour \opt{update-trust} seul, et
 \fichier{esent.dll}, qui rejoue les journaux d'une base ESE copiée (WebCache,
 SRUM, BITS) dans la copie de travail, à la conversion seule — ni l'une ni
 l'autre ne s'exécute sur la machine examinée : \wac{} y collecte, et n'y

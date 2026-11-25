@@ -39,8 +39,14 @@ const wchar_t* PROCESSES    = L"Enumeration of the processes (Toolhelp, Terminal
 const wchar_t* SESSIONS     = L"Query of the open sessions (LSA / Terminal Services): "
                               L"solicits LSASS, without modifying any artefact.";
 const wchar_t* NETWORK      = L"Reading of the TCP/IP stack's tables (connections, ARP/NDP "
-                              L"neighbours, interfaces, routes) through iphlpapi, loaded from "
-                              L"System32 for this purpose: in-memory queries, no packet sent.";
+                              L"neighbours, interfaces, routes) through iphlpapi, and of the DNS "
+                              L"client's cache through dnsapi (a local call to the DNS client "
+                              L"service), both loaded from System32 for this purpose: in-memory "
+                              L"queries, no packet sent, no name resolved.";
+const wchar_t* DNS_CACHE_WMI = L"One WMI query (ROOT\\StandardCimv2, MSFT_DNSClientCache), made "
+                              L"only because this Windows refuses the DNS cache enumeration to WAC: "
+                              L"the WMI provider host answers it, and the "
+                              L"Microsoft-Windows-WMI-Activity/Operational log records the query.";
 const wchar_t* USB_WRITE = L"Write to the collection medium only. No write "
                               L"to the examined system.";
 const wchar_t* CLOCK        = L"Reading of the system clock, of the uptime and of the kernel's "

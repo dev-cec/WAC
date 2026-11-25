@@ -27,7 +27,7 @@ PHRASES = [
      "…avec les dates des propriétés du périphérique (première installation, dernière connexion, dernier retrait)"),
     ("live: logon sessions of the running system", "en direct : sessions ouvertes sur le système en marche"),
     ("live: processes of the running system", "en direct : processus du système en marche"),
-    ("live: TCP/IP tables of the running system", "en direct : tables TCP/IP du système en marche"),
+    ("live: TCP/IP tables and DNS client cache of the running system", "en direct : tables TCP/IP et cache du client DNS du système en marche"),
     ("Start menu, desktops, Quick Launch of each profile and of All Users",
      "menu Démarrer, bureaux, Lancement rapide de chaque profil et de All Users"),
     ("of each profile and of All Users", "de chaque profil et de All Users"),
@@ -99,6 +99,10 @@ PHRASES = [
     ("master key file, version 2", "fichier de clé maîtresse, version 2"),
     ("MRUList and strings", "MRUList et chaînes"), ("MRUListEx and shell items", "MRUListEx et éléments de shell"),
     ("MRUListEx and UTF-16 strings", "MRUListEx et chaînes UTF-16"),
+    ("Chromium browsers: Secure Preferences, Preferences, Extensions\\<id>\\<version>\\manifest.json; Firefox: extensions.json; "
+     "VS Code, VSCodium, Cursor: .<editor>\\extensions\\extensions.json",
+     "navigateurs Chromium : Secure Preferences, Preferences, Extensions\\<id>\\<version>\\manifest.json ; Firefox : extensions.json ; "
+     "VS Code, VSCodium, Cursor : .<éditeur>\\extensions\\extensions.json"),
     ("REG_SZ values a, b… in the order of MRUList, each ending with \\1",
      "valeurs REG_SZ a, b… dans l'ordre de MRUList, chacune terminée par \\1"),
     ("NTFS 3.1 file records, data runs, index blocks; FAT directory entries; PE, ZIP, PDF carved", "enregistrements de fichier NTFS 3.1, plages de clusters, blocs d'index ; entrées de répertoire FAT ; PE, ZIP, PDF taillés"),
@@ -259,6 +263,8 @@ NOTES = {
         "Windows.edb converti, avec son texte compressé sur 7 bits (mesuré sous Windows 8.1), et la disposition de Windows 7 : ses propres noms de table et de colonnes, ses nombres gros-boutistes, son texte brouillé (mesurés) ; une valeur compressée autrement (XPRESS) est signalée, non décodée. Windows XP : Windows Desktop Search, une installation facultative.",
     "The journal exists only where it was created: always on the system volume from Vista on.":
         "Le journal n'existe que là où il a été créé : toujours sur le volume système à partir de Vista.",
+    "They depend on the browsers and editors installed, not on Windows.":
+        "Elles dépendent des navigateurs et des éditeurs installés, non de Windows.",
     "Chromium and Firefox depend on the browser installed, not on Windows.":
         "Chromium et Firefox dépendent du navigateur installé, non de Windows.",
     "Windows XP: Search Assistant\\ACMru, not collected.": "Windows XP : Search Assistant\\ACMru, non collecté.",

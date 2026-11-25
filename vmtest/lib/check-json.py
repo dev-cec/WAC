@@ -546,6 +546,7 @@ def cross_checks(folder):
     found += guarded(check_third_party_chains, folder)
     found += guarded(check_vulnerable_driver, folder)
     found += guarded(check_web_client, folder)
+    found += guarded(check_browser_extensions, folder)
     found += guarded(check_active_directory, folder)
     found += guarded(check_group_policies, folder)
     found += guarded(check_controller_events, folder)
@@ -6744,12 +6745,20 @@ def check_context_accounts(folder):
             if sid in expected and sid not in mine:
                 wrong.append(f"local_groups.json {group}: wacpw ({sid}) not a Member")
         seen.append("account wacpw in its groups")
-    logons = {}
-    for _, c in contexts(folder, "events.json"):
+    logons, security_times = {}, []
+    for r, c in contexts(folder, "events.json"):
+        if r.get("EvtSystemChannel") == "Security" and isinstance(r.get("EvtSystemTimeCreated"), str):
+            security_times.append(r["EvtSystemTimeCreated"])
         if c.get("Kind") == "Logon" and (c.get("Actor") or {}).get("LogonId"):
             logons.setdefault(c["Actor"]["LogonId"], set()).add(subject(c, "Sid"))
-    interactive = [c for _, c in contexts(folder, "Sessions.json")
-                   if c.get("Kind") == "Logon" and (c.get("How") or {}).get("LogonType") in (2, 10, 11)]
+    # A session opened before the Security log's first event has lost its 4624
+    # (the log wrapped, on a VM up for days): nothing to confront it with.
+    oldest = min(security_times) if security_times else ""
+    sessions = [(r, c) for r, c in contexts(folder, "Sessions.json")
+                if c.get("Kind") == "Logon" and (c.get("How") or {}).get("LogonType") in (2, 10, 11)]
+    interactive = [c for r, c in sessions if str(r.get("StartTimeUtc") or "") >= oldest]
+    if sessions and not interactive:
+        seen.append(f"{len(sessions)} interactive session(s) older than the Security log ({oldest}): their 4624 not confronted")
     for c in interactive:
         logon = (c.get("Actor") or {}).get("LogonId", "")
         if not re.fullmatch(r"0x[0-9a-f]+", logon):
@@ -8011,6 +8020,8 @@ def check_network(folder, boot):
         else:
             print(f"  ✅ network.json: no connection created before the boot")
 
+    found += check_dns_cache(folder, d)
+
     gateways = {g for i in d.get("Interfaces") for g in i.get("Gateways") or []}
     hops = {r.get("NextHop") for r in d.get("Routes") if r.get("Destination") == "0.0.0.0/0"}
     if not hops & gateways:
@@ -8018,6 +8029,67 @@ def check_network(folder, boot):
         found += 1
     else:
         print(f"  ✅ network.json: default route through {sorted(hops & gateways)}, an interface gateway")
+    return found
+
+
+# The record types of Get-DnsClientCache, a number, as WAC names them.
+DNS_TYPES = {1: "A", 2: "NS", 5: "CNAME", 6: "SOA", 12: "PTR", 15: "MX", 16: "TXT",
+             28: "AAAA", 33: "SRV", 64: "SVCB", 65: "HTTPS", 255: "ANY"}
+
+
+def check_dns_cache(folder, network):
+    """B-095, lot 5: the DNS client's cache against Get-DnsClientCache, run
+    right after the collection (reference/dns-cache.txt). The hosts witness
+    (10.11.12.13 wac-test.invalid) stays in the cache for as long as the file
+    is there: it must be in both, with its types A and AAAA — a known value.
+    The rest of the cache moves (entries expire, others come): at least half
+    of the reference's entries must still be found. Read through WMI (a
+    recent Windows 11 refuses dnsapi's enumeration to WAC), the witness's A
+    record also carries its address, 10.11.12.13."""
+    ref = os.path.join(folder, "reference", "dns-cache.txt")
+    if not os.path.exists(ref):
+        print("  ⏭️  DNS cache reference absent: check skipped")
+        return 0
+    def key(name, kind):
+        return (name.rstrip(".").lower(), kind)
+    expected = set()
+    with open(ref, encoding="utf-8-sig", errors="replace") as f:
+        for line in f:
+            name, _, kind = line.strip().rpartition("|")
+            if name and kind.isdigit():
+                expected.add(key(name, DNS_TYPES.get(int(kind), kind)))
+    mine = {key(e.get("Name", ""), e.get("Type")) for e in network.get("DnsCache") or []}
+    found = 0
+    witness = {key("wac-test.invalid", "A"), key("wac-test.invalid", "AAAA")}
+    if not witness <= expected:
+        print(f"  ❌ DNS cache reference: hosts witness wac-test.invalid not listed by Get-DnsClientCache")
+        found += 1
+    elif not witness <= mine:
+        print(f"  ❌ network.json: hosts witness wac-test.invalid absent from DnsCache {sorted(witness - mine)}")
+        found += 1
+    else:
+        print("  ✅ network.json: hosts witness wac-test.invalid in DnsCache, types A and AAAA, as Get-DnsClientCache lists it")
+    by = network.get("DnsCacheReadBy")
+    if by not in ("DnsGetCacheDataTable", "MSFT_DNSClientCache"):
+        print(f"  ❌ network.json: DnsCacheReadBy {by!r}, neither dnsapi nor WMI")
+        found += 1
+    elif by == "MSFT_DNSClientCache":
+        data = {e.get("Data") for e in network.get("DnsCache") or []
+                if (e.get("Name") or "").lower() == "wac-test.invalid" and e.get("Type") == "A"}
+        if data != {"10.11.12.13"}:
+            print(f"  ❌ network.json: DNS cache read through WMI, witness A record's data {sorted(d for d in data if d)}, 10.11.12.13 expected")
+            found += 1
+        else:
+            print("  ✅ network.json: DNS cache read through WMI (dnsapi refused), witness A record 10.11.12.13 as the hosts file gives it")
+    else:
+        print("  ✅ network.json: DNS cache read through dnsapi (DnsGetCacheDataTable)")
+    common = expected & mine
+    if not expected or len(common) * 2 < len(expected):
+        print(f"  ❌ network.json: {len(common)}/{len(expected)} Get-DnsClientCache entries in DnsCache "
+              f"{sorted(expected - mine)[:4]}")
+        found += 1
+    else:
+        print(f"  ✅ network.json: {len(common)}/{len(expected)} Get-DnsClientCache entries in DnsCache (name and type)")
     return found
 
 
@@ -8112,6 +8184,55 @@ def check_service_witnesses(folder, services):
             print(f"  ✅ services.json: the owner of {owner[0]}'s key as Get-Acl reads it ({mine})")
         else:
             print(f"  ❌ services.json: the owner of {owner[0]}'s key {mine!r} / Get-Acl {owner[1]}")
+            found += 1
+    return found
+
+
+def check_browser_extensions(folder):
+    """B-095, lot 4: browser_extensions.json against what the harness read
+    and placed. Edge's extensions as Secure Preferences lists them, read live
+    by JavaScriptSerializer: the same ids, each with its location named as
+    Chromium's ManifestLocation. The VS Code list of known value: its id,
+    version, source (a vsix), install instant and folder."""
+    path = os.path.join(folder, "reference", "file-artefacts.txt")
+    if not os.path.exists(path):
+        return 0
+    with open(path, encoding="utf-8-sig", errors="replace") as f:
+        lines = [l.strip() for l in f]
+    edge = [l[len("extension="):].split("|") for l in lines if l.startswith("extension=")]
+    ide = [l[len("ideextension="):].split("|") for l in lines if l.startswith("ideextension=")]
+    if not edge and not ide:
+        if not skipped_unplaced(folder, "browser_extensions", edge):
+            print("  ⏭️  browser_extensions.json: no witness placed (B-095): not confronted")
+        return 0
+    records = load(folder, "browser_extensions.json")
+    if not isinstance(records, list):
+        print("  ❌ browser_extensions.json absent although its witnesses were placed")
+        return 1
+    found = 0
+    locations = ["Invalid", "Internal", "ExternalPref", "ExternalRegistry", "Unpacked", "Component", "ExternalPrefDownload",
+                 "ExternalPolicyDownload", "CommandLine", "ExternalPolicy", "ExternalComponent"]
+    if edge:
+        mine = {r.get("Id"): r for r in records if r.get("Application") == "Edge" and r.get("BrowserProfile") == "Default"
+                and r.get("SIDName", "").lower().endswith("wac") and not r.get("UnregisteredFolder")}
+        live = {i: loc for _, _, i, loc in edge}
+        wrong = [i for i, loc in live.items() if i not in mine
+                 or mine[i].get("Location") != (locations[int(loc)] if loc.isdigit() and int(loc) < len(locations) else loc)]
+        extra = sorted(set(mine) - set(live))
+        if not wrong and not extra:
+            print(f"  ✅ browser_extensions.json: Edge's {len(live)} extension(s) of Secure Preferences, each with its location")
+        else:
+            print(f"  ❌ browser_extensions.json: Edge's extensions: missing or wrong location {wrong}, not listed live {extra}")
+            found += 1
+    for application, ident, version, source, milliseconds, where in ide:
+        r = next((r for r in records if r.get("Application") == application and r.get("Id") == ident), None)
+        expected = datetime.datetime.fromtimestamp(int(milliseconds) / 1000, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+        if r and r.get("Version") == version and r.get("InstallSource") == source \
+                and str(r.get("InstalledUtc", "")).startswith(expected) and str(r.get("Path", "")).lower() == where.lower() \
+                and (r.get("Context") or {}).get("Kind") == "Installation":
+            print(f"  ✅ browser_extensions.json: {application}'s witness {ident} {version}, installed from a {source} at {expected}Z, its folder")
+        else:
+            print(f"  ❌ browser_extensions.json: {application}'s witness {ident}: {r}")
             found += 1
     return found
 

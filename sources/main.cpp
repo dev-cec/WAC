@@ -81,6 +81,7 @@
 #include "dpapi_master_keys.h"
 #include "user_shell_folders.h"
 #include "web_client.h"
+#include "browser_extensions.h"
 #include "jumplist_automatic.h"
 #include "jumplist_custom.h"
 #include "scheduledTasks.h"
@@ -512,8 +513,15 @@ void observeLiveState() {
 		printStep(Text::StepNetworkState);
 		hresult = network.getData();
 		auditRecord(L"NETWORK STATE collection",
-		            L"iphlpapi: GetExtendedTcpTable, GetExtendedUdpTable, GetIpNetTable2, GetAdaptersAddresses, GetIpForwardTable2",
+		            L"iphlpapi: GetExtendedTcpTable, GetExtendedUdpTable, GetIpNetTable2, GetAdaptersAddresses, GetIpForwardTable2;"
+		            L" dnsapi: DnsGetCacheDataTable",
 		            hresult, Footprint::NETWORK);
+		// The WMI fallback leaves its own trace: recorded apart, whenever dnsapi
+		// refused the cache and WMI was therefore tried, whether it answered or not.
+		if (network.dnsCacheReadBy != L"DnsGetCacheDataTable")
+			auditRecord(L"DNS CACHE collection through WMI",
+			            L"ROOT\\StandardCimv2: SELECT Entry, Name, Type, Status, Section, TimeToLive, Data FROM MSFT_DNSClientCache",
+			            network.dnsCacheReadBy.empty() ? E_FAIL : S_OK, Footprint::DNS_CACHE_WMI);
 		if (hresult != ERROR_SUCCESS) printError(hresult);
 		else {
 			hresult = network.snapshot();
@@ -1528,6 +1536,8 @@ void convertArtefacts(bool systemAvailable) {
 	                                  Text::StepUserShellFolders);
 	convertArtefact<WebClient>(conf.artefacts.webClient, "web_client.json", Text::ArtefactWebClient,
 	                           L"artefacts.web_client", Text::StepWebClient);
+	convertArtefact<BrowserExtensions>(conf.artefacts.browserExtensions, "browser_extensions.json", Text::ArtefactBrowserExtensions,
+	                                   L"artefacts.browser_extensions", Text::StepBrowserExtensions);
 	convertArtefact<DnsServer>(conf.artefacts.dnsServer,
 	                           { { "dns_server_configuration.json", Text::ArtefactDnsServerConfiguration },
 	                             { "dns_server_zones.json", Text::ArtefactDnsServerZones },
@@ -1863,6 +1873,9 @@ int wmain(int argc, wchar_t* argv[])
 	 *   - the COM walk task by task (several interface calls x 217).
 	 * The other live collectors (processes, sessions, services, users,
 	 * systemInfo) use direct Win32 API calls only.
+	 * One exception since (B-095): the DNS client's cache, under a Windows that
+	 * refuses dnsapi's enumeration to WAC — the network state then initialises
+	 * COM in its own thread for one WMI query (network.cpp, readDnsCacheFromWmi).
 	 */
 
 	/************************

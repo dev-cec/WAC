@@ -47,6 +47,8 @@
 #include "user_shell_folders.h"
 #include "sqlite_reader.h"
 #include "web_client.h"
+#include "browser_extensions.h"
+#include "network.h"
 #include "search_index.h"
 #include "rdp_client.h"
 #include "deleted_files.h"
@@ -2401,6 +2403,161 @@ void chromiumProfileWithoutHistory() {
 	std::filesystem::remove_all(root, ec);
 }
 
+/*! The extensions (browser_extensions.h), on files laid out as Edge 157
+ *  writes them (measured on the Windows 11 test VM) and as Firefox and VS
+ *  Code do: an entry of Secure Preferences completed by Preferences and by
+ *  its unpacked manifest, a policy extension of an older version (`state`,
+ *  a bitmask of reasons), an entry only in Preferences, a path that tries
+ *  to leave the Extensions folder, a folder no entry names; Firefox's
+ *  add-on put there by another program; VS Code's extension installed from
+ *  a file. Each field is the one written, or absent. */
+void browserExtensions() {
+	check(chromiumExtensionLocation(1) == L"Internal" && chromiumExtensionLocation(4) == L"Unpacked"
+	      && chromiumExtensionLocation(9) == L"ExternalPolicy" && chromiumExtensionLocation(10) == L"ExternalComponent"
+	      && chromiumExtensionLocation(11) == L"11" && chromiumExtensionLocation(-1) == L"-1",
+	      "extensions: Chromium's locations named as ManifestLocation, another value as its number");
+	auto reasons = [](const wchar_t* text) {
+		Json v = Json::obj();
+		std::wstring error;
+		std::wstring joined;
+		if (Json::parse(text, v, error)) for (const std::wstring& n : chromiumDisableReasons(v)) joined += n + L",";
+		return joined;
+	};
+	check(reasons(L"8194") == L"PermissionsIncrease,ExternalExtension," && reasons(L"[1, 65536]") == L"UserAction,BlockedByPolicy,"
+	      && reasons(L"[]") == L"" && reasons(L"0") == L"" && reasons(L"[\"x\", 1.5, {}]") == L"" && reasons(L"[536870912]") == L"536870912,",
+	      "extensions: Chromium's disable reasons, a list (today) or a bitmask (before); a value of another type left out");
+
+	const std::filesystem::path root = std::filesystem::temp_directory_path() / L"wac-extensions-test";
+	std::error_code ec;
+	std::filesystem::remove_all(root, ec);
+	const std::wstring mountpoint = conf.mountpoint, outputDir = conf._outputDir, jsonFolder = conf.jsonFolder;
+	const std::vector<std::tuple<std::wstring, std::wstring>> profiles = conf.profiles;
+	conf.mountpoint = (root / L"mount").wstring();
+	conf._outputDir = (root / L"output").wstring();
+	conf.jsonFolder.clear();
+	conf.profiles = { { L"S-1-5-21-1-2-3-1001", L"C:\\Users\\alice" } };
+	const std::filesystem::path profile = std::filesystem::path(extractedPath(L"C:\\Users\\alice\\AppData\\Local\\Microsoft\\Edge\\User Data")) / L"Default";
+	const std::filesystem::path unpacked = profile / L"Extensions" / L"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" / L"1.0_0";
+	const std::filesystem::path orphan = profile / L"Extensions" / L"dddddddddddddddddddddddddddddddd" / L"3.1_0";
+	std::filesystem::create_directories(unpacked, ec);
+	std::filesystem::create_directories(orphan, ec);
+	std::ofstream(profile / L"Secure Preferences") <<
+		"{\"extensions\":{\"settings\":{"
+		"\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\":{\"location\":1,\"path\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\1.0_0\",\"disable_reasons\":[1,8192],"
+		"\"first_install_time\":\"13370000000000000\",\"last_update_time\":\"13380000000000000\","
+		"\"active_permissions\":{\"api\":[\"cookies\",{\"socket\":[\"tcp-connect\"]}],\"explicit_host\":[\"<all_urls>\"],\"scriptable_host\":[\"https://bank.invalid/*\"]}},"
+		"\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\":{\"location\":9,\"state\":1,\"disable_reasons\":8,\"path\":\"..\\\\..\\\\..\\\\Windows\","
+		"\"manifest\":{\"name\":\"Policy Tool\",\"version\":\"2.0\"},\"was_installed_by_default\":false}}}}";
+	std::ofstream(profile / L"Preferences") <<
+		"{\"extensions\":{\"settings\":{"
+		"\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\":{\"from_webstore\":false,\"location\":5},"
+		"\"cccccccccccccccccccccccccccccccc\":{\"location\":4,\"path\":\"C:\\\\dev\\\\helper\",\"disable_reasons\":[],"
+		"\"manifest\":{\"name\":\"__MSG_appName__\",\"version\":\"0.1\"}}}}}";
+	std::ofstream(unpacked / L"manifest.json") << "{\"name\":\"Page Helper\",\"version\":\"1.0\",\"update_url\":\"https://updates.invalid/x.xml\"}";
+	std::ofstream(orphan / L"manifest.json") << "{\"name\":\"Left Behind\",\"version\":\"3.1\"}";
+	BrowserExtension base;
+	base.application = L"Edge";
+	base.browserProfile = L"Default";
+	base.sid = L"S-1-5-21-1-2-3-1001";
+	std::vector<BrowserExtension> records;
+	check(readChromiumExtensions(profile, base, records) == ERROR_SUCCESS && records.size() == 4,
+	      "extensions: three entries and a folder no entry names read");
+	auto find = [&](const wchar_t* id) -> const BrowserExtension* {
+		for (const BrowserExtension& r : records) if (r.fields.find(L"Id") && r.fields.find(L"Id")->text() == id) return &r;
+		return nullptr;
+	};
+	auto text = [](const BrowserExtension* r, const wchar_t* key) {
+		return r && r->fields.find(key) ? r->fields.find(key)->dump() : std::wstring();
+	};
+	const BrowserExtension* store = find(L"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+	check(store && store->fields.find(L"Name") && store->fields.find(L"Name")->text() == L"Page Helper"
+	      && store->fields.find(L"Version")->text() == L"1.0" && store->fields.find(L"UpdateUrl")->text() == L"https://updates.invalid/x.xml",
+	      "extensions: a store extension without a manifest in its entry: name, version and update URL from its unpacked manifest");
+	check(store && store->fields.find(L"Location")->text() == L"Internal" && store->fields.find(L"FromWebStore")->text() == L"false"
+	      && store->fields.find(L"Enabled")->text() == L"false" && text(store, L"DisableReasons").find(L"ExternalExtension") != std::wstring::npos
+	      && store->source.find(L"Secure Preferences") != std::wstring::npos,
+	      "extensions: Secure Preferences first, a member it lacks from Preferences, its reasons given and the extension disabled");
+	check(store && store->fields.find(L"InstalledUtc") && store->fields.find(L"InstalledUtc")->text() == timeToIso8601Utc(chromiumTime(13370000000000000LL))
+	      && store->fields.find(L"UpdatedUtc")->text() == timeToIso8601Utc(chromiumTime(13380000000000000LL)),
+	      "extensions: install and update instants, microseconds since 1601 written as a string");
+	check(store && text(store, L"Permissions").find(L"\"socket\"") != std::wstring::npos && text(store, L"Permissions").find(L"\"cookies\"") != std::wstring::npos
+	      && text(store, L"HostPermissions").find(L"<all_urls>") != std::wstring::npos
+	      && text(store, L"HostPermissions").find(L"bank.invalid") != std::wstring::npos
+	      && store->fields.find(L"Path")->text().find(L"\\Extensions\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\1.0_0") != std::wstring::npos,
+	      "extensions: its active permissions, APIs and hosts, and its folder under Extensions");
+	const BrowserExtension* policy = find(L"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+	check(policy && policy->fields.find(L"Location")->text() == L"ExternalPolicy" && policy->fields.find(L"Enabled")->text() == L"true"
+	      && text(policy, L"DisableReasons").find(L"UnsupportedRequirement") != std::wstring::npos && !policy->fields.find(L"Path")
+	      && policy->fields.find(L"InstalledByDefault")->text() == L"false",
+	      "extensions: an older entry: its state decides, its bitmask named, a path leaving Extensions not given");
+	const BrowserExtension* local = find(L"cccccccccccccccccccccccccccccccc");
+	check(local && local->fields.find(L"Location")->text() == L"Unpacked" && local->fields.find(L"Path")->text() == L"C:\\dev\\helper"
+	      && local->fields.find(L"Name")->text() == L"__MSG_appName__" && local->fields.find(L"Enabled")->text() == L"true"
+	      && !local->fields.find(L"DisableReasons") && local->source.find(L"Secure") == std::wstring::npos,
+	      "extensions: an unpacked folder named only in Preferences: its absolute path, its name as written, its own source");
+	const BrowserExtension* left = find(L"dddddddddddddddddddddddddddddddd");
+	check(left && left->fields.find(L"UnregisteredFolder") && left->fields.find(L"Name")->text() == L"Left Behind"
+	      && !left->fields.find(L"Enabled") && !left->fields.find(L"Location"),
+	      "extensions: a folder of Extensions no entry names given, nothing said of what it does not tell");
+	const std::wstring json = store ? store->toJson().dump() : L"";
+	check(json.find(L"\"Kind\": \"Installation\"") != std::wstring::npos && json.find(L"\"Software\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"") != std::wstring::npos
+	      && json.find(L"\"Application\": \"Edge\"") != std::wstring::npos,
+	      "extensions: the Context: an installation of the extension's id");
+
+	records.clear();
+	base.application = L"Firefox";
+	base.browserProfile = L"x1y2.default-release";
+	check(readFirefoxExtensions(L"{\"schemaVersion\":36,\"addons\":[{\"id\":\"helper@evil.invalid\",\"type\":\"extension\",\"version\":\"1.2\","
+	                            L"\"active\":true,\"userDisabled\":false,\"foreignInstall\":true,\"location\":\"app-profile\","
+	                            L"\"path\":\"C:\\\\Users\\\\alice\\\\AppData\\\\Roaming\\\\Mozilla\\\\Firefox\\\\Profiles\\\\x1y2.default-release\\\\extensions\\\\helper@evil.invalid.xpi\","
+	                            L"\"sourceURI\":null,\"signedState\":0,\"installDate\":1700000000000,\"updateDate\":1700000100000,"
+	                            L"\"defaultLocale\":{\"name\":\"Helper\"},\"userPermissions\":{\"permissions\":[\"tabs\",\"cookies\"],\"origins\":[\"<all_urls>\"]}},"
+	                            L"\"not an add-on\"]}", base, records) == ERROR_SUCCESS && records.size() == 1,
+	      "extensions: Firefox's add-on read, an element of another type left out");
+	const BrowserExtension* addon = records.empty() ? nullptr : &records.front();
+	check(addon && addon->fields.find(L"Name")->text() == L"Helper" && addon->fields.find(L"ForeignInstall")->text() == L"true"
+	      && addon->fields.find(L"Enabled")->text() == L"true" && addon->fields.find(L"SignedState")->text() == L"0"
+	      && !addon->fields.find(L"SourceUri") && addon->fields.find(L"InstalledUtc")->text() == timeToIso8601Utc(firefoxTime(1700000000000LL, FIREFOX_MILLISECONDS))
+	      && text(addon, L"HostPermissions").find(L"<all_urls>") != std::wstring::npos,
+	      "extensions: Firefox: put there by another program, unsigned, its granted hosts; a null source not written");
+	check(readFirefoxExtensions(L"{\"addons\":{}}", base, records) == HRESULT_FROM_WIN32(ERROR_INVALID_DATA)
+	      && readFirefoxExtensions(L"not json", base, records) == HRESULT_FROM_WIN32(ERROR_INVALID_DATA),
+	      "extensions: a Firefox extensions.json that is not that JSON refused");
+
+	records.clear();
+	base.application = L"VS Code";
+	base.browserProfile.clear();
+	base.source = L"C:\\Users\\alice\\.vscode\\extensions\\extensions.json";
+	check(readIdeExtensions(L"[{\"identifier\":{\"id\":\"pub.helper\",\"uuid\":\"0\"},\"version\":\"0.1.0\","
+	                        L"\"location\":{\"$mid\":1,\"path\":\"/c:/Users/alice/.vscode/extensions/pub.helper-0.1.0\",\"scheme\":\"file\"},"
+	                        L"\"relativeLocation\":\"pub.helper-0.1.0\",\"metadata\":{\"installedTimestamp\":1700000000000,\"source\":\"vsix\"}},"
+	                        L"{\"identifier\":{\"id\":\"pub.other\"},\"version\":\"2.0.0\",\"relativeLocation\":\"..\\\\..\\\\Windows\"}]",
+	                        base, records) == ERROR_SUCCESS && records.size() == 2,
+	      "extensions: VS Code's list read");
+	check(records.size() == 2 && records[0].fields.find(L"Path")->text() == L"c:\\Users\\alice\\.vscode\\extensions\\pub.helper-0.1.0"
+	      && records[0].fields.find(L"InstallSource")->text() == L"vsix" && records[0].fields.find(L"InstalledUtc")
+	      && !records[1].fields.find(L"Path") && records[1].fields.find(L"Version")->text() == L"2.0.0",
+	      "extensions: VS Code: its folder from the URI, installed from a file; a relative folder leaving the list not given");
+
+	// The whole artefact, from the working copy.
+	const std::filesystem::path vscode = std::filesystem::path(extractedPath(L"C:\\Users\\alice\\.vscode\\extensions"));
+	std::filesystem::create_directories(vscode, ec);
+	std::ofstream(vscode / L"extensions.json") << "[{\"identifier\":{\"id\":\"pub.helper\"},\"version\":\"0.1.0\"}]";
+	BrowserExtensions artefact;
+	std::string written;
+	check(artefact.getData() == ERROR_SUCCESS && artefact.toJson() == ERROR_SUCCESS
+	      && readWholeFile(root / L"output" / L"browser_extensions.json", 1 << 20, written)
+	      && written.find("\"Page Helper\"") != std::string::npos && written.find("\"pub.helper\"") != std::string::npos
+	      && written.find("\"VS Code\"") != std::string::npos && written.find("\"BrowserProfile\": \"Default\"") != std::string::npos,
+	      "extensions: browser_extensions.json written from the working copy, browser and editor");
+	artefact.clear();
+	conf.mountpoint = mountpoint;
+	conf._outputDir = outputDir;
+	conf.jsonFolder = jsonFolder;
+	conf.profiles = profiles;
+	std::filesystem::remove_all(root, ec);
+}
+
 /*! A Prefetch metric entry's $MFT reference: eight bytes, 48 of entry and 16
  *  of sequence, followed by the next entry. The split by hand read the
  *  sequence on four bytes — taking two from what follows — and lost the
@@ -3846,6 +4003,29 @@ int wmain(int argc, wchar_t** argv) {
 	firefoxHistory();
 	loginsAndCookies();
 	chromiumProfileWithoutHistory();
+	browserExtensions();
+	check(dnsTypeName(1) == L"A" && dnsTypeName(28) == L"AAAA" && dnsTypeName(5) == L"CNAME" && dnsTypeName(12) == L"PTR"
+	      && dnsTypeName(16) == L"TXT" && dnsTypeName(65) == L"HTTPS" && dnsTypeName(64) == L"SVCB" && dnsTypeName(99) == L"99",
+	      "dns cache: record types named as windns.h and RFC 9460, another as its number");
+	check(dnsStatusName(0) == L"Success" && dnsStatusName(9003) == L"NameError" && dnsStatusName(9501) == L"NoRecords"
+	      && dnsStatusName(9002) == L"9002" && dnsSectionName(1) == L"Answer" && dnsSectionName(2) == L"Authority"
+	      && dnsSectionName(3) == L"Additional" && dnsSectionName(4) == L"4",
+	      "dns cache: WMI's status and section named, another as its number");
+	{
+		DnsCacheEntry fromApi;   // dnsapi gives a name and a type only: nothing else written
+		fromApi.name = L"wac-test.invalid";
+		fromApi.type = L"A";
+		DnsCacheEntry fromWmi = fromApi;
+		fromWmi.data = L"10.11.12.13";
+		fromWmi.section = L"Answer";
+		fromWmi.status = L"Success";
+		fromWmi.timeToLive = 0;
+		fromWmi.timeToLiveKnown = true;
+		const Json api = fromApi.toJson(), wmi = fromWmi.toJson();
+		check(api.members().size() == 2 && wmi.members().size() == 6 && wmi.find(L"TimeToLive")
+		      && wmi.find(L"TimeToLive")->text() == L"0" && !wmi.find(L"RecordName"),
+		      "dns cache: an entry writes what its source gave, a time to live of 0 included, no empty field");
+	}
 	{
 		std::wstring user, page;
 		check(splitWebCacheUrl(L"Visited: wac@https://x.invalid/a@b", user, page) && user == L"wac" && page == L"https://x.invalid/a@b"

@@ -23,6 +23,9 @@
 \texttt{boot\_records} & Windows XP & \texttt{each physical disk: its first mebibyte, each partition's first 16 sectors; the EFI system partition's files} & MBR, GPT, boot sectors; FAT & yes \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape The EFI system partition exists only on a machine started by UEFI (Windows 8 and later, some 7 and Vista).} \\
 \addlinespace
+\texttt{browser\_extensions} & Windows XP & \texttt{Chromium browsers: Secure Preferences, Preferences, Extensions\textbackslash{}\textless{}id\textgreater{}\textbackslash{}\textless{}version\textgreater{}\textbackslash{}manifest.json; Firefox: extensions.json; VS Code, VSCodium, Cursor: .\textless{}editor\textgreater{}\textbackslash{}extensions\textbackslash{}extensions.json} & JSON & yes \\
+ & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape They depend on the browsers and editors installed, not on Windows.} \\
+\addlinespace
 \texttt{cloud\_identity} & Windows 10 & \texttt{SYSTEM\textbackslash{}CurrentControlSet\textbackslash{}Control\textbackslash{}CloudDomainJoin, NTUSER.DAT\textbackslash{}…\textbackslash{}WorkplaceJoin; TokenBroker, AAD.BrokerPlugin of each profile} & registry keys; token caches copied encrypted & yes \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape Present only on a machine joined to Entra ID or with a work account added.} \\
 \addlinespace
@@ -114,7 +117,7 @@
 \texttt{muicache} & Windows XP & \texttt{NTUSER.DAT\textbackslash{}Software\textbackslash{}Microsoft\textbackslash{}Windows\textbackslash{}ShellNoRoam\textbackslash{}MUICache} & registry values & yes \\
  & Windows Vista & \texttt{UsrClass.dat\textbackslash{}Local Settings\textbackslash{}Software\textbackslash{}Microsoft\textbackslash{}Windows\textbackslash{}Shell\textbackslash{}MuiCache} & registry values & yes \\
 \addlinespace
-\texttt{network} & Windows XP & \texttt{live: TCP/IP tables of the running system} & observation & yes \\
+\texttt{network} & Windows XP & \texttt{live: TCP/IP tables and DNS client cache of the running system} & observation & yes \\
 \addlinespace
 \texttt{network\_configuration} & Windows XP & \texttt{SYSTEM\textbackslash{}CurrentControlSet\textbackslash{}Services\textbackslash{}Tcpip\textbackslash{}Parameters\textbackslash{}Interfaces, Control\textbackslash{}Network} & registry values & yes \\
  & Windows 10 & \texttt{…and Control\textbackslash{}NetworkSetup2\textbackslash{}Interfaces\textbackslash{}\textless{}guid\textgreater{}\textbackslash{}Kernel: hardware addresses} & registry values & yes \\

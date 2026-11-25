@@ -483,6 +483,32 @@ try { if (Wants 'services') {
     Write-Output "keyowner=Spooler|$owner"
 } } catch { WitnessFailure 'services' $_ }
 
+# 8c. B-095, lot 4: the extensions. Edge's, as its Secure Preferences lists
+#     them, read live (JavaScriptSerializer: PowerShell 5.1's ConvertFrom-Json
+#     refuses two keys that differ only by case, which a profile may hold);
+#     and a list of VS Code's extensions of known value — VS Code is not
+#     installed, nothing rewrites it — remade identical each cycle. No folder
+#     is added to Edge's Extensions: Chromium deletes at its start the
+#     folders no entry names, the witness would depend on Edge not starting.
+try { if (Wants 'browser_extensions') {
+    $prefs = 'C:\Users\wac\AppData\Local\Microsoft\Edge\User Data\Default\Secure Preferences'
+    if (Test-Path -LiteralPath $prefs) {
+        Add-Type -AssemblyName System.Web.Extensions
+        $serializer = New-Object Web.Script.Serialization.JavaScriptSerializer
+        $serializer.MaxJsonLength = [int]::MaxValue
+        $serializer.RecursionLimit = 1000
+        $root = $serializer.DeserializeObject([IO.File]::ReadAllText($prefs))
+        $settings = $root['extensions']['settings']
+        foreach ($id in $settings.Keys) { Write-Output "extension=Edge|Default|$id|$($settings[$id]['location'])" }
+    }
+    $vscode = 'C:\Users\wac\.vscode\extensions'
+    New-Item -ItemType Directory -Force $vscode | Out-Null
+    $list = '[{"identifier":{"id":"wac.witness-extension"},"version":"1.2.3","relativeLocation":"wac.witness-extension-1.2.3",' +
+            '"metadata":{"installedTimestamp":1700000000000,"source":"vsix","publisherDisplayName":"WAC"}}]'
+    [IO.File]::WriteAllText("$vscode\extensions.json", $list, (New-Object Text.UTF8Encoding $false))
+    Write-Output "ideextension=VS Code|wac.witness-extension|1.2.3|vsix|1700000000000|$vscode\wac.witness-extension-1.2.3"
+} } catch { WitnessFailure 'browser_extensions' $_ }
+
 # 9. Second-lot registry witnesses, in the hive of the user "wac" (loaded: the
 #    user is logged on) and in the firewall policy. Harmless.
 try { if (Wants 'office_trust_records', 'typed_paths', 'word_wheel_query', 'run_mru', 'internet_settings', 'firewall', 'root_certificates') {

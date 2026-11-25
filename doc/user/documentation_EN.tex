@@ -349,6 +349,7 @@ artefacts:              # one key per artefact; a missing key is true
   bam:                     true   # last execution of each program per user (Background Activity Moderator)
   bits:                    true   # qmgr.db: BITS jobs — URLs, destinations, notification command lines
   boot_records:            true   # what runs before Windows: each disk's first MiB (MBR, GPT), each partition's boot sectors, the EFI system partition's files
+  browser_extensions:      true   # extensions of the browsers (Chromium, Firefox) and code editors (VS Code, VSCodium, Cursor)
   cloud_identity:          true   # Entra ID join of the machine and work accounts of its users; token caches copied still encrypted
   cloud_storage:                # metadata of online storage clients: synchronised files, accounts
     <product>:             true   # one switch per product (section Applications' traces)
@@ -402,7 +403,7 @@ artefacts:              # one key per artefact; a missing key is true
   mru:                     true   # files each user opened or saved through the common dialogs
   mru_apps:                true   # programs used to open or save those files
   muicache:                true   # names of the programs each user launched
-  network:                 true   # live: connections, neighbours, interfaces, routes
+  network:                 true   # live: connections, neighbours, interfaces, routes, DNS cache
   network_configuration:   true   # network adapters and their last IPv4/IPv6 settings and DHCP leases, read offline
   network_shares:          true   # folders the machine shares, with their path and permissions (LanmanServer)
   ntfs_volumes:            true   # $Boot and $UsnJrnl:$Max: volume serial and geometry, creation of the change journal
@@ -493,6 +494,11 @@ artefacts:              # one key per artefact; a missing key is true
   \item An artefact switched off is not read at all, and its JSON file says so
     (\champ{CollectionStatus} \texttt{NotRequested}, with the key): never
     mistaken for a failure or an absence of traces.
+  \item \textbf{Traces flagged}: in the reference \fichier{wac.yml}, a
+    \texttt{TRACE if on:} line precedes each artefact that leaves on the
+    machine more than the raw reading of the volume, when on:
+    \texttt{boot\_records}, \texttt{network}, \texttt{processes},
+    \texttt{services} and \texttt{sessions} (chapter~\ref{chap:traces}).
   \item \opt{config=file} reads another file.
   \item Without \fichier{wac.yml}, \wac{} collects every artefact, event logs
     included, options as given.
@@ -1164,7 +1170,22 @@ a value is not emitted (see chapter~\ref{chap:lecture}).
         state, owning process and its name, creation time local and UTC),
         \champ{Neighbours} (ARP and NDP caches: the machines of the local network
         spoken with lately), \champ{Interfaces} (addresses, gateways, DNS
-        servers, DHCP) and \champ{Routes}. \champ{TablesNotRead} names a table
+        servers, DHCP), \champ{Routes} and \champ{DnsCache}: the names the DNS
+        client resolved lately, and those of the \fichier{hosts} file it copies
+        there, each with its record type (\champ{Type}: \texttt{A},
+        \texttt{AAAA}, \texttt{CNAME}\ldots) --- the trail of a beacon or of
+        names an algorithm generated, which the analysis judges by the names
+        themselves. The cache is read through \texttt{DnsGetCacheDataTable}
+        (undocumented: the name and type only): no name is resolved, no packet
+        sent. A recent Windows~11 refuses that enumeration to any program but
+        \texttt{ipconfig} and WMI: there, and there only, the cache is asked of
+        WMI (\texttt{MSFT\_DNSClientCache}), which also gives each record's
+        data (\champ{Data}: the address, the name pointed to), its
+        \champ{Section}, its \champ{Status} (\texttt{NameError}: a name that
+        does not exist, kept as such), its \champ{TimeToLive} in seconds and,
+        for a record of another name, \champ{RecordName}.
+        \champ{DnsCacheReadBy} says which of the two read it. \champ{TablesNotRead}
+        names a table
         Windows refused to give, which is not an empty table.
         \champ{TablesIpv4Only} names the tables read through the functions of
         Windows XP and Server 2003, which know IPv4 only: no IPv6 row there
@@ -1630,6 +1651,44 @@ a value is not emitted (see chapter~\ref{chap:lecture}).
         converted to UTC with the offset in force at its date. The database is
         copied live with its logs: its last entries may be only there
         (\texttt{esentutl /r} replay by the analyst).
+  \item[\fichier{browser\_extensions.json}] the extensions of each browser
+        profile and of each code editor, per user (\champ{Application}:
+        \texttt{Edge}, \texttt{Chrome}\ldots, \texttt{Firefox},
+        \texttt{VS Code}, \texttt{VS Code Insiders}, \texttt{VSCodium},
+        \texttt{Cursor}; \champ{BrowserProfile}, \champ{SID},
+        \champ{Source}). An extension reads the pages of the sites its
+        permissions open to it, the cookies, the history; an editor's runs
+        with the user's rights. Chromium: \texttt{extensions.settings} of
+        \fichier{Secure Preferences} --- where Edge~157 keeps them, measured
+        ---, completed by \fichier{Preferences} (older versions), then by the
+        \fichier{manifest.json} of \path|Extensions\<id>\<version>| when the
+        entry does not copy its name: \champ{Id}, \champ{Name} (as written,
+        \texttt{\_\_MSG\_\ldots} included: the \path|_locales| are not
+        collected), \champ{Version}, \champ{UpdateUrl} (an extension outside
+        the store updates elsewhere), \champ{Location} --- Chromium's
+        \texttt{ManifestLocation} enumeration: \texttt{Internal} (the store),
+        \texttt{Unpacked} (a local folder), \texttt{Component} (shipped with
+        the browser), \texttt{ExternalPolicy} and
+        \texttt{ExternalPolicyDownload} (forced by policy),
+        \texttt{ExternalRegistry}, \texttt{CommandLine}\ldots, the number for
+        an unknown value ---, \champ{Path}, \champ{Enabled} and
+        \champ{DisableReasons} (\texttt{UserAction},
+        \texttt{BlockedByPolicy}\ldots: a list today, a bitmask before, both
+        read), \champ{FromWebStore}, \champ{InstalledByDefault},
+        \champ{InstalledUtc}, \champ{UpdatedUtc}, the active
+        \champ{Permissions} (APIs) and \champ{HostPermissions} (sites). A
+        folder of \path|Extensions| no entry names is given too
+        (\champ{UnregisteredFolder}): the trace of an extension removed, or
+        placed there behind the browser. Firefox: \fichier{extensions.json} of
+        each profile --- type, \champ{Enabled}, \champ{UserDisabled},
+        \champ{AppDisabled}, location, path, \champ{SourceUri},
+        \champ{SignedState} (Firefox's number), \champ{ForeignInstall} (put
+        there by another program), dates, granted permissions. Editors:
+        \path|.<editor>\extensions\extensions.json| --- \champ{Id},
+        \champ{Version}, folder, \champ{Publisher}, \champ{InstallSource}
+        (\texttt{gallery}, or \texttt{vsix}: a file), \champ{InstalledUtc}.
+        Only these files and the manifests are collected (a manifest larger
+        than 1~MiB is none), never the extensions' code.
   \item[\fichier{active\_directory\_*.json}]
         the directory of a domain controller, read in the copy of
         \path|ntds.dit|: the location of the database and of its logs comes
@@ -2837,9 +2896,18 @@ Processes & A kernel snapshot. Owners: one query to the Terminal Services
   service. Module list: each process opened with query and memory read only,
   with no write or injection right; an EDR may record it. \\
 Sessions & One read-only query to LSASS. \\
-Network state & Reads of the TCP/IP stack's tables in memory: no packet sent,
-  no name resolved. \texttt{iphlpapi.dll} is loaded only when
-  \texttt{artefacts.network} is on. \\
+Network state & Reads of the TCP/IP stack's tables in memory, and of the DNS
+  client's cache through \texttt{dnsapi.dll} (a local call to the DNS client
+  service): no packet sent, no name resolved. Both libraries are loaded only
+  when \texttt{artefacts.network} is on. Where Windows refuses that cache to
+  any program but \texttt{ipconfig} and WMI (a recent Windows~11), and there
+  only: one WMI query of \texttt{MSFT\_DNSClientCache}, which the
+  \texttt{Microsoft-Windows-WMI-Activity/Operational} log records;
+  \fichier{investigation.json} then holds the operation ``DNS CACHE collection
+  through WMI''. \\
+Boot records (\texttt{artefacts.boot\_records}) & Each physical disk opened
+  read only (\path|\\.\PhysicalDriveN|): no write, but an EDR may report a raw
+  disk access. \\
 Boot time & One in-memory query to the kernel. \\
 Event logs (\opt{events}) & Read through the same direct volume access: the
   logging service is not solicited. \\
@@ -2853,7 +2921,8 @@ Authenticity check (\opt{binary}) & Catalogs read through the same direct
 
 \section{What WAC no longer does}
 
-Earlier versions created a Volume Shadow Copy, went through COM and WMI, queried
+Earlier versions created a Volume Shadow Copy, went through COM and WMI (now
+only for the DNS cache, where Windows gives it no other way), queried
 the Task Scheduler and the logging service, opened every process and every
 service, read the profile list in the live registry and opened every referenced
 file to fingerprint it. All these operations, which left entries in the logs or

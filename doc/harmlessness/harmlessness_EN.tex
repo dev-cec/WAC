@@ -218,7 +218,9 @@ examined machine.
 
 Every operation is recorded in \fichier{investigation.json} with, in its
 \champ{Footprint} field, the trace it is expected to leave. The table below
-lists them all.
+lists them all. In the reference \fichier{wac.yml}, a \texttt{TRACE if on:}
+line precedes each artefact that leaves more than the raw reading of the
+volume, when on.
 
 \begin{longtable}{@{}L{4.3cm}L{10.1cm}@{}}
 \toprule
@@ -250,7 +252,8 @@ Boot records (\opt{boot\_records}) & Read raw through the device of each
   physical disk (\path|\\.\PhysicalDriveN|), opened read only: the first
   mebibyte, each partition's first sectors, the EFI system partition's files
   through \wac{}'s FAT reader — the partition is not mounted, no letter is
-  given to it. The collection medium's disk is not read, unless it holds the system. \\
+  given to it. The collection medium's disk is not read, unless it holds the system.
+  No write, but an EDR may report this raw disk access. \\
 Entra ID token caches (\opt{cloud\_identity}) & Read by the raw reading and
   collected as they are, encrypted by DPAPI: \wac{} neither decrypts nor uses
   them; no cloud service is contacted. \\
@@ -286,8 +289,15 @@ State of the services & One read-only enumeration of the service manager,
   rights \texttt{SC\_MANAGER\_ENUMERATE\_SERVICE | SC\_MANAGER\_CONNECT}. No
   service is opened; the configuration comes from the copied hive. \\
 Network state (\texttt{artefacts.network}) & In-memory reading of the TCP/IP
-  stack's tables through \fichier{iphlpapi.dll}, loaded at that moment only.
-  No packet sent, no name resolved. \\
+  stack's tables through \fichier{iphlpapi.dll}, loaded at that moment only,
+  and of the DNS client's cache through \fichier{dnsapi.dll} (a local call to
+  the DNS client service). Under a Windows that refuses that enumeration to
+  any program but \texttt{ipconfig} and WMI (a recent Windows~11), and there
+  only: one WMI query of \texttt{MSFT\_DNSClientCache}, which the
+  \texttt{Microsoft-Windows-WMI-Activity/Operational} log records;
+  \fichier{investigation.json} records it apart (``DNS CACHE collection
+  through WMI''), whether it answered or not. No packet
+  sent, no name resolved. \\
 Clock and boot & In-memory queries to the kernel
   (\texttt{NtQuerySystemInformation}, \texttt{GetTickCount64}). \\
 Machine settings & System drive, code page, time zone, volumes and serial
@@ -315,7 +325,10 @@ which must be the current directory.
 
 \begin{itemize}
   \item Create a shadow copy (VSS), call COM or WMI: none of these libraries
-        is imported. The existing copies are read raw on the volume (catalog
+        is imported. One exception, for the DNS client's cache alone, under a
+        Windows that refuses its enumeration to WAC (see the network state):
+        \fichier{ole32.dll} and \fichier{oleaut32.dll} are loaded then, for
+        one WMI query, read-only. The existing copies are read raw on the volume (catalog
         and stores of the differential area), through the same read-only
         access as the rest: none is mounted, exposed or asked of the service.
   \item Recover a deleted file through a tool, or by writing to the volume: the
@@ -390,11 +403,13 @@ Apart from \fichier{msvcrt.dll} (the C library):
     the output folder, its working copy or its staging folder.
 \end{description}
 
-\textbf{Dynamic loads.} Three libraries only, from \path|System32|
+\textbf{Dynamic loads.} Six libraries only, from \path|System32|
 (\texttt{LOAD\_LIBRARY\_}\allowbreak\texttt{SEARCH\_SYSTEM32} or, under a
 Windows that does not know that flag, their full path in that folder):
-\fichier{iphlpapi.dll}, for the
-network state, when \texttt{artefacts.network} is asked for;
+\fichier{iphlpapi.dll} and \fichier{dnsapi.dll}, for the
+network state, when \texttt{artefacts.network} is asked for, and
+\fichier{ole32.dll} and \fichier{oleaut32.dll} for its DNS cache, only under a
+Windows that refuses \fichier{dnsapi.dll}'s enumeration to WAC;
 \fichier{winhttp.dll}, for \opt{update-trust} alone, and \fichier{esent.dll},
 which replays a copied ESE database's logs (WebCache, SRUM, BITS) into the
 working copy, at conversion alone — neither of the last two runs on the

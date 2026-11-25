@@ -352,6 +352,7 @@ artefacts:              # une clé par artefact ; une clé absente vaut true
   bam:                     true   # dernière exécution de chaque programme par utilisateur (BAM)
   bits:                    true   # qmgr.db : travaux BITS, URL, destinations, commandes de notification
   boot_records:            true   # ce qui s'exécute avant Windows : premier Mio de chaque disque (MBR, GPT), secteurs de démarrage, fichiers de la partition EFI
+  browser_extensions:      true   # extensions des navigateurs (Chromium, Firefox) et des éditeurs de code (VS Code, VSCodium, Cursor)
   cloud_identity:          true   # inscription Entra ID de la machine et comptes professionnels des utilisateurs ; caches de jetons copiés chiffrés
   cloud_storage:                # clients de stockage en ligne : métadonnées, fichiers synchronisés, comptes
     <produit>:             true   # un interrupteur par produit (section Traces d'applications)
@@ -405,7 +406,7 @@ artefacts:              # une clé par artefact ; une clé absente vaut true
   mru:                     true   # fichiers ouverts ou enregistrés par les boîtes de dialogue communes
   mru_apps:                true   # programmes qui ont ouvert ou enregistré ces fichiers
   muicache:                true   # noms des programmes lancés par chaque utilisateur
-  network:                 true   # en direct : connexions, voisins, interfaces, routes
+  network:                 true   # en direct : connexions, voisins, interfaces, routes, cache DNS
   network_configuration:   true   # cartes réseau, dernière configuration IPv4/IPv6, baux DHCP (hors ligne)
   network_shares:          true   # partages réseau de la machine, chemin et droits
   ntfs_volumes:            true   # $Boot et $UsnJrnl:$Max : numéro de série et géométrie, création du journal
@@ -497,6 +498,12 @@ artefacts:              # une clé par artefact ; une clé absente vaut true
   \item Un artefact désactivé n'est pas lu du tout, et son fichier JSON le dit
     (\champ{CollectionStatus} \texttt{NotRequested}, avec la clé) : jamais
     confondu avec un échec ou une absence de traces.
+  \item \textbf{Traces signalées} : dans le \fichier{wac.yml} de référence,
+    une ligne \texttt{TRACE if on:} précède chaque artefact qui laisse sur la
+    machine plus que la lecture brute du volume, s'il est activé :
+    \texttt{boot\_records}, \texttt{network}, \texttt{processes},
+    \texttt{services} et \texttt{sessions}
+    (chapitre~\ref{chap:traces}).
   \item \opt{config=fichier} lit un autre fichier.
   \item Sans \fichier{wac.yml}, \wac{} collecte tous les artefacts, journaux
     d'événements compris, options telles que données.
@@ -1186,7 +1193,22 @@ n'est pas émis (voir chapitre~\ref{chap:lecture}).
         processus propriétaire et son nom, heure de création locale et UTC),
         \champ{Neighbours} (caches ARP et NDP : les machines du réseau local
         contactées récemment), \champ{Interfaces} (adresses, passerelles,
-        serveurs DNS, DHCP) et \champ{Routes}. \champ{TablesNotRead} nomme une
+        serveurs DNS, DHCP), \champ{Routes} et \champ{DnsCache} : les noms que
+        le client DNS a résolus récemment, et ceux du fichier \fichier{hosts}
+        qu'il y recopie, chacun avec son type d'enregistrement (\champ{Type} :
+        \texttt{A}, \texttt{AAAA}, \texttt{CNAME}\ldots) --- la trace d'une
+        balise ou de noms générés par un algorithme, que l'analyse juge sur
+        les noms eux-mêmes. Le cache est lu par \texttt{DnsGetCacheDataTable}
+        (non documentée : le nom et le type seulement) : aucun nom n'est
+        résolu, aucun paquet envoyé. Un Windows~11 récent refuse cette
+        énumération à tout programme sauf \texttt{ipconfig} et WMI : là, et là
+        seulement, le cache est demandé à WMI (\texttt{MSFT\_DNSClientCache}),
+        qui donne aussi la donnée de chaque enregistrement (\champ{Data} :
+        l'adresse, le nom désigné), sa \champ{Section}, son \champ{Status}
+        (\texttt{NameError} : un nom qui n'existe pas, gardé comme tel), sa
+        durée de vie \champ{TimeToLive} en secondes et, pour un enregistrement
+        d'un autre nom, \champ{RecordName}. \champ{DnsCacheReadBy} dit lequel
+        des deux l'a lu. \champ{TablesNotRead} nomme une
         table que Windows a refusé de donner, ce qui n'est pas une table vide.
         \champ{TablesIpv4Only} nomme les tables lues par les fonctions de
         Windows XP et Server 2003, qui ne connaissent qu'IPv4 : l'absence de
@@ -1681,6 +1703,46 @@ n'est pas émis (voir chapitre~\ref{chap:lecture}).
         convertie en UTC avec le décalage en vigueur à sa date. La base est
         copiée vivante avec ses journaux : ses dernières entrées peuvent n'être
         que dans ceux-ci (rejeu \texttt{esentutl /r} par l'analyste).
+  \item[\fichier{browser\_extensions.json}] extensions de chaque profil de
+        navigateur et de chaque éditeur de code, par utilisateur
+        (\champ{Application} : \texttt{Edge}, \texttt{Chrome}\ldots,
+        \texttt{Firefox}, \texttt{VS Code}, \texttt{VS Code Insiders},
+        \texttt{VSCodium}, \texttt{Cursor} ; \champ{BrowserProfile},
+        \champ{SID}, \champ{Source}). Une extension lit les pages des sites
+        que ses permissions lui ouvrent, les cookies, l'historique ; celle
+        d'un éditeur s'exécute avec les droits de l'utilisateur. Chromium :
+        \texttt{extensions.settings} de \fichier{Secure Preferences} --- où
+        Edge~157 les tient, mesuré ---, complété par \fichier{Preferences}
+        (versions plus anciennes), puis par le \fichier{manifest.json} de
+        \path|Extensions\<id>\<version>| quand l'entrée n'en recopie pas le
+        nom : \champ{Id}, \champ{Name} (tel qu'écrit, \texttt{\_\_MSG\_\ldots}
+        compris : les \path|_locales| ne sont pas collectés), \champ{Version},
+        \champ{UpdateUrl} (une extension hors magasin se met à jour
+        ailleurs), \champ{Location} --- l'énumération \texttt{ManifestLocation}
+        de Chromium : \texttt{Internal} (le magasin), \texttt{Unpacked}
+        (un dossier local), \texttt{Component} (livrée avec le navigateur),
+        \texttt{ExternalPolicy} et \texttt{ExternalPolicyDownload} (imposée
+        par stratégie), \texttt{ExternalRegistry}, \texttt{CommandLine}\ldots,
+        le nombre pour une valeur inconnue ---, \champ{Path}, \champ{Enabled}
+        et \champ{DisableReasons} (\texttt{UserAction},
+        \texttt{BlockedByPolicy}\ldots{} : une liste aujourd'hui, un champ de
+        bits avant, lus tous deux), \champ{FromWebStore},
+        \champ{InstalledByDefault}, \champ{InstalledUtc},
+        \champ{UpdatedUtc}, \champ{Permissions} (API) et
+        \champ{HostPermissions} (sites) actives. Un dossier de
+        \path|Extensions| qu'aucune entrée ne nomme est donné aussi
+        (\champ{UnregisteredFolder}) : la trace d'une extension retirée, ou
+        posée là à l'insu du navigateur. Firefox : \fichier{extensions.json} de
+        chaque profil --- type, \champ{Enabled}, \champ{UserDisabled},
+        \champ{AppDisabled}, emplacement, chemin, \champ{SourceUri},
+        \champ{SignedState} (nombre de Firefox), \champ{ForeignInstall}
+        (posée par un autre programme), dates, permissions accordées. Éditeurs :
+        \path|.<éditeur>\extensions\extensions.json| --- \champ{Id},
+        \champ{Version}, dossier, \champ{Publisher}, \champ{InstallSource}
+        (\texttt{gallery}, ou \texttt{vsix} : un fichier),
+        \champ{InstalledUtc}. Seuls ces fichiers et les manifestes sont
+        collectés (un manifeste de plus de 1~Mio n'en est pas un), jamais le
+        code des extensions.
   \item[\fichier{active\_directory\_*.json}]
         l'annuaire d'un contrôleur de domaine, lu dans la copie de
         \path|ntds.dit| : l'emplacement de la base et de ses journaux vient du
@@ -2961,9 +3023,18 @@ Processus & Un instantané du noyau. Relevé des propriétaires : une requête a
   requête et lecture mémoire seules, sans droit d'écriture ni d'injection ; un
   EDR peut le relever. \\
 Sessions & Une requête en lecture à LSASS. \\
-État réseau & Lectures en mémoire des tables de la pile TCP/IP : aucun paquet
-  émis, aucun nom résolu. \texttt{iphlpapi.dll} n'est chargée que si
-  \texttt{artefacts.network} est activé. \\
+État réseau & Lectures en mémoire des tables de la pile TCP/IP, et du cache
+  du client DNS par \texttt{dnsapi.dll} (un appel local au service client
+  DNS) : aucun paquet émis, aucun nom résolu. Les deux bibliothèques ne sont
+  chargées que si \texttt{artefacts.network} est activé. Là où Windows refuse
+  ce cache à tout autre programme qu'\texttt{ipconfig} et WMI (un Windows~11
+  récent), et là seulement : une requête WMI de \texttt{MSFT\_DNSClientCache},
+  que le journal \texttt{Microsoft-Windows-WMI-Activity/Operational}
+  enregistre ; \fichier{investigation.json} porte alors l'opération « DNS
+  CACHE collection through WMI ». \\
+Secteurs de démarrage (\texttt{artefacts.boot\_records}) & Chaque disque
+  physique ouvert en lecture seule (\path|\\.\PhysicalDriveN|) : aucune
+  écriture, mais un EDR peut signaler un accès brut au disque. \\
 Heure de démarrage & Une requête en mémoire au noyau. \\
 Journaux d'événements (\opt{events}) & Lus par le même accès direct au volume :
   le service de journalisation n'est pas sollicité. \\
@@ -2978,7 +3049,8 @@ Vérification d'authenticité (\opt{binary}) & Catalogues lus par le même accè
 \section{Ce que WAC ne fait plus}
 
 Les versions antérieures créaient un cliché instantané (VSS), passaient par COM et
-WMI, interrogeaient le planificateur de tâches et le service de journalisation,
+WMI (désormais pour le seul cache DNS, là où Windows n'en donne pas d'autre
+accès), interrogeaient le planificateur de tâches et le service de journalisation,
 ouvraient chaque processus et chaque service, lisaient la liste des profils dans
 le registre vivant et ouvraient chaque fichier cité pour en calculer
 l'empreinte. Toutes ces opérations, qui laissaient des entrées dans les journaux

@@ -7,6 +7,8 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
+#include <windns.h>
+#include <wbemcli.h>
 #include "network.h"
 #include "context.h"
 #include "system_library.h"
@@ -29,6 +31,188 @@ using StackTable = DWORD (WINAPI*)(void** table, BOOL sorted, HANDLE heap, DWORD
 struct StackTcpRow { DWORD state, localAddress, localPort, remoteAddress, remotePort, processId; };
 //! One row of the UDP table of AllocateAndGetUdpExTableFromStack (MIB_UDPROW_EX).
 struct StackUdpRow { DWORD localAddress, localPort, processId; };
+
+/*! One element of the list DnsGetCacheDataTable returns. Undocumented: only
+ *  its first three members, on which the public descriptions agree (ReactOS's
+ *  windns_undoc.h among them), are declared and read — after them, ReactOS
+ *  has a second type where others have a data length. */
+struct DnsCacheListEntry {
+	DnsCacheListEntry* next;   //!< the next entry, null at the end
+	PWSTR name;                //!< the name
+	WORD type;                 //!< its record type
+};
+//! DnsGetCacheDataTable: TRUE with the head of the list.
+using DnsCacheTable = BOOL (WINAPI*)(DnsCacheListEntry** head);
+//! The longest name accepted: a DNS name has 255 octets at most, written in full.
+const size_t DNS_NAME_MAX = 1024;
+//! A list longer than this is no cache: a loop in it would never end.
+const size_t DNS_CACHE_MAX = 1000000;
+
+/*! Reads the DNS client's cache through dnsapi.dll, loaded from System32
+ *  and released after. Each name is copied, then each element and its name
+ *  freed by DnsFree (DnsFreeFlat), the release dnsapi documents for what it
+ *  allocates. @return false if the cache could not be read */
+bool readDnsCache(std::vector<DnsCacheEntry>& entries) {
+	const HMODULE module = loadSystemLibrary(L"dnsapi.dll");
+	if (!module) return false;
+	DnsCacheTable table = nullptr;
+	decltype(&DnsFree) release = nullptr;
+	DnsCacheListEntry* head = nullptr;
+	const bool read = resolveExport(module, "DnsGetCacheDataTable", table) && resolveExport(module, "DnsFree", release)
+	                  && table(&head);
+	size_t count = 0;
+	for (DnsCacheListEntry* entry = head; entry && count++ < DNS_CACHE_MAX;) {   // past it, the rest is left
+		DnsCacheListEntry* const next = entry->next;
+		if (entry->name) {
+			const size_t length = wcsnlen(entry->name, DNS_NAME_MAX);
+			if (length > 0 && length < DNS_NAME_MAX) entries.push_back({ std::wstring(entry->name, length), dnsTypeName(entry->type) });
+		}
+		if (entry->name) release(entry->name, DnsFreeFlat);
+		release(entry, DnsFreeFlat);
+		entry = next;
+	}
+	FreeLibrary(module);
+	return read;
+}
+
+/* THE DNS CACHE THROUGH WMI, where dnsapi refuses WAC. A recent Windows 11
+   (build 26300 measured) lists its cache to two callers only: dnsapi compares
+   the module that calls DnsGetCacheRecords with "ipconfig.exe" and
+   "dnsclientcim.dll" — WMI's provider of MSFT_DNSClientCache, the class
+   Get-DnsClientCache reads — and answers any other with an empty list, and
+   DnsGetCacheDataTable with FALSE. That check is not worked around: the
+   cache is asked of WMI, a documented class (root/StandardCimv2), only when
+   DnsGetCacheDataTable failed. The footprint is WMI's: the provider host
+   (WmiPrvSE) loads dnsclientcim.dll, and the query is logged in
+   Microsoft-Windows-WMI-Activity/Operational. */
+
+//! The WMI locator (wbemcli.h): defined here, so no import library brings it.
+const CLSID WBEM_LOCATOR = { 0x4590f811, 0x1d3a, 0x11d0, { 0x89, 0x1f, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24 } };
+//! IWbemLocator.
+const IID WBEM_LOCATOR_INTERFACE = { 0xdc12a687, 0x737f, 0x11cf, { 0x88, 0x4d, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24 } };
+//! The longest text read from WMI: a name or a record's data, a few hundred characters at most.
+const size_t WMI_TEXT_MAX = 4096;
+//! How long one row of the query is waited for, in milliseconds: a WMI that hangs does not hang WAC.
+const long WMI_ROW_TIMEOUT = 30000;
+
+/*! The COM and BSTR functions the WMI reading calls, resolved at run time
+ *  from System32: WAC.exe imports neither ole32 nor oleaut32, and loads them
+ *  only on that path. They are not unloaded: threads COM started may still
+ *  run in them after CoUninitialize. */
+struct ComLibrary {
+	decltype(&CoInitializeEx) initialize = nullptr;
+	decltype(&CoUninitialize) uninitialize = nullptr;
+	decltype(&CoCreateInstance) createInstance = nullptr;
+	decltype(&CoSetProxyBlanket) setProxyBlanket = nullptr;
+	decltype(&SysAllocString) allocString = nullptr;
+	decltype(&SysFreeString) freeString = nullptr;
+	decltype(&VariantClear) clearVariant = nullptr;
+
+	//! @return true if every function was found
+	bool load() {
+		const HMODULE ole32 = loadSystemLibrary(L"ole32.dll"), oleaut32 = loadSystemLibrary(L"oleaut32.dll");
+		return ole32 && oleaut32 && resolveExport(ole32, "CoInitializeEx", initialize)
+		       && resolveExport(ole32, "CoUninitialize", uninitialize) && resolveExport(ole32, "CoCreateInstance", createInstance)
+		       && resolveExport(ole32, "CoSetProxyBlanket", setProxyBlanket) && resolveExport(oleaut32, "SysAllocString", allocString)
+		       && resolveExport(oleaut32, "SysFreeString", freeString) && resolveExport(oleaut32, "VariantClear", clearVariant);
+	}
+};
+
+/*! A property of a WMI object: its text, or its integer.
+ *  @param row the object
+ *  @param name the property
+ *  @param com the functions
+ *  @param text receives a string's text, bounded
+ *  @param number receives an integer's value
+ *  @return true if the property is a string (text) or an integer (number) */
+bool wmiProperty(IWbemClassObject* row, const wchar_t* name, ComLibrary& com, std::wstring* text, unsigned long* number) {
+	VARIANT value;
+	value.vt = VT_EMPTY;   // what VariantInit does
+	bool found = false;
+	if (SUCCEEDED(row->Get(name, 0, &value, nullptr, nullptr))) {
+		if (text && value.vt == VT_BSTR && value.bstrVal) {
+			text->assign(value.bstrVal, wcsnlen(value.bstrVal, WMI_TEXT_MAX));
+			found = true;
+		}
+		else if (number && (value.vt == VT_I4 || value.vt == VT_UI4)) { *number = (unsigned long)value.lVal; found = true; }
+		else if (number && (value.vt == VT_I2 || value.vt == VT_UI2)) { *number = (unsigned short)value.iVal; found = true; }
+		else if (number && value.vt == VT_UI1) { *number = value.bVal; found = true; }
+	}
+	com.clearVariant(&value);
+	return found;
+}
+
+/*! One row of MSFT_DNSClientCache as a cache entry.
+ *  @param row the WMI object
+ *  @param com the functions
+ *  @return the entry: Entry its name, Name its record's own when it differs */
+DnsCacheEntry dnsEntryOf(IWbemClassObject* row, ComLibrary& com) {
+	DnsCacheEntry e;
+	std::wstring recordName;
+	unsigned long number = 0;
+	wmiProperty(row, L"Entry", com, &e.name, nullptr);
+	if (wmiProperty(row, L"Name", com, &recordName, nullptr) && _wcsicmp(recordName.c_str(), e.name.c_str()) != 0)
+		e.recordName = recordName;
+	if (wmiProperty(row, L"Type", com, nullptr, &number)) e.type = dnsTypeName(number);
+	if (wmiProperty(row, L"Status", com, nullptr, &number)) e.status = dnsStatusName(number);
+	if (wmiProperty(row, L"Section", com, nullptr, &number)) e.section = dnsSectionName(number);
+	if (wmiProperty(row, L"TimeToLive", com, nullptr, &number)) { e.timeToLive = number; e.timeToLiveKnown = true; }
+	wmiProperty(row, L"Data", com, &e.data, nullptr);
+	return e;
+}
+
+/*! Runs the query of MSFT_DNSClientCache, COM initialised.
+ *  @param com the functions
+ *  @param entries receives the rows
+ *  @return false if WMI did not answer it whole */
+bool queryDnsCache(ComLibrary& com, std::vector<DnsCacheEntry>& entries) {
+	IWbemLocator* locator = nullptr;
+	if (FAILED(com.createInstance(WBEM_LOCATOR, nullptr, CLSCTX_INPROC_SERVER, WBEM_LOCATOR_INTERFACE,
+	                              reinterpret_cast<void**>(&locator))))
+		return false;
+	const BSTR space = com.allocString(L"ROOT\\StandardCimv2"), language = com.allocString(L"WQL"),
+	           query = com.allocString(L"SELECT Entry, Name, Type, Status, Section, TimeToLive, Data FROM MSFT_DNSClientCache");
+	IWbemServices* services = nullptr;
+	IEnumWbemClassObject* rows = nullptr;
+	// The impersonation the provider needs to answer for the caller's rights.
+	bool read = space && language && query
+	            && SUCCEEDED(locator->ConnectServer(space, nullptr, nullptr, nullptr, 0, nullptr, nullptr, &services))
+	            && SUCCEEDED(com.setProxyBlanket(services, RPC_C_AUTHN_WINNT, RPC_C_AUTHZ_NONE, nullptr, RPC_C_AUTHN_LEVEL_CALL,
+	                                             RPC_C_IMP_LEVEL_IMPERSONATE, nullptr, EOAC_NONE))
+	            && SUCCEEDED(services->ExecQuery(language, query, WBEM_FLAG_FORWARD_ONLY | WBEM_FLAG_RETURN_IMMEDIATELY,
+	                                             nullptr, &rows));
+	while (read) {
+		IWbemClassObject* row = nullptr;
+		ULONG returned = 0;
+		const HRESULT next = rows->Next(WMI_ROW_TIMEOUT, 1, &row, &returned);
+		if (returned == 0) { read = next == WBEM_S_FALSE; break; }   // the end, or a timeout or an error
+		DnsCacheEntry entry = dnsEntryOf(row, com);
+		if (!entry.name.empty() && entries.size() < DNS_CACHE_MAX) entries.push_back(std::move(entry));
+		row->Release();
+	}
+	if (rows) rows->Release();
+	if (services) services->Release();
+	locator->Release();
+	com.freeString(query);
+	com.freeString(language);
+	com.freeString(space);
+	return read;
+}
+
+/*! Reads the DNS client's cache through WMI (MSFT_DNSClientCache), COM
+ *  initialised and released in this thread.
+ *  @param entries receives the rows
+ *  @return false if it could not be read: no WMI class (before Windows 8),
+ *          a thread already in another COM apartment, WMI refusing */
+bool readDnsCacheFromWmi(std::vector<DnsCacheEntry>& entries) {
+	ComLibrary com;
+	if (!com.load()) return false;
+	// RPC_E_CHANGED_MODE: this thread is someone else's apartment, not changed.
+	if (FAILED(com.initialize(nullptr, COINIT_MULTITHREADED))) return false;
+	const bool read = queryDnsCache(com, entries);
+	com.uninitialize();
+	return read;
+}
 
 //! The iphlpapi functions used, resolved at run time (see network.h).
 struct IpHelper {
@@ -444,6 +628,54 @@ Json NetworkInterface::toJson() const {
 	return o;
 }
 
+std::wstring dnsTypeName(unsigned type) {
+	switch (type) {
+	case DNS_TYPE_A: return L"A";
+	case DNS_TYPE_NS: return L"NS";
+	case DNS_TYPE_CNAME: return L"CNAME";
+	case DNS_TYPE_SOA: return L"SOA";
+	case DNS_TYPE_PTR: return L"PTR";
+	case DNS_TYPE_MX: return L"MX";
+	case DNS_TYPE_TEXT: return L"TXT";
+	case DNS_TYPE_AAAA: return L"AAAA";
+	case DNS_TYPE_SRV: return L"SRV";
+	case 64: return L"SVCB";    // RFC 9460, newer than the SDK's windns.h
+	case 65: return L"HTTPS";
+	case DNS_TYPE_ANY: return L"ANY";
+	default: return std::to_wstring(type);
+	}
+}
+
+std::wstring dnsStatusName(unsigned long status) {
+	switch (status) {
+	case 0: return L"Success";
+	case DNS_ERROR_RCODE_NAME_ERROR: return L"NameError";
+	case DNS_INFO_NO_RECORDS: return L"NoRecords";
+	default: return std::to_wstring(status);
+	}
+}
+
+std::wstring dnsSectionName(unsigned long section) {
+	switch (section) {
+	case 1: return L"Answer";
+	case 2: return L"Authority";
+	case 3: return L"Additional";
+	default: return std::to_wstring(section);
+	}
+}
+
+Json DnsCacheEntry::toJson() const {
+	Json o = Json::obj();
+	o.add(L"Name", Json::str(name));
+	o.add(L"Type", Json::str(type));
+	o.add(L"RecordName", Json::str(recordName));
+	o.add(L"Data", Json::str(data));
+	o.add(L"Section", Json::str(section));
+	o.add(L"Status", Json::str(status));
+	if (timeToLiveKnown) o.add(L"TimeToLive", Json::num((unsigned long long)timeToLive));
+	return o;
+}
+
 Json Route::toJson() const {
 	Json o = Json::obj();
 	o.add(L"Destination", Json::str(destination));
@@ -455,6 +687,17 @@ Json Route::toJson() const {
 
 HRESULT NetworkState::getData() {
 	log(3, L"🔈network getData");
+	// The DNS cache first: it does not depend on iphlpapi.
+	// WMI only where dnsapi refuses WAC (see readDnsCacheFromWmi).
+	if (readDnsCache(dnsCache)) dnsCacheReadBy = L"DnsGetCacheDataTable";
+	else {
+		dnsCache.clear();
+		if (readDnsCacheFromWmi(dnsCache)) dnsCacheReadBy = L"MSFT_DNSClientCache";
+		else {
+			dnsCache.clear();
+			tablesNotRead.push_back(L"DnsCache");
+		}
+	}
 	IpHelper api;
 	const HRESULT hresult = load(api);
 	if (hresult != ERROR_SUCCESS) {
@@ -499,6 +742,10 @@ HRESULT NetworkState::snapshot() {
 	list = Json::arr();
 	for (const Route& r : routes) list.push(r.toJson());
 	state.add(L"Routes", std::move(list));
+	list = Json::arr();
+	for (const DnsCacheEntry& d : dnsCache) list.push(d.toJson());
+	state.add(L"DnsCache", std::move(list));
+	state.add(L"DnsCacheReadBy", Json::str(dnsCacheReadBy));
 	state.add(L"TablesNotRead", textArray(tablesNotRead));
 	state.add(L"TablesIpv4Only", textArray(tablesIpv4Only));
 	return writeLiveSnapshot("network.json", state, L"network state (TCP/UDP tables, neighbours, interfaces, routes)");
@@ -510,6 +757,8 @@ void NetworkState::clear() {
 	neighbours.clear();
 	interfaces.clear();
 	routes.clear();
+	dnsCache.clear();
+	dnsCacheReadBy.clear();
 	tablesNotRead.clear();
 	tablesIpv4Only.clear();
 }
@@ -534,6 +783,20 @@ HRESULT writeNetworkFromSnapshot() {
 	// time local and UTC in place of the raw ticks; the other tables as observed.
 	Json published = Json::obj();
 	for (const auto& table : snapshot.members()) {
+		if (table.first == L"DnsCache") {
+			// B-095: each name resolved lately, a host the machine reached or was to reach.
+			Json list = Json::arr();
+			for (const auto& entry : table.second.members()) {
+				Json o = entry.second;
+				RecordContext context;
+				context.kind = ContextKind::Network;
+				if (const Json* name = entry.second.find(L"Name")) context.subject.host = name->text();
+				addContext(o, context);
+				list.push(std::move(o));
+			}
+			published.add(table.first, std::move(list));
+			continue;
+		}
 		if (table.first != L"Connections") { published.add(table.first, table.second); continue; }
 		Json list = Json::arr();
 		for (const auto& connection : table.second.members()) {

@@ -183,6 +183,7 @@ struct AppliConf {
 		bool typedPaths = true;          //!< paths typed in Explorer's address bar
 		bool wordWheelQuery = true;          //!< terms searched in Explorer
 		bool runMru = true;                  //!< commands run from the Run box (B-095)
+		bool browserExtensions = true;       //!< extensions of the browsers and code editors (B-095)
 		bool rootCertificates = true;          //!< root certificates of the machine and of each user
 		bool intuneLogs = true;        //!< the Intune Management Extension's logs: scripts and applications the tenant pushed (intune_logs.h)
 		bool internetSettings = true;          //!< each user's proxy and automatic configuration script

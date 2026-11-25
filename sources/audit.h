@@ -63,8 +63,11 @@ namespace Footprint {
 	//! Query of the open sessions through LSA / Terminal Services.
 	extern const wchar_t* SESSIONS;
 	//! Reading of the TCP/IP stack's tables (connections, neighbours,
-	//! interfaces, routes): in-memory, no packet sent.
+	//! interfaces, routes) and of the DNS client's cache: in-memory, no packet sent.
 	extern const wchar_t* NETWORK;
+	//! The DNS cache read through WMI where dnsapi refuses it (network.cpp):
+	//! a query the WMI-Activity log records.
+	extern const wchar_t* DNS_CACHE_WMI;
 	//! Write to the collection medium (the USB key), never to the target.
 	extern const wchar_t* USB_WRITE;
 	//! reading of the clock and of the boot time: in-memory queries, no artefact touched

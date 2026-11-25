@@ -23,6 +23,9 @@
 \texttt{boot\_records} & Windows XP & \texttt{chaque disque physique : son premier mébioctet, les 16 premiers secteurs de chaque partition ; les fichiers de la partition système EFI} & MBR, GPT, secteurs de démarrage ; FAT & oui \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape La partition système EFI n'existe que sur une machine démarrée en UEFI (Windows 8 et suivants, certains 7 et Vista).} \\
 \addlinespace
+\texttt{browser\_extensions} & Windows XP & \texttt{navigateurs Chromium : Secure Preferences, Preferences, Extensions\textbackslash{}\textless{}id\textgreater{}\textbackslash{}\textless{}version\textgreater{}\textbackslash{}manifest.json ; Firefox : extensions.json ; VS Code, VSCodium, Cursor : .\textless{}éditeur\textgreater{}\textbackslash{}extensions\textbackslash{}extensions.json} & JSON & oui \\
+ & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape Elles dépendent des navigateurs et des éditeurs installés, non de Windows.} \\
+\addlinespace
 \texttt{cloud\_identity} & Windows 10 & \texttt{SYSTEM\textbackslash{}CurrentControlSet\textbackslash{}Control\textbackslash{}CloudDomainJoin, NTUSER.DAT\textbackslash{}…\textbackslash{}WorkplaceJoin ; TokenBroker, AAD.BrokerPlugin de chaque profil} & clés du registre ; caches de jetons copiés chiffrés & oui \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape Présent seulement sur une machine inscrite à Entra ID ou portant un compte professionnel.} \\
 \addlinespace
@@ -114,7 +117,7 @@
 \texttt{muicache} & Windows XP & \texttt{NTUSER.DAT\textbackslash{}Software\textbackslash{}Microsoft\textbackslash{}Windows\textbackslash{}ShellNoRoam\textbackslash{}MUICache} & valeurs de registre & oui \\
  & Windows Vista & \texttt{UsrClass.dat\textbackslash{}Local Settings\textbackslash{}Software\textbackslash{}Microsoft\textbackslash{}Windows\textbackslash{}Shell\textbackslash{}MuiCache} & valeurs de registre & oui \\
 \addlinespace
-\texttt{network} & Windows XP & \texttt{en direct : tables TCP/IP du système en marche} & observation & oui \\
+\texttt{network} & Windows XP & \texttt{en direct : tables TCP/IP et cache du client DNS du système en marche} & observation & oui \\
 \addlinespace
 \texttt{network\_configuration} & Windows XP & \texttt{SYSTEM\textbackslash{}CurrentControlSet\textbackslash{}Services\textbackslash{}Tcpip\textbackslash{}Parameters\textbackslash{}Interfaces, Control\textbackslash{}Network} & valeurs de registre & oui \\
  & Windows 10 & \texttt{…et Control\textbackslash{}NetworkSetup2\textbackslash{}Interfaces\textbackslash{}\textless{}guid\textgreater{}\textbackslash{}Kernel : adresses matérielles} & valeurs de registre & oui \\

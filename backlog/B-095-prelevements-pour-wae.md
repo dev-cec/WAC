@@ -78,9 +78,9 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
 - [x] Lot 1 : registre (persistance, RunMRU), témoins, contrôles (e11e0a70)
 - [x] Lot 2 : signature refusée (7be0c700)
 - [x] Lot 3 : droits des clés de service (07895808) ; `offline_registry_test` contre offreg.dll à passer sous Windows
-- [ ] Lot 4 : extensions — étude faite (2026-11-24), code à écrire
-- [ ] Lot 5 : cache DNS
-- [ ] Lot 6 : Outlook
+- [x] Lot 4 : extensions — cycle `win11-test` vert (2026-11-25)
+- [x] Lot 5 : cache DNS — dnsapi, secours WMI sous Windows 11 26300 ; cycle `win11-test` vert (2026-11-26)
+- [ ] Lot 6 : Outlook — messages associés commités (7968c147), `pst_test` 1808/0 contre pypff ; aucun témoin de règle réelle ; cache des formulaires (`%LOCALAPPDATA%\Microsoft\FORMS`) à faire
 - [ ] Décision de l'utilisateur sur T1027.011 et T1036.008
 - [ ] Cycle VM, manuels, règles WAE
 
@@ -195,3 +195,126 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   (`ExtensionInstallForcelist` ou dossier local), contrôle par
   `check-json.py`. Prochaine étape : le code, puis compilation et tests
   quand l'utilisateur le permet.
+- 2026-11-25 : **lot 4 écrit** (extensions). Valeurs de Chromium vérifiées
+  dans ses sources (dépôt `chromium/chromium`, branche main) :
+  `ManifestLocation` de 0 (`Invalid`) à 10 (`ExternalComponent`), valeurs
+  « stored as integers in the preferences » ; `disable_reasons` est
+  aujourd'hui une liste d'entiers (`kPrefDisableReasons`, « a list of all
+  the reasons ») et un champ de bits avant : les deux sont lus, chaque
+  raison nommée comme `DisableReason` (`disable_reason.h`), les dépréciées
+  gardées. Artefact nouveau `browser_extensions` (`browser_extensions.h`,
+  clé `wac.yml`, catalogue, libellés) : Chromium (`Secure Preferences`
+  d'abord, membre absent pris de `Preferences`, nom, version et
+  `update_url` complétés par le `manifest.json` du dossier, dossier
+  orphelin donné en `UnregisteredFolder`, chemin relatif qui sort
+  d'`Extensions` non donné) ; Firefox (`extensions.json`) ; VS Code,
+  Insiders, VSCodium, Cursor (`.<éditeur>\extensions\extensions.json`).
+  `Context` `Installation`, sujet l'id de l'extension. Prélèvement :
+  `extractBrowserFiles` sert désormais les deux artefacts, chacun demandable
+  seul (un fichier commun pris une fois) ; manifestes bornés à 1 Mio par la
+  taille du répertoire brut. Compilé sans avertissement ;
+  `file_artefacts_test` : 421 vérifications (17 nouvelles), vertes ;
+  mutation (`staysInside` qui accepte tout) vue échouer (2 vérifications),
+  source restaurée, recompilée. Catalogue : 1 093 vérifications. Tableau
+  des artefacts régénéré FR et EN. Manuels FR et EN (élément
+  `browser_extensions.json`, clé `wac.yml`). Témoin (section 8c) : les
+  extensions d'Edge lues en direct dans `Secure Preferences`
+  (JavaScriptSerializer, sensible à la casse des clés) et une liste VS Code
+  de valeur connue (installée d'un `vsix`), contrôle
+  `check_browser_extensions`. Pas de dossier orphelin posé dans Edge :
+  Chromium efface au démarrage les dossiers qu'aucune entrée ne nomme.
+  Reste : cycle VM.
+- 2026-11-25 : cycle complet `win11-test` du lot 4 lancé.
+- 2026-11-25 : **lot 5 écrit** (non compilé : le cycle du lot 4 tourne).
+  `DnsGetCacheDataTable` n'est pas documentée : System Informer ne
+  l'emploie pas ; ReactOS (`windns_undoc.h`, `ipconfig.c`) la déclare
+  `BOOL WINAPI (PDNS_CACHE_ENTRY*)`, une liste `pNext`, `pszName`, puis
+  trois champs de 16 bits (`wType1`, `wType2`, `wFlags`) là où d'autres
+  descriptions donnent un type et une longueur de données. Seuls les trois
+  premiers membres, sur lesquels elles s'accordent, sont lus ; chaque
+  élément et son nom libérés par `DnsFree` (`DnsFreeFlat`), la libération
+  que `dnsapi` documente pour ce qu'elle alloue (ReactOS emploie
+  `LocalFree`). Les adresses ne sont pas demandées : `DnsQuery` en cache
+  seul serait une résolution de noms. Table `DnsCache` de `network.json`
+  (nom, type nommé comme `windns.h`, `Context` `Network` de l'hôte), lue
+  avant `iphlpapi`, nommée dans `TablesNotRead` si le client DNS refuse ;
+  `dnsapi.dll` chargée de System32 et rendue. Nom borné à 1 024 caractères,
+  liste à un million d'éléments. Test des types ajouté à
+  `file_artefacts_test`. Manuels FR et EN, catalogue, tableau des
+  artefacts : 0 débordement. À faire après le cycle : compiler ; mesurer
+  la disposition et la libération sous Windows (aucune fuite, aucun
+  plantage) ; témoin : l'entrée `wac-test.invalid` du fichier hosts, que
+  Windows recopie dans son cache, et `Get-DnsClientCache` (WMI) relu en
+  direct pour comparaison ; contrôle dans `check-json.py`.
+- 2026-11-25 : le cycle du lot 4 a été arrêté sur l'hôte à l'étape 6
+  (validation des JSON), faute de mémoire : deux VM allumées sur 30 Go.
+  `srv2025-test` éteinte ; un seul cycle validera les lots 4 et 5.
+- 2026-11-25 : **lot 5 compilé** sans avertissement ; `file_artefacts_test`
+  422/0, mutation (AAAA nommé A) vue échouer, recompilé, `bin/WAC.exe`
+  identique. Témoin : le fichier hosts de la VM porte déjà
+  `10.11.12.13 wac-test.invalid` (témoin de `hosts`), que Windows garde en
+  cache (types 1 et 28, TTL de plusieurs jours). Référence :
+  `Get-DnsClientCache` relu juste après la collecte
+  (`reference/dns-cache.txt`) ; `check_dns_cache` exige le témoin dans les
+  deux avec A et AAAA, et au moins la moitié des entrées de la référence
+  dans `DnsCache` (le cache bouge entre les deux lectures).
+- 2026-11-25 : **lot 6 écrit** (non compilé : le cycle tourne). Le lecteur
+  PST prend aussi les nœuds de type 8 (messages associés, FAI) dont le
+  parent est un dossier ; `emails.json` en fait des fiches
+  `AssociatedMessage` (mêmes champs qu'un message : classe, objet, dates,
+  corps, pièces jointes — où est le script d'un formulaire), comptées dans
+  `AssociatedMessageCount`, `Context` `Configuration`. Une règle ajoute
+  `RuleName` (0x65EC), `RuleProvider` (0x65EB), `RuleSequence` (0x65F3),
+  `RuleState` (0x65E9, bits nommés, [MS-OXORULE]) et ses binaires
+  `RuleCondition` (0x0E9A), `RuleActions` (0x0E99), `RulesStream` (0x6802),
+  exportés à côté du JSON. Référence : pypff ne donne les messages
+  associés que dans son arbre d'éléments ; `pst_fixtures.sh` écrit
+  `pst-associated.txt` (identifiant, classe, objet) : 30 dans le corpus
+  (liens WunderBar, `IPM.Configuration.*`, `RssRule`, `IPM.MessageManager`),
+  confrontés par `pst_test`. **Aucune règle `IPM.Rule.Version2.Message` ni
+  formulaire dans le corpus** : les champs de règle ne sont vérifiés par
+  aucune référence indépendante — il faut un PST d'Outlook portant une
+  règle (Outlook absent des VM). Cache des formulaires
+  (`%LOCALAPPDATA%\Microsoft\FORMS`) non traité.
+- 2026-11-25 : **cycle `win11-test` des lots 4 et 5** : 677 ✅, 10 ❌.
+  Lot 4 vert : les 10 extensions d'Edge de `Secure Preferences` avec leur
+  location, le témoin VS Code (`wac.witness-extension` 1.2.3, vsix,
+  installé 2023-11-14T22:13:20Z, son dossier). Lot 5 rouge : `DnsCache`
+  dans `TablesNotRead`. Mesuré dans la VM (build 26300) : la `dnsapi` de ce
+  Windows renvoie FALSE à `DnsGetCacheDataTable` (indicateur global), et
+  `DnsGetCacheRecords` — ce qu'emploie son `ipconfig` — compare le module
+  appelant (adresse de retour) à `ipconfig.exe` et `dnsclientcim.dll`
+  (`_wcsicmp`) : tout autre appelant reçoit une liste vide et un succès.
+  Contrôle non contourné. Décision de l'utilisateur : WMI sur Windows 11,
+  l'API ailleurs. `MSFT_DNSClientCache` (root/StandardCimv2) n'est
+  interrogée que si `DnsGetCacheDataTable` échoue ; ole32 et oleaut32
+  chargées de System32 à ce moment (imports de `WAC.exe` inchangés), COM
+  initialisé et rendu dans le thread du relevé ; une ligne attendue au
+  plus 30 s. WMI donne en plus `Data`, `Section`, `Status`, `TimeToLive`,
+  `RecordName` ; `DnsCacheReadBy` dit la source. Manuels et document
+  d'innocuité corrigés (« n'appelle jamais COM ni WMI » : exception
+  écrite) ; 0 débordement. Les autres ❌ : le dossier `working` rapatrié
+  incomplet (312 fichiers au lieu de 12 901) — `/tmp`, en mémoire, plein
+  (11 Go laissés par une autre session, supprimés avec l'accord de
+  l'utilisateur) —, d'où les contrôles de fichiers du `Context` et de
+  sessions faux ; à revoir au prochain cycle.
+- 2026-11-26 : cycle `win11-test` complet des lots 4 à 6 : 685 ✅, 2 ❌ (le
+  même contrôle, affiché deux fois). Cache DNS lu par WMI
+  (`DnsCacheReadBy` = `MSFT_DNSClientCache`), témoin A 10.11.12.13 et AAAA
+  trouvés, 10/10 entrées de `Get-DnsClientCache` ; extensions (Edge 10,
+  VS Code témoin) et e-mails (246 messages identiques à pypff) verts ;
+  fichiers du `Context` verts une fois `/tmp` libéré. Le ❌ restant ne venait
+  pas de WAC : les sessions interactives de `wac` datent du 23/11, le journal
+  Security de la VM commence le 25/11 (il a tourné), leurs 4624 n'existent
+  plus. `check-json.py` saute désormais la confrontation d'une session plus
+  ancienne que le premier événement Security ; rejoué sur le cycle : 0 ❌.
+- 2026-11-26 : traces documentées à la demande de l'utilisateur. Dans
+  `wac.yml`, une ligne `TRACE if on:` au-dessus de chaque artefact qui
+  laisse plus que la lecture brute (`boot_records`, `network`, `processes`,
+  `services`, `sessions`). `Footprint` de l'état réseau corrigé (dnsapi), et
+  une opération « DNS CACHE collection through WMI » consignée à part dans
+  `investigation.json` dès que WMI est tenté. Manuels (chapitre des traces,
+  section `wac.yml`) et document d'innocuité FR/EN à jour ; 0 débordement.
+  Recompilé sans avertissement ; 424/0, 109/0, catalogue 1453/0 ; `bin/`
+  identique à la compilation. Ce changement de consignation n'a pas été
+  repassé en VM.

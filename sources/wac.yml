@@ -28,6 +28,13 @@ language: fr
 
 # The artefacts to collect, one key each; a missing key is true. The hives,
 # event logs and $MFT are dependencies, copied when an artefact asked for reads them.
+#
+# Traces on the examined machine. Every artefact is read raw from the volume:
+# no file opened, no date changed; only an object-access audit set on the
+# volume logs its opening (Security 4656/4663). Windows' own traces of any
+# program run (Prefetch, Amcache, BAM, SRUM) are left whatever is collected.
+# The artefacts that leave more, when on, carry a "TRACE if on:" line below;
+# the harmlessness document lists them all.
 artefacts:
   dns_server:              true   # the DNS Server role: settings (ServerLevelPluginDll included), zones, records of the zone files, debug log
   dhcp_server:             true   # the DHCP Server role: settings (CalloutDlls included), scopes, leases of dhcp.mdb, audit logs
@@ -153,7 +160,9 @@ artefacts:
   amcache:                 true   # Amcache.hve: applications, executables and drivers seen
   bam:                     true   # last execution of each program per user (Background Activity Moderator)
   bits:                    true   # qmgr.db: BITS jobs — URLs, destinations, notification command lines
+  # TRACE if on: each physical disk opened raw (\\.\PhysicalDriveN, read only), which an EDR may report.
   boot_records:            true   # what runs before Windows: each disk's first MiB (MBR, GPT), each partition's boot sectors, the EFI system partition's files
+  browser_extensions:      true   # extensions of the browsers (Chromium, Firefox) and code editors (VS Code, VSCodium, Cursor)
   cloud_identity:          true   # Entra ID join of the machine and work accounts of its users; token caches copied still encrypted
   defender:                true   # Microsoft Defender: support logs (MPLog, raw WPP traces), detection history, quarantine (copied encrypted)
   defender_configuration:  true   # Microsoft Defender exclusions and protection settings, its own and by policy
@@ -199,7 +208,9 @@ artefacts:
   mru:                     true   # files each user opened or saved through the common dialogs
   mru_apps:                true   # programs used to open or save those files
   muicache:                true   # names of the programs each user launched
-  network:                 true   # live: connections, neighbours, interfaces, routes
+  # TRACE if on: a local call to the DNS client service (dnsapi); where Windows refuses it to WAC (a recent
+  # Windows 11), one WMI query of MSFT_DNSClientCache instead, recorded by the WMI-Activity/Operational log.
+  network:                 true   # live: connections, neighbours, interfaces, routes, DNS cache
   network_configuration:   true   # network adapters and their last IPv4/IPv6 settings and DHCP leases, read offline
   network_shares:          true   # folders the machine shares, with their path and permissions (LanmanServer)
   ntfs_volumes:            true   # $Boot and $UsnJrnl:$Max: volume serial and geometry, creation of the change journal
@@ -210,6 +221,8 @@ artefacts:
   powershell_history:      true   # PSReadLine: the commands typed in PowerShell, per profile
   powershell_profiles:     true   # PowerShell profiles of the machine and of each user: scripts run at every start, a persistence
   prefetch:                true   # Prefetch: programs run, count, last eight runs, files loaded
+  # TRACE if on: each process opened with query and memory-read rights, LSASS included, which Sysmon (event 10)
+  # or an EDR may log.
   processes:               true   # live
   program_usage:           true   # programs each user launched or used: FeatureUsage, JumplistData, compatibility store and layers, RADAR, pinned items
   rdp_client:              true   # outgoing RDP connections: servers reached, .rdp files, bitmap cache tiles
@@ -223,7 +236,9 @@ artefacts:
   search_index:            true   # Windows Search index: path, dates, size, owner, summary of each indexed item, deleted ones included
   security:                true   # SECURITY hive: LSA secrets' names and dates, cached logons, audit policy (never a secret)
   security_descriptors:    true   # $Secure:$SDS: owner and access rights of every file, each descriptor once (mft.json: SecurityId)
+  # TRACE if on: one read-only enumeration of the service manager, for the current state of each service.
   services:                true   # services and drivers
+  # TRACE if on: one query to LSASS (LsaEnumerateLogonSessions), which an EDR may log.
   sessions:                true   # live
   setupapi:                true   # setupapi.dev.log: device installations, first connection of a USB key
   shadow_copies:           true   # shadow copies, read raw without the VSS service: hives and event logs as each copy kept them

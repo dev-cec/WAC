@@ -796,6 +796,13 @@ if wants network; then
 $QGA run -- netstat.exe -ano -p TCP > "$OUTPUT/reference/netstat-tcp.txt" 2>/dev/null \
   && $QGA run -- netstat.exe -ano -p TCPv6 >> "$OUTPUT/reference/netstat-tcp.txt" 2>/dev/null \
   && echo "   + reference/netstat-tcp.txt" || echo "   ⚠️ netstat reference not read"
+# The DNS client's cache as Windows lists it (WMI, MSFT_DNSClientCache): the
+# entries of the hosts file stay in it, so the hosts witness must be in
+# WAC's DnsCache with the same types (WAC reads dnsapi by itself).
+$QGA run -- powershell.exe -NoProfile -Command \
+  'Get-DnsClientCache | ForEach-Object { "{0}|{1}" -f $_.Entry, $_.Type }' \
+  > "$OUTPUT/reference/dns-cache.txt" 2>/dev/null \
+  && echo "   + reference/dns-cache.txt" || echo "   ⚠️ DNS cache reference not read"
 fi
 
 # USBSTOR dates as Windows gives them (UTC), and the PE header timestamps of
