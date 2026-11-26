@@ -432,3 +432,15 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   documents ; tableau de couverture ATT&CK régénéré avec les quatre
   nouveaux artefacts (`registry_large_values`, `wmi_large_values`,
   `file_headers`) ; 10 documents, 0 débordement.
+- 2026-11-26 : cycle VM complet (`win11-test`) : 695 ✅, 2 ❌. Les deux ❌
+  (collecte puis conversion séparée) sont un même défaut réel : le
+  contrôle « SID names » trouve le SID de `wac` sans nom dans
+  `registry_large_values.json`, qui écrivait `SID` seul là où chaque
+  artefact propre à un utilisateur passe par `addUser` (SID et `SIDName`
+  de la table commune). Corrigé, test ajouté et vu échouer sur le mutant
+  (`file_artefacts_test` 440/0). Le reste vert dans le contexte complet :
+  témoins `registry_large_values` (1 330 valeurs), `wmi_large_values`
+  (4 propriétés), `file_headers` (6 429 fichiers, dont 7 `RecordChanged`
+  — fichiers réécrits entre la copie du `$MFT` et leur relecture),
+  `outlook_forms`, et les sessions plus anciennes que le journal
+  Security sautées et dites.

@@ -3979,6 +3979,9 @@ void registryLargeValues() {
 	check(secret.facts.secret && secret.facts.head.empty() && !hidden.find(L"Head") && hidden.find(L"HasPassword") && hidden.find(L"Sha256")
 	      && hidden.find(L"Size")->text() == L"5000",
 	      "large registry values: a value named like a password, its size and fingerprint, never its bytes");
+	const Json named = describeLargeValue(L"NTUSER.DAT", L"S-1-5-90-0-3", L"k", L"v", REG_BINARY, written, binary).toJson();
+	check(named.find(L"SIDName") && named.find(L"SIDName")->text() == L"DWM-3",
+	      "large registry values: a user hive's SID named by the shared table");
 }
 
 /*! The large WMI properties (wmi_large_values.h), on a class built here:

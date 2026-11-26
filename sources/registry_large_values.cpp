@@ -85,7 +85,8 @@ uint64_t collectLargeValues(ORHKEY root, const std::wstring& hive, const std::ws
 Json LargeRegistryValue::toJson() const {
 	Json o = Json::obj();
 	o.add(L"Hive", Json::str(hive));
-	o.add(L"SID", Json::str(sid));
+	// Its SID and the name the shared table gives it, as every per-user artefact; none for a machine hive.
+	if (!sid.empty()) addUser(o, sid);
 	o.add(L"Key", Json::str(key));
 	o.add(L"Value", Json::str(name));
 	o.add(L"Type", Json::str(registryTypeName(type)));
