@@ -50,6 +50,7 @@
 #include "browser_extensions.h"
 #include "network.h"
 #include "registry_large_values.h"
+#include "wmi_large_values.h"
 #include "search_index.h"
 #include "rdp_client.h"
 #include "deleted_files.h"
@@ -3951,8 +3952,8 @@ void registryLargeValues() {
 	std::vector<BYTE> binary(5000, 0x90);
 	binary[0] = 'M'; binary[1] = 'Z';
 	const LargeRegistryValue pe = describeLargeValue(L"SOFTWARE", L"", L"Classes\\x", L"blob", REG_BINARY, written, binary);
-	check(pe.size == 5000 && pe.head.size() == LARGE_VALUE_HEAD_BYTES && pe.head[0] == 'M' && pe.head[1] == 'Z'
-	      && pe.textHead.empty() && pe.sha256.size() == 64 && !pe.secret,
+	check(pe.facts.size == 5000 && pe.facts.head.size() == LARGE_VALUE_HEAD_BYTES && pe.facts.head[0] == 'M' && pe.facts.head[1] == 'Z'
+	      && pe.facts.textHead.empty() && pe.facts.sha256.size() == 64 && !pe.facts.secret,
 	      "large registry values: a binary's size, its first 64 bytes, its SHA-256, no text");
 	const Json o = pe.toJson();
 	check(o.find(L"Head") && o.find(L"Head")->text().substr(0, 4) == L"4D5A" && o.find(L"Type")->text() == L"REG_BINARY"
@@ -3965,18 +3966,56 @@ void registryLargeValues() {
 	sz.push_back(0); sz.push_back(0);
 	sz.push_back('Z');   // an odd last byte: never read as half a character
 	const LargeRegistryValue encoded = describeLargeValue(L"NTUSER.DAT", L"S-1-5-21-1-2-3-1001", L"Software\\x", L"", REG_SZ, written, sz);
-	check(encoded.textHead.size() == LARGE_VALUE_TEXT_CHARS && encoded.textHead.compare(0, text.size(), text) == 0,
+	check(encoded.facts.textHead.size() == LARGE_VALUE_TEXT_CHARS && encoded.facts.textHead.compare(0, text.size(), text) == 0,
 	      "large registry values: a string's first 128 characters");
 	std::vector<BYTE> shortSz = { 'a', 0, 'b', 0, 0, 0, 'c', 0 };
 	shortSz.resize(4096, 0);
-	check(describeLargeValue(L"SOFTWARE", L"", L"k", L"v", REG_SZ, written, shortSz).textHead == L"ab"
-	      && describeLargeValue(L"SOFTWARE", L"", L"k", L"v", REG_MULTI_SZ, written, shortSz).textHead.compare(0, 4, L"ab\nc") == 0,
+	check(describeLargeValue(L"SOFTWARE", L"", L"k", L"v", REG_SZ, written, shortSz).facts.textHead == L"ab"
+	      && describeLargeValue(L"SOFTWARE", L"", L"k", L"v", REG_MULTI_SZ, written, shortSz).facts.textHead.compare(0, 4, L"ab\nc") == 0,
 	      "large registry values: a string ends at its null, a multi-string's strings one per line");
 	const LargeRegistryValue secret = describeLargeValue(L"NTUSER.DAT", L"S-1-5-21-1-2-3-1001", L"Software\\x", L"ProxyPassword", REG_BINARY, written, binary);
 	const Json hidden = secret.toJson();
-	check(secret.secret && secret.head.empty() && !hidden.find(L"Head") && hidden.find(L"HasPassword") && hidden.find(L"Sha256")
+	check(secret.facts.secret && secret.facts.head.empty() && !hidden.find(L"Head") && hidden.find(L"HasPassword") && hidden.find(L"Sha256")
 	      && hidden.find(L"Size")->text() == L"5000",
 	      "large registry values: a value named like a password, its size and fingerprint, never its bytes");
+}
+
+/*! The large WMI properties (wmi_large_values.h), on a class built here:
+ *  a string measured as UTF-16, a byte array as its bytes, a number never;
+ *  the bound met exactly; the instance's Name kept; the room counted. The
+ *  repository's walk and the class defaults are proved in the VM. */
+void wmiLargeValues() {
+	CimClass c;
+	c.name = L"WacWitness";
+	c.properties = { { L"Name", 0x08, false, 0, 0 }, { L"Payload", 0x08, false, 1, 4 },
+	                 { L"Blob", 0x11, true, 2, 8 }, { L"Count", 0x13, false, 3, 12 }, { L"Short", 0x08, false, 4, 16 } };
+	const std::vector<const CimClass*> chain = { &c };
+	Json blob = Json::arr();
+	for (int i = 0; i < 2000; ++i) blob.push(Json::num(i % 256));
+	const CimValues values = { { L"Name", Json::str(L"wac-witness") }, { L"Payload", Json::str(std::wstring(512, L'A')) },
+	                           { L"Blob", blob }, { L"Count", Json::num(123456789u) }, { L"Short", Json::str(std::wstring(511, L'B')) } };
+	std::vector<LargeWmiValue> out;
+	uint64_t room = 100, leftOut = 0;
+	collectLargeWmiValues(chain, values, {}, L"root\\cimv2", false, 1024, room, out, leftOut);
+	check(out.size() == 2 && out[0].property == L"Payload" && out[0].facts.size == 1024 && out[0].cimType == L"string"
+	      && out[0].facts.textHead == std::wstring(LARGE_VALUE_TEXT_CHARS, L'A') && out[0].instanceName == L"wac-witness"
+	      && out[1].property == L"Blob" && out[1].facts.size == 2000 && out[1].cimType == L"uint8[]"
+	      && out[1].facts.head.size() == LARGE_VALUE_HEAD_BYTES && out[1].facts.head[1] == 1 && out[1].facts.textHead.empty()
+	      && room == 98 && leftOut == 0,
+	      "large WMI values: a string as UTF-16 from the bound on, a byte array as its bytes, a number and a shorter string never");
+	std::vector<LargeWmiValue> full;
+	uint64_t none = 1, beyond = 0;
+	collectLargeWmiValues(chain, values, {}, L"root\\cimv2", true, 1024, none, full, beyond);
+	// An instance's value equal to its class's own default is the class's: not repeated.
+	std::vector<LargeWmiValue> inheritedOut;
+	uint64_t roomAgain = 100, beyondAgain = 0;
+	collectLargeWmiValues(chain, values, { { L"Payload", Json::str(std::wstring(512, L'A')) } }, L"root\\cimv2", false, 1024,
+	                      roomAgain, inheritedOut, beyondAgain);
+	check(inheritedOut.size() == 1 && inheritedOut[0].property == L"Blob",
+	      "large WMI values: an instance's value inherited from its class's default not written twice");
+	const Json o = full.empty() ? Json::obj() : full[0].toJson();
+	check(full.size() == 1 && beyond == 1 && o.find(L"Source") && o.find(L"Source")->text() == L"ClassDefault" && !o.find(L"Instance"),
+	      "large WMI values: a class default without an instance's name, the properties beyond the room counted");
 }
 
 int wmain(int argc, wchar_t** argv) {
@@ -4049,6 +4088,7 @@ int wmain(int argc, wchar_t** argv) {
 	chromiumProfileWithoutHistory();
 	browserExtensions();
 	registryLargeValues();
+	wmiLargeValues();
 	check(dnsTypeName(1) == L"A" && dnsTypeName(28) == L"AAAA" && dnsTypeName(5) == L"CNAME" && dnsTypeName(12) == L"PTR"
 	      && dnsTypeName(16) == L"TXT" && dnsTypeName(65) == L"HTTPS" && dnsTypeName(64) == L"SVCB" && dnsTypeName(99) == L"99",
 	      "dns cache: record types named as windns.h and RFC 9460, another as its number");

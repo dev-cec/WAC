@@ -74,7 +74,7 @@ std::vector<std::pair<std::string, bool*>> artefactSwitches(AppliConf& conf) {
 		{ "muicache", &a.muiCache }, { "amcache", &a.amcache }, { "userassist", &a.userAssist },
 		{ "run_keys", &a.runKeys }, { "shimcache", &a.shimcache }, { "shellbags", &a.shellbags },
 		{ "mru", &a.mru }, { "mru_apps", &a.mruApps }, { "users", &a.users }, { "local_groups", &a.localGroups },
-		{ "registry_backups", &a.registryBackups }, { "registry_large_values", &a.registryLargeValues }, { "scheduled_tasks", &a.scheduledTasks },
+		{ "registry_backups", &a.registryBackups }, { "registry_large_values", &a.registryLargeValues }, { "wmi_large_values", &a.wmiLargeValues }, { "scheduled_tasks", &a.scheduledTasks },
 		{ "services", &a.services }, { "processes", &a.processes }, { "sessions", &a.sessions },
 		{ "network", &a.network },
 		{ "prefetch", &a.prefetch }, { "jump_lists", &a.jumpLists }, { "recent_documents", &a.recentDocuments },
@@ -192,22 +192,26 @@ bool readWebServer(const YamlNode& node, AppliConf& conf, std::string& error) {
 //! The bounds of the large registry values: 1 byte to 1 GiB, 1 to 100 million values.
 const int LARGE_VALUE_MIN_BYTES_MAX = 1 << 30, LARGE_VALUES_MAX = 100000000;
 
-/*! The `registry_large_values` entry of `artefacts:`: a switch, or a
- *  section — `enabled`, `min_bytes`, `max_values`. A missing option keeps
- *  its default. */
-bool readRegistryLargeValues(const YamlNode& node, AppliConf& conf, std::string& error) {
-	const std::string key = "artefacts.registry_large_values";
-	if (!node.mapping) return readBool(node, key, conf.artefacts.registryLargeValues, error);
+/*! The `registry_large_values` or `wmi_large_values` entry of `artefacts:`:
+ *  a switch, or a section — `enabled`, `min_bytes`, `max_values`. A missing
+ *  option keeps its default.
+ *  @param node its value
+ *  @param key its key, for the messages
+ *  @param enabled the artefact's switch
+ *  @param settings its options */
+bool readLargeValues(const YamlNode& node, const std::string& key, bool& enabled, AppliConf::LargeValuesSettings& settings,
+                     std::string& error) {
+	if (!node.mapping) return readBool(node, key, enabled, error);
 	for (const auto& [option, value] : node.children) {
 		const std::string name = key + "." + option;
 		if (option == "enabled") {
-			if (!readBool(*value, name, conf.artefacts.registryLargeValues, error)) return false;
+			if (!readBool(*value, name, enabled, error)) return false;
 		}
 		else if (option == "min_bytes") {
-			if (!readInt(*value, name, 1, LARGE_VALUE_MIN_BYTES_MAX, conf.registryLargeValuesSettings.minBytes, error)) return false;
+			if (!readInt(*value, name, 1, LARGE_VALUE_MIN_BYTES_MAX, settings.minBytes, error)) return false;
 		}
 		else if (option == "max_values") {
-			if (!readInt(*value, name, 1, LARGE_VALUES_MAX, conf.registryLargeValuesSettings.maxValues, error)) return false;
+			if (!readInt(*value, name, 1, LARGE_VALUES_MAX, settings.maxValues, error)) return false;
 		}
 		else return refuse(error, *value, text(Text::ConfigurationUnknownSetting, { wide(name) }));
 	}
@@ -256,7 +260,11 @@ bool readArtefacts(const YamlNode& section, AppliConf& conf, std::string& error)
 			continue;
 		}
 		if (key == "registry_large_values") {
-			if (!readRegistryLargeValues(*node, conf, error)) return false;
+			if (!readLargeValues(*node, "artefacts." + key, conf.artefacts.registryLargeValues, conf.registryLargeValuesSettings, error)) return false;
+			continue;
+		}
+		if (key == "wmi_large_values") {
+			if (!readLargeValues(*node, "artefacts." + key, conf.artefacts.wmiLargeValues, conf.wmiLargeValuesSettings, error)) return false;
 			continue;
 		}
 		if (const TraceGroup* group = traceGroup(key)) {

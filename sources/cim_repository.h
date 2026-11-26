@@ -78,6 +78,14 @@ using CimValues = std::vector<std::pair<std::wstring, Json>>;
 bool parseCimInstance(const std::vector<uint8_t>& record, const std::vector<const CimClass*>& chain, CimValues& out,
                       bool xp = false);
 
+/*! The default values a class definition holds itself — not those it
+ *  inherits: a class an intruder defines may keep its payload there, with no
+ *  instance at all (T1027.011).
+ *  @param chain the class and its ancestors, the root first
+ *  @param out receives them, by property name
+ *  @return false if the definition does not fit its layout */
+bool parseCimClassDefaults(const std::vector<const CimClass*>& chain, CimValues& out);
+
 /*! The hash WMI files a name under: SHA-256 of the upper-case UTF-16 name,
  *  MD5 on Windows XP, in upper-case hexadecimal.
  *  @param name a namespace, class or instance name
@@ -124,6 +132,11 @@ public:
 	 *  @param space the namespace
 	 *  @return the hashes */
 	std::vector<std::string> classHashesWithInstances(const std::wstring& space);
+
+	/*! The classes defined in a namespace (the CD_ parts), with or without instances.
+	 *  @param space the namespace
+	 *  @return their hashes */
+	std::vector<std::string> classHashes(const std::wstring& space);
 
 	/*! A class and its ancestors, the root first, found by the class's hash
 	 *  in the namespace, then among the system classes.

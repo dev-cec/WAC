@@ -267,6 +267,11 @@ artefacts:
     enabled:               true   # false: nothing read
     max_database_mib:      1024   # a database outside the sites, an engine's data folder, larger: said, not copied; unlimited: no bound
   wmi:                     true   # WMI repository: event subscriptions (filters, consumers, bindings), read offline
+  wmi_large_values:               # every string and byte array of the WMI repository of min_bytes or more, of an instance
+                                  # or of a class's own defaults: a payload hidden in WMI; read offline
+    enabled:               true   # false: nothing read
+    min_bytes:             1024   # a smaller property is not written
+    max_values:            20000  # properties written at most; those beyond are counted in conversion.json
   word_wheel_query:        true   # terms searched in Explorer
   run_mru:                 true   # commands run from the Run box (Win+R)
   zone_identifiers:        true   # Zone.Identifier streams (Mark of the Web): where downloaded files came from

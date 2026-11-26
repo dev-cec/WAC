@@ -468,6 +468,10 @@ artefacts:              # one key per artefact; a missing key is true
     enabled:               true   # false: nothing read; each site's folder copied whole
     max_database_mib:      1024   # a database outside the sites, an engine's data, larger: said, not copied; unlimited: no bound
   wmi:                     true   # WMI repository: event subscriptions (filters, consumers, bindings), read offline
+  wmi_large_values:               # every string and byte array of the WMI repository of min_bytes or more, read offline
+    enabled:               true
+    min_bytes:             1024
+    max_values:            20000
   word_wheel_query:        true   # terms searched in Explorer
   run_mru:                 true   # commands run from the Run box (Win+R)
   zone_identifiers:        true   # Zone.Identifier streams (Mark of the Web): where downloaded files came from
@@ -1583,6 +1587,22 @@ a value is not emitted (see chapter~\ref{chap:lecture}).
         Windows XP the repository is in \path|wbem\Repository\FS| and has
         another layout (MD5 hashes, 4-byte page entries, two mapping files
         in SP1): it is read the same way.
+  \item[\fichier{wmi\_large\_values.json}] every string, string array and
+        byte array of the WMI repository of \texttt{min\_bytes} or more (1~KiB
+        by default), read offline: WMI is a store a script writes and reads
+        back without a file, a payload kept in a property --- of an instance,
+        or as the default of a class the intruder defined, with no instance
+        at all. Each property: \champ{Namespace}, \champ{Class},
+        \champ{Source} (\texttt{Instance} or \texttt{ClassDefault}),
+        \champ{Instance} (its \texttt{Name}, when short), \champ{Property},
+        \champ{CimType}, and the facts of \fichier{registry\_large\_values.json}
+        --- \champ{Size}, \champ{Sha256}, \champ{Entropy}, \champ{Head},
+        \champ{TextHead}, \champ{HasPassword}. A string is measured as UTF-16,
+        as a WMI client reads it; a string array as its strings separated by
+        nulls; a byte array as its bytes. An instance's value equal to its
+        class's default is the class's, written once. Numbers, dates and
+        references are left out. At most \texttt{max\_values} properties:
+        those beyond are counted in \fichier{conversion.json}.
   \item[\fichier{web\_client.json}] each user's browsing in the Chromium
         browsers (Edge, Chrome, Brave, Vivaldi, Chromium, Opera), read in the
         \fichier{History} database of each browser profile. One record per URL

@@ -176,6 +176,8 @@ WHOLE = {"files": "fichiers", "text": "texte", "observation": "observation",
          'NTUSER.DAT\\Software: SimonTatham\\PuTTY, Martin Prikryl\\WinSCP 2, WinRAR, 7-Zip': 'NTUSER.DAT\\Software : SimonTatham\\PuTTY, Martin Prikryl\\WinSCP 2, WinRAR, 7-Zip',
 }
 NOTES = {
+    "Every string and byte array of min_bytes or more, of an instance or of a class's own defaults.":
+        "Toute chaîne et tout tableau d'octets de min_bytes ou plus, d'une instance ou des valeurs par défaut propres d'une classe.",
     "SAM and SECURITY are not walked: their large values are hashes and secrets.":
         "SAM et SECURITY ne sont pas parcourues : leurs valeurs longues sont des condensats et des secrets.",
     "Each product has its own switch. Databases and logs only, not the user's files. Converted generically: a text log one element per line with the time it starts with, XML, JSON and INI as their structure, secrets left out; a database or binary listed, kept raw.":

@@ -939,7 +939,7 @@ HRESULT ExtractFileArtefactsRaw() {
 	// The WMI repository: INDEX.BTR, OBJECTS.DATA and the MAPPING files, open by WMI, read raw.
 	/* The repository's folder as the artefact table gives it for the examined
 	   Windows: Repository, or Repository\\FS on Windows XP. */
-	if (conf.artefacts.wmi) {
+	if (conf.artefacts.wmi || conf.artefacts.wmiLargeValues) {   // read by both
 		const ArtefactEntry* wmi = artefactEntry("wmi");
 		addTarget(L"\\" + std::wstring(wmi ? formOf(*wmi, conf.examinedVersion).location : L"Windows\\System32\\wbem\\Repository"), {});
 	}

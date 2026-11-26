@@ -236,7 +236,7 @@ wait_registry_on_disk() {
 # live registry: a --only cycle of one of them waits too. The witnesses of the
 # third lot (installed_programs…) were absent from their collection without it,
 # and the File value of the Sysmon log the witness moves (B-053).
-REGISTRY_WITNESSES="sysmon run_keys shellbags persistence office_trust_records typed_paths word_wheel_query root_certificates internet_settings firewall installed_programs defender_configuration explorer_recent_docs mount_points program_usage network_shares rdp_client registry_large_values"
+REGISTRY_WITNESSES="sysmon run_keys shellbags persistence office_trust_records typed_paths word_wheel_query root_certificates internet_settings firewall installed_programs defender_configuration explorer_recent_docs mount_points program_usage network_shares rdp_client registry_large_values wmi_large_values"
 wants_registry_witness() { wants $REGISTRY_WITNESSES; }
 
 

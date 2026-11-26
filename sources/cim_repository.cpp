@@ -260,6 +260,23 @@ bool parseCimInstance(const std::vector<uint8_t>& b, const std::vector<const Cim
 	return true;
 }
 
+bool parseCimClassDefaults(const std::vector<const CimClass*>& chain, CimValues& out) {
+	if (chain.empty()) return false;
+	const auto props = layoutUpTo(chain, chain.size() - 1);
+	const std::vector<uint8_t>& defaults = chain.back()->defaults;
+	const size_t states = (2 * props.size() + 7) / 8;
+	if (defaults.size() < states) return false;
+	for (const auto& [index, p] : props) {
+		// Bit 0: no default; bit 1: inherited from above — neither is this class's own.
+		if (stateBits(defaults.data(), index) != 0) continue;
+		Json value = Json::null();
+		if (fits(defaults.size(), states + p->offset, valueSize(p->type, p->array))
+		    && decodeValue(chain.back()->heap, p->type, p->array, defaults.data() + states + p->offset, value))
+			out.emplace_back(p->name, std::move(value));
+	}
+	return true;
+}
+
 bool parseCimMappings(const std::vector<uint8_t>& file, CimMapping& data, CimMapping& index, bool xp) {
 	size_t o = 0;
 	const size_t header = xp ? MAPPING_HEADER_XP : MAPPING_HEADER, entry = xp ? MAPPING_ENTRY_XP : MAPPING_ENTRY;
@@ -459,6 +476,18 @@ std::vector<std::string> CimRepository::classHashesWithInstances(const std::wstr
 	for (const std::string& key : keys(prefix)) {
 		const size_t end = key.find('/', prefix.size());
 		if (end == std::string::npos || key.compare(end, 4, "/IL_") != 0) continue;
+		std::string hash = key.substr(prefix.size(), end - prefix.size());
+		if (out.empty() || out.back() != hash) out.push_back(std::move(hash));
+	}
+	return out;
+}
+
+std::vector<std::string> CimRepository::classHashes(const std::wstring& space) {
+	std::vector<std::string> out;
+	const std::string prefix = namespacePart(space) + "/CD_";
+	for (const std::string& key : keys(prefix)) {
+		const size_t end = key.find('.', prefix.size());
+		if (end == std::string::npos) continue;
 		std::string hash = key.substr(prefix.size(), end - prefix.size());
 		if (out.empty() || out.back() != hash) out.push_back(std::move(hash));
 	}

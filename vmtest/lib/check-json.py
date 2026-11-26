@@ -556,6 +556,7 @@ def cross_checks(folder):
     found += guarded(check_server_roles, folder)
     found += guarded(check_application_traces, folder)
     found += guarded(check_registry_large_values, folder)
+    found += guarded(check_wmi_large_values, folder)
     found += guarded(check_xp_layout_traces, folder)
     found += guarded(check_third_party_measured, folder)
     found += guarded(check_time_zone_history, folder)
@@ -4140,6 +4141,44 @@ def check_registry_large_values(folder):
     ok = not wrong
     print(f"  {'✅' if ok else '❌'} registry_large_values.json: {len(seen)} witness(es) with their size and SHA-256 "
           f"({', '.join(seen)}), the one below the bound left out; {len(values)} value(s) in all {dict(hives)}"
+          + ("" if ok else f": {wrong[:3]}"))
+    return 0 if ok else 1
+
+
+def check_wmi_large_values(folder):
+    """The large WMI properties (B-095 lot 7), on the witnesses
+    place-file-artefacts.ps1 wrote in root\\cimv2 with their size and SHA-256
+    computed in the VM: a class's own default (no instance), an instance's
+    string and byte array, each once with that size, digest and type, its
+    first bytes those of the data; the string below the bound not written."""
+    path = os.path.join(folder, "reference", "file-artefacts.txt")
+    if not os.path.exists(path):
+        return 0
+    lines = open(path, encoding="utf-8-sig", errors="replace").read().splitlines()
+    witnesses = [l[len("wmilarge="):].split("|") for l in lines if l.startswith("wmilarge=")]
+    if not witnesses:
+        print("  ⏭️  wmi_large_values.json: no witness placed: not confronted")
+        return 0
+    if switched_off(folder, "wmi_large_values.json"):
+        print("  ⏭️  wmi_large_values.json switched off by wac.yml: its witnesses not looked for")
+        return 0
+    values = load(folder, "wmi_large_values.json")
+    values = values if isinstance(values, list) else []
+    mine = [v for v in values if v.get("Namespace", "").lower() == "root\\cimv2" and v.get("Class") == "WacLargeValueWitness"]
+    wrong, seen = [], []
+    for source, instance, prop, cim_type, size, sha in witnesses:
+        found = [v for v in mine if v.get("Source") == source and v.get("Property") == prop and (v.get("Instance") or "") == instance]
+        v = found[0] if len(found) == 1 else {}
+        ok = (v.get("CimType") == cim_type and v.get("Size") == int(size) and str(v.get("Sha256", "")).upper() == sha.upper()
+              and len(str(v.get("Head", ""))) == 128 and isinstance(v.get("Entropy"), (int, float)))
+        if prop == "Blob":
+            ok = ok and str(v.get("Head", "")).startswith("4D5A")
+        (seen if ok else wrong).append(f"{source} {prop}" + ("" if ok else f" {found[:1]}"))
+    if any(v.get("Property") == "Below" for v in mine):
+        wrong.append("Below: under min_bytes, written")
+    ok = not wrong
+    print(f"  {'✅' if ok else '❌'} wmi_large_values.json: {len(seen)} witness(es) with their size and SHA-256 "
+          f"({', '.join(seen)}), the one below the bound left out; {len(values)} propert(ies) in all"
           + ("" if ok else f": {wrong[:3]}"))
     return 0 if ok else 1
 

@@ -327,6 +327,10 @@
  & Windows Vista & \texttt{Windows\textbackslash{}System32\textbackslash{}wbem\textbackslash{}Repository} & dépôt CIM (INDEX.BTR, OBJECTS.DATA, MAPPING) & oui \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape toujours présent depuis Windows XP ; Windows XP range le dépôt dans un sous-dossier FS, avec des condensats MD5 et des entrées de page de 4 octets (mesuré, SP1 et SP3).} \\
 \addlinespace
+\texttt{wmi\_large\_values} & Windows XP & \texttt{Windows\textbackslash{}System32\textbackslash{}wbem\textbackslash{}Repository\textbackslash{}FS} & dépôt CIM de Windows XP (INDEX.BTR, OBJECTS.DATA, MAPPING, dans FS) & oui \\
+ & Windows Vista & \texttt{Windows\textbackslash{}System32\textbackslash{}wbem\textbackslash{}Repository} & dépôt CIM (INDEX.BTR, OBJECTS.DATA, MAPPING) & oui \\
+ & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape toujours présent depuis Windows XP ; Toute chaîne et tout tableau d'octets de min\_bytes ou plus, d'une instance ou des valeurs par défaut propres d'une classe.} \\
+\addlinespace
 \texttt{word\_wheel\_query} & Windows 7 & \texttt{NTUSER.DAT …\textbackslash{}Explorer\textbackslash{}WordWheelQuery} & MRUListEx et chaînes UTF-16 & oui \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape Windows XP : Search Assistant\textbackslash{}ACMru, non collecté.} \\
 \addlinespace

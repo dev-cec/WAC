@@ -678,6 +678,40 @@ try { if (Wants 'wmi') {
     Write-Output "wmicount=$($counts.Filter)|$($counts.Consumer)|$($counts.Binding)|$($counts.Timer)|$($counts.Namespaces)"
 } } catch { WitnessFailure 'wmi' $_ }
 
+# B-095 lot 7: large WMI properties of known content in root\cimv2 — a static
+# class whose own default is a Base64 string (no instance needed), and one
+# instance with a long string and a byte array; a string a character below
+# the bound (1024 bytes in UTF-16: 511 characters) not written. Each value's
+# size and SHA-256 as WAC measures it (UTF-16 for a string, the bytes of an
+# array). Fixed names: rewritten each cycle, never added.
+try { if (Wants 'wmi_large_values') {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    function Digest([byte[]]$bytes) { -join ($sha.ComputeHash($bytes) | ForEach-Object { $_.ToString('X2') }) }
+    $stored = [Convert]::ToBase64String([byte[]](0..1199 | ForEach-Object { ($_ * 11 + 7) % 256 }))
+    $payload = 'wac-wmi-witness ' * 80
+    $blob = [byte[]](0..2047 | ForEach-Object { ($_ * 3 + 1) % 256 }); $blob[0] = 0x4D; $blob[1] = 0x5A
+    $old = Get-WmiObject -Namespace 'root\cimv2' -List | Where-Object { $_.Name -eq 'WacLargeValueWitness' }
+    if ($old) { $old.Delete() }
+    $class = New-Object System.Management.ManagementClass('root\cimv2', [String]::Empty, $null)
+    $class['__CLASS'] = 'WacLargeValueWitness'
+    $class.Qualifiers.Add('Static', $true)
+    $class.Properties.Add('Name', [System.Management.CimType]::String, $false)
+    $class.Properties['Name'].Qualifiers.Add('Key', $true)
+    $class.Properties.Add('Stored', $stored)
+    $class.Properties.Add('Payload', [System.Management.CimType]::String, $false)
+    $class.Properties.Add('Blob', [System.Management.CimType]::UInt8, $true)
+    $class.Properties.Add('Below', [System.Management.CimType]::String, $false)
+    $class.Put() | Out-Null
+    $instance = ([System.Management.ManagementClass]'root\cimv2:WacLargeValueWitness').CreateInstance()
+    $instance['Name'] = 'wac-witness'; $instance['Payload'] = $payload; $instance['Blob'] = $blob; $instance['Below'] = 'b' * 511
+    $instance.Put() | Out-Null
+    $utf16 = { param($t) [Text.Encoding]::Unicode.GetBytes($t) }
+    Write-Output ("wmilarge=ClassDefault||Stored|string|" + (& $utf16 $stored).Length + '|' + (Digest (& $utf16 $stored)))
+    Write-Output ("wmilarge=Instance|wac-witness|Payload|string|" + (& $utf16 $payload).Length + '|' + (Digest (& $utf16 $payload)))
+    Write-Output ("wmilarge=Instance|wac-witness|Blob|uint8[]|" + $blob.Length + '|' + (Digest $blob))
+    Write-Output "wmilargesmall=Below"
+} } catch { WitnessFailure 'wmi_large_values' $_ }
+
 # 13. A BITS job, harmless: never resumed, it never transfers, so its
 #     notification command never runs. Its properties are set BEFORE its
 #     file: BITS writes a job to qmgr.db when created and when a file is

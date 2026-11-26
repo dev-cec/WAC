@@ -74,14 +74,17 @@ Json WmiSubscriptionObject::toJson() const {
 			const Json sid = sidValue(v);
 			if (sid.kind() == Json::Kind::Str) context.actor.sid = sid.text();
 		}
-	const bool xp = !repositoryFile(L"fs\\index.btr").empty();
-	context.evidence = contextPath(conf.systemDrive.substr(0, 2) + REPOSITORY_FOLDER + (xp ? L"fs\\objects.data" : L"objects.data"));
+	context.evidence = wmiRepositoryEvidence();
 	addContext(o, context);
 	return o;
 }
 
-HRESULT WmiPersistence::getData() {
-	log(0, L"ℹ️WMI subscriptions :");
+std::wstring wmiRepositoryEvidence() {
+	const bool xp = !repositoryFile(L"fs\\index.btr").empty();
+	return contextPath(conf.systemDrive.substr(0, 2) + REPOSITORY_FOLDER + (xp ? L"fs\\objects.data" : L"objects.data"));
+}
+
+HRESULT openCollectedWmiRepository(CimRepository& repository) {
 	// Windows XP keeps its repository in FS, in its own format (cim_repository.h).
 	const bool xp = !repositoryFile(L"fs\\index.btr").empty();
 	const std::wstring folder = xp ? L"fs\\" : L"";
@@ -101,8 +104,13 @@ HRESULT WmiPersistence::getData() {
 	}
 	const std::wstring index = repositoryFile(folder + L"index.btr"), objects = repositoryFile(folder + L"objects.data");
 	if (index.empty() || objects.empty() || mappings.empty()) return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
+	return repository.openMappings(index, objects, mappings, xp);
+}
+
+HRESULT WmiPersistence::getData() {
+	log(0, L"ℹ️WMI subscriptions :");
 	CimRepository repository;
-	const HRESULT opened = repository.openMappings(index, objects, mappings, xp);
+	const HRESULT opened = openCollectedWmiRepository(repository);
 	if (opened != ERROR_SUCCESS) return opened;
 	const std::vector<std::wstring> spaces = repository.namespaces();
 	namespaces_ = spaces.size();

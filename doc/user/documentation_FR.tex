@@ -471,6 +471,10 @@ artefacts:              # une clé par artefact ; une clé absente vaut true
     enabled:               true   # false : rien n'est lu ; le dossier de chaque site copié entier
     max_database_mib:      1024   # base hors des sites, données d'un moteur, au-delà : signalés, pas copiés ; unlimited : aucun plafond
   wmi:                     true   # dépôt WMI lu hors ligne : abonnements (filtres, consommateurs, liaisons)
+  wmi_large_values:               # toute chaîne et tout tableau d'octets du dépôt WMI de min_bytes ou plus, lus hors ligne
+    enabled:               true
+    min_bytes:             1024
+    max_values:            20000
   word_wheel_query:        true   # recherches de l'Explorateur
   run_mru:                 true   # commandes de la boîte Exécuter (Win+R)
   zone_identifiers:        true   # flux Zone.Identifier : d'où viennent les fichiers téléchargés
@@ -1632,6 +1636,24 @@ n'est pas émis (voir chapitre~\ref{chap:lecture}).
         le dépôt est dans \path|wbem\Repository\FS| et suit une autre
         disposition (condensats MD5, entrées de page de 4 octets, deux
         fichiers de correspondance au SP1) : il est lu de la même façon.
+  \item[\fichier{wmi\_large\_values.json}] toute chaîne, tout tableau de
+        chaînes et d'octets du dépôt WMI de \texttt{min\_bytes} ou plus
+        (1~Kio par défaut), lus hors ligne : WMI est un magasin qu'un script
+        écrit et relit sans fichier, une charge rangée dans une propriété ---
+        d'une instance, ou comme valeur par défaut d'une classe que l'intrus a
+        définie, sans aucune instance. Chaque propriété : \champ{Namespace},
+        \champ{Class}, \champ{Source} (\texttt{Instance} ou
+        \texttt{ClassDefault}), \champ{Instance} (son \texttt{Name}, s'il est
+        court), \champ{Property}, \champ{CimType}, et les faits de
+        \fichier{registry\_large\_values.json} --- \champ{Size}, \champ{Sha256},
+        \champ{Entropy}, \champ{Head}, \champ{TextHead}, \champ{HasPassword}.
+        Une chaîne est mesurée en UTF-16, comme un client WMI la lit ; un
+        tableau de chaînes, ses chaînes séparées par des nuls ; un tableau
+        d'octets, ses octets. La valeur d'une instance égale à la valeur par
+        défaut de sa classe est celle de la classe, écrite une fois. Nombres,
+        dates et références sont laissés de côté. Au plus
+        \texttt{max\_values} propriétés : celles au-delà sont comptées dans
+        \fichier{conversion.json}.
   \item[\fichier{web\_client.json}] navigation de chaque utilisateur dans les
         navigateurs Chromium (Edge, Chrome, Brave, Vivaldi, Chromium, Opera),
         lue dans la base \fichier{History} de chaque profil de navigateur. Un

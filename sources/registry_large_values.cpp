@@ -3,30 +3,15 @@
  */
 #include "registry_large_values.h"
 
-#include <cmath>
-#include "application_traces.h"
 #include "context.h"
 #include "offline_registry.h"
 #include "registry_common.h"
-#include "sha.h"
 #include "tools.h"
 
 namespace {
 
 //! Windows' own bound on a key's depth: a forged hive cannot make the walk endless.
 const unsigned KEY_DEPTH_MAX = 512;
-
-//! @return the bytes in hexadecimal, two digits each, without separator
-std::wstring hexOf(const std::vector<uint8_t>& bytes) {
-	static const wchar_t DIGITS[] = L"0123456789ABCDEF";
-	std::wstring out;
-	out.reserve(bytes.size() * 2);
-	for (uint8_t b : bytes) {
-		out += DIGITS[b >> 4];
-		out += DIGITS[b & 0x0F];
-	}
-	return out;
-}
 
 /*! The values of one key, then its subkeys.
  *  @return the keys walked */
@@ -76,19 +61,6 @@ void walkSystemHive(const std::wstring& file, const std::wstring& hive, uint64_t
 
 } // namespace
 
-double shannonEntropy(const uint8_t* data, size_t size) {
-	if (size == 0) return 0;
-	uint64_t counts[256] = { 0 };
-	for (size_t i = 0; i < size; ++i) ++counts[data[i]];
-	double entropy = 0;
-	for (uint64_t count : counts) {
-		if (count == 0) continue;
-		const double p = (double)count / (double)size;
-		entropy -= p * std::log2(p);
-	}
-	return entropy;
-}
-
 LargeRegistryValue describeLargeValue(const std::wstring& hive, const std::wstring& sid, const std::wstring& key,
                                       const std::wstring& name, DWORD type, const FILETIME& lastWrite,
                                       const std::vector<BYTE>& data) {
@@ -98,24 +70,10 @@ LargeRegistryValue describeLargeValue(const std::wstring& hive, const std::wstri
 	v.key = key;
 	v.name = name;
 	v.type = type;
-	v.size = data.size();
 	v.keyLastWriteUtc = lastWrite;
-	Sha256Stream sha256;
-	sha256.update(data.data(), data.size());
-	v.sha256 = sha256.hexDigest();
-	v.entropy = shannonEntropy(data.data(), data.size());
-	v.secret = isPasswordValue(name);
-	if (v.secret) return v;
-	v.head.assign(data.begin(), data.begin() + (std::min)(data.size(), LARGE_VALUE_HEAD_BYTES));
-	if (type == REG_SZ || type == REG_EXPAND_SZ || type == REG_MULTI_SZ) {
-		// UTF-16, bounded by the data: an odd last byte is left out, a null ends a string.
-		const size_t chars = (std::min)(data.size() / 2, LARGE_VALUE_TEXT_CHARS);
-		for (size_t i = 0; i < chars; ++i) {
-			const wchar_t c = (wchar_t)(data[2 * i] | (data[2 * i + 1] << 8));
-			if (c == 0 && type != REG_MULTI_SZ) break;
-			v.textHead += c == 0 ? L'\n' : c;   // a REG_MULTI_SZ's strings, one per line
-		}
-	}
+	const LargeValueText text = type == REG_MULTI_SZ ? LargeValueText::MultiString
+	                          : (type == REG_SZ || type == REG_EXPAND_SZ) ? LargeValueText::String : LargeValueText::None;
+	v.facts = largeValueFacts(name, data, text);
 	return v;
 }
 
@@ -131,13 +89,8 @@ Json LargeRegistryValue::toJson() const {
 	o.add(L"Key", Json::str(key));
 	o.add(L"Value", Json::str(name));
 	o.add(L"Type", Json::str(registryTypeName(type)));
-	o.add(L"Size", Json::num(size));
 	addDate(o, L"KeyLastWrite", keyLastWriteUtc);
-	o.add(L"Sha256", Json::str(sha256));
-	o.add(L"Entropy", Json::real(std::round(entropy * 1000) / 1000));
-	if (secret) o.add(L"HasPassword", Json::boolean(true));
-	o.add(L"Head", Json::str(hexOf(head)));
-	o.add(L"TextHead", Json::str(textHead));
+	facts.addTo(o);
 	RecordContext context;
 	context.actor.sid = sid;
 	context.evidence = hiveEvidence(hive, sid);

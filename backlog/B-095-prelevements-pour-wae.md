@@ -386,3 +386,19 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   NTUSER.DAT 77, UsrClass.dat 11), 1,1 Mo ; témoins de la borne (1024
   pris, 1023 écarté) verts. Table des artefacts régénérée (oubliée au
   commit du cache des formulaires, rattrapée ici) ; manuels 0 débordement.
+- 2026-11-26 : **partie WMI de T1027.011** (proposée avec le lot 7) :
+  `wmi_large_values.json`, sa clé `wac.yml` aux mêmes réglages
+  (`min_bytes` 1024, `max_values` 20000). Toute chaîne, tableau de chaînes
+  ou d'octets du dépôt WMI copié, lu hors ligne : des instances ET des
+  valeurs par défaut propres de chaque classe (une charge rangée dans une
+  classe définie par l'intrus, sans instance). `CimRepository` gagne
+  `classHashes` (toutes les définitions) et `parseCimClassDefaults` ; la
+  description commune (taille, SHA-256, entropie, premiers octets, secret)
+  sortie dans `large_values.h`, partagée avec le registre ; l'ouverture du
+  dépôt copié sortie de `WmiPersistence` (`openCollectedWmiRepository`).
+  Une valeur d'instance égale à la valeur par défaut de sa classe n'est
+  pas répétée. Tests 433/0 ; mutation (valeur héritée répétée) vue échouer.
+  Témoin VM : classe statique `WacLargeValueWitness` de root\cimv2, une
+  valeur par défaut Base64, une instance avec une chaîne et un tableau
+  d'octets, une chaîne de 511 caractères sous la borne. Cycle
+  `--only=wmi_large_values` : 45 ✅, 0 ❌ ; 4 propriétés en tout sur la VM.

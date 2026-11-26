@@ -83,6 +83,7 @@
 #include "web_client.h"
 #include "browser_extensions.h"
 #include "registry_large_values.h"
+#include "wmi_large_values.h"
 #include "jumplist_automatic.h"
 #include "jumplist_custom.h"
 #include "scheduledTasks.h"
@@ -1509,6 +1510,15 @@ void convertArtefacts(bool systemAvailable) {
 	                                    L"artefacts.defender", Text::StepDefenderQuarantine);
 	convertArtefact<WmiPersistence>(conf.artefacts.wmi, "wmi_persistence.json", Text::ArtefactWmiPersistence,
 	                                L"artefacts.wmi", Text::StepWmiPersistence);
+	{
+		WmiLargeValues largeValues;
+		convertArtefactWith(largeValues, conf.artefacts.wmiLargeValues,
+		                    { { "wmi_large_values.json", Text::ArtefactWmiLargeValues } },
+		                    L"artefacts.wmi_large_values", Text::StepWmiLargeValues);
+		if (largeValues.leftOut() > 0)
+			auditRecord(L"Large WMI values beyond max_values: " + std::to_wstring(largeValues.leftOut()) + L" not written",
+			            L"artefacts.wmi_large_values.max_values", S_FALSE, Footprint::NONE);
+	}
 	convertArtefact<Srum>(conf.artefacts.srum, "srum.json", Text::ArtefactSrum, L"artefacts.srum", Text::StepSrum);
 	convertArtefact<BitsJobs>(conf.artefacts.bits, "bits_jobs.json", Text::ArtefactBitsJobs, L"artefacts.bits", Text::StepBitsJobs);
 	convertArtefact<BootRecords>(conf.artefacts.bootRecords, "boot_records.json", Text::ArtefactBootRecords,

@@ -37,6 +37,16 @@ struct WmiSubscriptionObject {
 	Json toJson() const;        //!< @return the object as a JSON object
 };
 
+/*! Opens the WMI repository the collection copied, in its version's format
+ *  (Windows XP's in FS, cim_repository.h).
+ *  @param repository receives it
+ *  @return ERROR_SUCCESS, or why it cannot be read */
+HRESULT openCollectedWmiRepository(CimRepository& repository);
+
+/*! @return the Evidence of a record read in the repository: its OBJECTS.DATA
+ *          on the examined machine */
+std::wstring wmiRepositoryEvidence();
+
 /*! The kind of a class, from its ancestors.
  *  @param chain the class and its ancestors, the root first
  *  @return "Filter", "Consumer", "Binding", "Timer", or empty for another class */
