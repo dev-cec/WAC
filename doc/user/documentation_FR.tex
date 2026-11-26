@@ -2148,7 +2148,10 @@ n'est pas émis (voir chapitre~\ref{chap:lecture}).
         bits par leur nom : \champ{Enabled}, \champ{OnlyWhenOof}\ldots) et sa
         condition et ses actions telles qu'enregistrées
         (\champ{RuleCondition}, \champ{RuleActions}, \champ{RulesStream} :
-        binaires, écrits à côté du JSON avec leur SHA-256). Les fichiers
+        binaires, écrits à côté du JSON avec leur SHA-256). Un formulaire
+        ouvert une fois laisse sa copie dans le cache des formulaires
+        d'Outlook, prélevé avec \fichier{system\_traces.json}
+        (\texttt{outlook\_forms}). Les fichiers
         qu'Outlook a ouverts depuis un message
         (\fichier{INetCache\textbackslash Content.Outlook}) et les données
         locales du nouvel Outlook (\fichier{AppData\textbackslash Local\textbackslash Microsoft\textbackslash Olk})
@@ -2524,7 +2527,12 @@ chemin de la table est pris, pas que chaque version du produit écrit là.
         sont. \textbf{Coupés par défaut}, parce qu'ils peuvent porter la
         mémoire d'un programme ou les documents de l'utilisateur : les vidages
         de plantage (\texttt{crash\_dumps}, \texttt{minidumps}) et le cache des
-        documents Office (\texttt{office\_cache}). Jamais pris : les fichiers
+        documents Office (\texttt{office\_cache}). \textbf{Cache des
+        formulaires d'Outlook} (\texttt{outlook\_forms}) : la copie de chaque
+        formulaire personnalisé qu'un utilisateur a ouvert, un sous-dossier
+        par formulaire, pris entier --- un formulaire posé dans la boîte et
+        exécuté, ou une DLL qu'Outlook y a écrite, y reste ---, et
+        \path|FRMCACHE.DAT|, sa table non documentée, listée brute. Jamais pris : les fichiers
         que l'utilisateur garde dans un dossier synchronisé (le cache de
         contenu de Google Drive), les disques et la mémoire des machines
         virtuelles.

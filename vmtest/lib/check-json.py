@@ -4251,6 +4251,13 @@ def check_application_traces(folder):
                f"server_logs.json: the real netlogon.log, {len(entry)} lines, the last one the witness read among them, "
                "none dated (no year written)",
                f"server_logs.json: netlogon.log's line {reference['NetlogonLastLine']!r} not found: {entry[-2:]}")
+    if "FormsTable" in reference and wanted("system_traces"):
+        table, form = of(rows("system_traces"), reference["FormsTable"]), of(rows("system_traces"), reference["FormFile"])
+        report(len(table) == 1 and table[0].get("Product") == "Outlook's forms cache" and table[0].get("Converted") is False
+               and "binary" in str(table[0].get("Reason", ""))
+               and any("wac-form-witness" in str(r.get("Text", "")) and r.get("Product") == "Outlook's forms cache" for r in form),
+               "system_traces.json: Outlook's forms cache, FRMCACHE.DAT listed raw and the form's subfolder read",
+               f"system_traces.json: Outlook's forms cache not as expected: {table[:1]} {form[:1]}")
     manifest = load(os.path.join(folder, store_folder(folder)), "MANIFEST.json")
     items = (manifest or {}).get("Items") or [] if isinstance(manifest, dict) else []
     if items:
@@ -6225,7 +6232,7 @@ def check_context_files(folder):
                     wrong.append(f"{name}: File {f} not in the collection")
                 if name == "prefetchs.json" and o is c.get("Evidence"):
                     prefetch += 1
-    has_prefetch = os.path.exists(os.path.join(folder, "prefetchs.json"))
+    has_prefetch = os.path.exists(os.path.join(folder, "prefetchs.json")) and not switched_off(folder, "prefetchs.json")
     if has_prefetch and prefetch == 0:
         wrong.append("no Prefetch's Evidence names its collected .pf")
     ok = not wrong
@@ -6305,6 +6312,9 @@ def check_context_executions(folder):
     reference = os.path.join(folder, "reference", "wac-binary.txt")
     if not os.path.exists(reference):
         print("  ⏭️  no reference of WAC's binary: executions not checked")
+        return 0
+    if switched_off(folder, "processes.json"):
+        print("  ⏭️  processes.json switched off by wac.yml: WAC's own execution not checked")
         return 0
     path, sha256 = open(reference, encoding="utf-8").read().strip().split("|")
     wrong = []
@@ -6496,6 +6506,9 @@ def check_context_persistence(folder):
     path = os.path.join(folder, "reference", "file-artefacts.txt")
     if not os.path.exists(path):
         print("  ⏭️  no witness reference: persistence's Context not checked")
+        return 0
+    if switched_off(folder, "persistence.json", "run.json", "startup_folders.json"):
+        print("  ⏭️  persistence, run_keys and startup_folders switched off by wac.yml: persistence's Context not checked")
         return 0
     lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
     def ref(key):

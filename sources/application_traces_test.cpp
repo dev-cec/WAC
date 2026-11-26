@@ -108,6 +108,9 @@ void testOwner() {
 	check(owner(L"C:\\Documents and Settings\\All Users\\Application Data\\Emsisoft\\Reports\\scan_x.txt") == "antivirus.emsisoft",
 	      "ProgramData of XP: All Users\\Application Data");
 	check(owner(L"C:\\ProgramData\\ssh\\sshd_config") == "ssh.openssh_server", "a whole name of the filter");
+	check(owner(L"C:\\Users\\bob\\AppData\\Local\\Microsoft\\Forms\\FRMCACHE.DAT") == "system_traces.outlook_forms"
+	      && owner(L"C:\\Users\\bob\\AppData\\Local\\Microsoft\\FORMS\\IPM.Note.Custom\\form.dll") == "system_traces.outlook_forms",
+	      "Outlook's forms cache: its table and a form's subfolder, whatever the folder's case");
 	check(owner(L"C:\\Windows\\debug\\netlogon.log") == "server_logs.netlogon", "a server's log");
 	check(owner(L"C:\\Users\\bob\\.ssh\\id_rsa").empty(), "a private key belongs to no product");
 	check(owner(L"C:\\ProgramData\\ssh\\logs\\deeper\\sshd.log").empty(), "deeper than the line allows");

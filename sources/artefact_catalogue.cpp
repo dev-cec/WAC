@@ -327,7 +327,7 @@ const std::vector<ArtefactEntry>& artefactCatalogue() {
 		  { { XP, L"ProgramData\\ssh, .ssh of each profile: configuration, logs, authorized and known hosts, public keys", L"text logs, XML, JSON, INI; databases and binaries", true } },
 		  L"No private key is taken. Converted generically: a text log one element per line with the time it starts with, XML, JSON and INI as their structure, secrets left out; a database or binary listed, kept raw." },
 		{ "system_traces", XP, 0, 0,
-		  { { XP, L"Windows's own: pca, SchedLgU.txt, notifications, EventTranscript.db, Panther, Minidump, CrashDumps, custom shims, Syscache, Windows.old…", L"text logs, XML, JSON, INI; databases and binaries", true } },
+		  { { XP, L"Windows's own: pca, SchedLgU.txt, notifications, EventTranscript.db, Panther, Minidump, CrashDumps, custom shims, Syscache, Windows.old, Outlook's forms cache…", L"text logs, XML, JSON, INI; databases and binaries", true } },
 		  L"Each source has its own switch and exists on the versions that write it. Converted generically: a text log one element per line with the time it starts with, XML, JSON and INI as their structure, secrets left out; a database or binary listed, kept raw." },
 		{ "virtualisation", XP, 0, 0,
 		  { { XP, L"VirtualBox and VMware Workstation configuration and logs, WSL 1 home folders", L"text logs, XML, JSON, INI; databases and binaries", true } },

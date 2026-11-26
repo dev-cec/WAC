@@ -320,6 +320,12 @@ std::vector<TraceProduct> systemTraces() {
 		{ "minidumps", L"Kernel crash dumps", { { L"\\Windows\\Minidump", { L".dmp" }, 0 } }, false },
 		{ "notifications", L"Windows notifications", { { L"%profile%\\AppData\\Local\\Microsoft\\Windows\\Notifications", { L"wpndatabase.db*", L"appdb.dat" }, 0 } } },
 		{ "office_cache", L"Office document cache", { { L"%profile%\\AppData\\Local\\Microsoft\\Office\\*\\OfficeFileCache", ALL, WHOLE } }, false },
+		/* Outlook's forms cache: a copy of each custom form a user opened, one
+		   subfolder per form, and FRMCACHE.DAT, the table Outlook finds them by
+		   (undocumented: listed raw). A form planted in the mailbox (ATT&CK
+		   T1137.003) leaves its copy here once run, and a DLL Outlook wrote here
+		   is CVE-2024-21378's mark: the whole folder is taken. */
+		{ "outlook_forms", L"Outlook's forms cache", { { L"%profile%\\AppData\\Local\\Microsoft\\FORMS", ALL, WHOLE } } },
 		// Windows 11 22H2 and later: what the Program Compatibility Assistant saw run.
 		{ "pca", L"Program Compatibility Assistant", { { L"\\Windows\\appcompat\\pca", ALL, 0 } } },
 		{ "pcw_diagnostics", L"Program compatibility diagnostics", {

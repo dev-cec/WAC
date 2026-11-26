@@ -19,6 +19,8 @@
 #   - a pCloud database, listed, not converted; a user's file in Google
 #     Drive's cache beside, never taken;
 #   - a crash dump, a product off by default: never taken;
+#   - Outlook's forms cache, as Outlook lays it out (Outlook is not installed):
+#     FRMCACHE.DAT, binary, and one form's subfolder holding a text file;
 #   - one product of each group left: an Emsisoft report, a Zoom log, a
 #     VirtualBox machine (XML), an OpenVPN profile with its private key
 #     inline (the key left out), a PowerShell transcript written by
@@ -88,6 +90,11 @@ Put $driveDecoy "wac-trace-decoy: a user's file in Google Drive's cache`r`n"
 $dump = "$profilePath\AppData\Local\CrashDumps\wac-trace-witness.dmp"
 New-Item -ItemType Directory -Force (Split-Path $dump) | Out-Null
 [IO.File]::WriteAllBytes($dump, [byte[]](77, 68, 77, 80, 0, 0))
+$forms = "$profilePath\AppData\Local\Microsoft\FORMS"
+New-Item -ItemType Directory -Force "$forms\WACWITNESS" | Out-Null
+[IO.File]::WriteAllBytes("$forms\FRMCACHE.DAT", [byte[]](0, 1, 2, 3, 0, 0, 0, 0, 4, 5, 6, 7, 0, 0, 0, 0))
+$formScript = "$forms\WACWITNESS\wac-form-witness.txt"
+Put $formScript "wac-form-witness: a cached form's file`r`n"
 # Each time read from the system, not from .NET, which caches the zone it found
 # first: GetSystemTime, then SystemTimeToTzSpecificLocalTime with no zone given,
 # which converts by the zone active at the moment of the call.
@@ -325,7 +332,9 @@ $reference = @"
  "FileZilla": "$($filezilla.Replace('\', '\\'))",
  "PCloud": "$($pcloud.Replace('\', '\\'))",
  "DriveDecoy": "$($driveDecoy.Replace('\', '\\'))",
- "CrashDump": "$($dump.Replace('\', '\\'))"$zoneReference$sshdReference$dstReference
+ "CrashDump": "$($dump.Replace('\', '\\'))",
+ "FormsTable": "$("$forms\FRMCACHE.DAT".Replace('\', '\\'))",
+ "FormFile": "$($formScript.Replace('\', '\\'))"$zoneReference$sshdReference$dstReference
 }
 "@
 [IO.File]::WriteAllText((Join-Path $Out 'application-traces-reference.json'), $reference, $utf8)

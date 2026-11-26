@@ -2070,7 +2070,9 @@ a value is not emitted (see chapter~\ref{chap:lecture}).
         \champ{RuleState} (its bits by name: \champ{Enabled},
         \champ{OnlyWhenOof}\ldots) and its condition and actions as stored
         (\champ{RuleCondition}, \champ{RuleActions}, \champ{RulesStream}:
-        binary, written next to the JSON with their SHA-256). The files
+        binary, written next to the JSON with their SHA-256). A form once
+        opened leaves its copy in Outlook's forms cache, collected with
+        \fichier{system\_traces.json} (\texttt{outlook\_forms}). The files
         Outlook opened from a message (\fichier{INetCache\textbackslash
         Content.Outlook}) and the new Outlook's local data
         (\fichier{AppData\textbackslash Local\textbackslash Microsoft\textbackslash Olk})
@@ -2420,7 +2422,11 @@ table's path is taken, not that every version of the product writes there.
         \textbf{Off by default}, as they may hold a program's memory or the
         user's documents: crash dumps (\texttt{crash\_dumps},
         \texttt{minidumps}) and the Office document cache
-        (\texttt{office\_cache}). Never taken: the files a user keeps in a
+        (\texttt{office\_cache}). \textbf{Outlook's forms cache}
+        (\texttt{outlook\_forms}): the copy of each custom form a user opened,
+        one subfolder per form, taken whole --- a form planted in the mailbox
+        and run, or a DLL Outlook wrote there, is left in it ---, and
+        \path|FRMCACHE.DAT|, its undocumented table, listed raw. Never taken: the files a user keeps in a
         synchronised folder (Google Drive's content cache), virtual machines'
         disks and memory.
         \textbf{Limits.} The volume added is not measured for messaging,

@@ -224,7 +224,7 @@ int wmain(int argc, wchar_t** argv) {
 		AppliConf d;
 		check(LoadConfiguration(rawFile("reference-traces.yml", DefaultConfiguration()), d, f, error)
 		      && d.traceProducts.off == std::set<std::string>{ "system_traces.crash_dumps", "system_traces.minidumps", "system_traces.office_cache" }
-		      && d.traceProducts.on.size() == 97 - 3 + 4 && d.artefacts.applicationRegistry,
+		      && d.traceProducts.on.size() == 98 - 3 + 4 && d.artefacts.applicationRegistry,
 		      "reference file: the products off are not exactly the crash dumps and Office's cache");
 		// Off by default without any wac.yml; switched on by its key; a group at true leaves them off.
 		AppliConf n;

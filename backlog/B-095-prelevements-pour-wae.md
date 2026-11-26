@@ -80,7 +80,7 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
 - [x] Lot 3 : droits des clés de service (07895808) ; `offline_registry_test` contre offreg.dll à passer sous Windows
 - [x] Lot 4 : extensions — cycle `win11-test` vert (2026-11-25)
 - [x] Lot 5 : cache DNS — dnsapi, secours WMI sous Windows 11 26300 ; cycle `win11-test` vert (2026-11-26)
-- [ ] Lot 6 : Outlook — messages associés commités (7968c147), `pst_test` 1808/0 contre pypff ; aucun témoin de règle réelle ; cache des formulaires (`%LOCALAPPDATA%\Microsoft\FORMS`) à faire
+- [ ] Lot 6 : Outlook — messages associés commités (7968c147), `pst_test` 1808/0 contre pypff ; aucun témoin de règle réelle ; cache des formulaires (`%LOCALAPPDATA%\Microsoft\FORMS`) pris (`outlook_forms`), témoin vert en VM (2026-11-26)
 - [ ] Décision de l'utilisateur sur T1027.011 et T1036.008
 - [ ] Cycle VM, manuels, règles WAE
 
@@ -318,3 +318,23 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   Recompilé sans avertissement ; 424/0, 109/0, catalogue 1453/0 ; `bin/`
   identique à la compilation. Ce changement de consignation n'a pas été
   repassé en VM.
+- 2026-11-26 : cache des formulaires d'Outlook. Microsoft (« Understanding
+  the Forms Cache ») : une copie de chaque formulaire personnalisé ouvert,
+  un sous-dossier par formulaire, et `FRMCACHE.DAT`, la table qui les
+  retrouve, au format non documenté ; Splunk relève une DLL écrite là par
+  `outlook.exe` (CVE-2024-21378). Pris comme un produit de `system_traces`
+  (`outlook_forms`, activé par défaut) : le dossier entier, copié brut,
+  converti génériquement (`FRMCACHE.DAT` listé binaire). Lecture brute
+  seulement : aucune trace nouvelle, pas de ligne `TRACE`. Test
+  `application_traces_test` (le chemin, quelle que soit sa casse) vu
+  échouer par mutation du chemin, 1470/0 ; `config_test` compte 98
+  produits, 109/0. Témoin VM : `FRMCACHE.DAT` binaire et un fichier texte
+  dans le sous-dossier d'un formulaire (Outlook n'est pas installé).
+  Manuels FR/EN et table des artefacts à jour ; 0 débordement.
+- 2026-11-26 : cycle `win11-test --only=system_traces` : témoin du cache
+  des formulaires vert (`FRMCACHE.DAT` listé binaire, le fichier du
+  sous-dossier lu). 51 ✅, 3 ❌ (chacun affiché deux fois), tous du
+  harnais : trois contrôles du `Context` (exécution de WAC, persistance,
+  Prefetch) ne regardaient pas si leur artefact avait été coupé par
+  `--only`. Ils se sautent désormais (`switched_off`) ; rejoués : 0 ❌ sur ce
+  cycle, et 0 ❌ sur le cycle complet du 2026-11-25, sans aucun saut.

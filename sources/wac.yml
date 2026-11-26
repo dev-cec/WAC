@@ -133,6 +133,7 @@ artefacts:
     minidumps:             false  # Kernel crash dumps: off by default, may hold memory or the user's documents
     notifications:         true   # Windows notifications
     office_cache:          false  # Office document cache: off by default, may hold memory or the user's documents
+    outlook_forms:         true   # Outlook's forms cache: the custom forms each user opened, FRMCACHE.DAT
     pca:                   true   # Program Compatibility Assistant
     pcw_diagnostics:       true   # Program compatibility diagnostics
     power_diagnostics:     true   # Power efficiency diagnostics
