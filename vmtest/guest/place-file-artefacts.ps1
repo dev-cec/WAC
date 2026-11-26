@@ -712,6 +712,26 @@ try { if (Wants 'wmi_large_values') {
     Write-Output "wmilargesmall=Below"
 } } catch { WitnessFailure 'wmi_large_values' $_ }
 
+# B-095 lot 8: files whose extension lies about their type — an executable's
+# start (MZ) in a .pdf, large enough to leave the record; an archive's (PK) in
+# a small .jpg, resident in its record — and a file outside the folders read,
+# never listed. Written through with FlushFileBuffers (Flush($true)): WAC reads
+# the volume raw seconds later. Fixed names: rewritten each cycle.
+try { if (Wants 'file_headers') {
+    function HeaderWitness([string]$path, [byte[]]$bytes) {
+        New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
+        $stream = [IO.File]::Open($path, 'Create', 'Write')
+        try { $stream.Write($bytes, 0, $bytes.Length); $stream.Flush($true) } finally { $stream.Close() }
+        $head = -join ($bytes[0..([Math]::Min(64, $bytes.Length) - 1)] | ForEach-Object { $_.ToString('X2') })
+        "$path|$($bytes.Length)|$head"
+    }
+    $pe = [byte[]](0..8191 | ForEach-Object { ($_ * 5 + 9) % 256 }); $pe[0] = 0x4D; $pe[1] = 0x5A
+    $zip = [byte[]](0..199 | ForEach-Object { ($_ * 3 + 2) % 256 }); $zip[0] = 0x50; $zip[1] = 0x4B; $zip[2] = 3; $zip[3] = 4
+    Write-Output ("headerfile=" + (HeaderWitness 'C:\Users\wac\Documents\wac-header-witness.pdf' $pe))
+    Write-Output ("headerfile=" + (HeaderWitness 'C:\Users\wac\Documents\wac-header-small.jpg' $zip))
+    Write-Output ("headeroutside=" + (HeaderWitness 'C:\wactest\wac-header-outside.pdf' $pe))
+} } catch { WitnessFailure 'file_headers' $_ }
+
 # 13. A BITS job, harmless: never resumed, it never transfers, so its
 #     notification command never runs. Its properties are set BEFORE its
 #     file: BITS writes a job to qmgr.db when created and when a file is

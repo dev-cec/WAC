@@ -51,6 +51,7 @@
 #include "network.h"
 #include "registry_large_values.h"
 #include "wmi_large_values.h"
+#include "file_headers.h"
 #include "search_index.h"
 #include "rdp_client.h"
 #include "deleted_files.h"
@@ -4018,6 +4019,57 @@ void wmiLargeValues() {
 	      "large WMI values: a class default without an instance's name, the properties beyond the room counted");
 }
 
+/*! A file's first bytes (file_headers.h), on attributes built here: a
+ *  resident content, the first cluster of a non-resident one bounded by its
+ *  valid data length, and the states that write no head — compressed,
+ *  encrypted, sparse, never written, a run list not decoded. */
+void fileHeads() {
+	const uint32_t CLUSTER = 4096;
+	std::vector<uint8_t> disk(CLUSTER * 3, 0);
+	disk[CLUSTER * 2] = 'M'; disk[CLUSTER * 2 + 1] = 'Z';
+	for (size_t i = 2; i < 100; ++i) disk[CLUSTER * 2 + i] = (uint8_t)i;
+	std::vector<uint64_t> asked;
+	auto read = [&](uint64_t lcn, uint8_t* out) {
+		asked.push_back(lcn);
+		if (lcn >= 3) return false;
+		std::memcpy(out, disk.data() + lcn * CLUSTER, CLUSTER);
+		return true;
+	};
+	DeletedData resident;
+	resident.found = resident.resident = true;
+	resident.residentBytes = { '%', 'P', 'D', 'F', '-', '1', '.', '7' };
+	resident.size = 8;
+	const FileHead small = readFileHead(resident, CLUSTER, read);
+	check(small.state == L"Read" && small.head == resident.residentBytes && asked.empty(),
+	      "file headers: a resident file's bytes, no cluster read");
+	DeletedData big;
+	big.found = big.runsDecoded = true;
+	big.runs = { { 2, 1 }, { 0, 1 } };
+	big.size = big.initializedSize = 6000;
+	const FileHead pe = readFileHead(big, CLUSTER, read);
+	check(pe.state == L"Read" && pe.head.size() == FILE_HEAD_BYTES && pe.head[0] == 'M' && pe.head[1] == 'Z' && pe.head[63] == 63
+	      && asked == std::vector<uint64_t>{ 2 },
+	      "file headers: the first 64 bytes of the first run's first cluster");
+	big.initializedSize = 10;
+	check(readFileHead(big, CLUSTER, read).head.size() == 10, "file headers: no byte beyond the valid data length");
+	big.initializedSize = 0;
+	check(readFileHead(big, CLUSTER, read).state == L"NotWritten", "file headers: a content never written, said");
+	big.initializedSize = 6000;
+	DeletedData compressed = big, encrypted = big, sparse = big, broken = big, absent;
+	compressed.flags = 0x0001;
+	encrypted.flags = 0x4000;
+	sparse.runs = { { -1, 1 } };
+	broken.runsDecoded = false;
+	big.runs = { { 7, 1 } };
+	check(readFileHead(compressed, CLUSTER, read).state == L"Compressed" && readFileHead(encrypted, CLUSTER, read).state == L"Encrypted"
+	      && readFileHead(sparse, CLUSTER, read).state == L"Sparse" && readFileHead(broken, CLUSTER, read).state == L"Unreadable"
+	      && readFileHead(absent, CLUSTER, read).state == L"NoData" && readFileHead(big, CLUSTER, read).state == L"Unreadable"
+	      && readFileHead(compressed, CLUSTER, read).head.empty(),
+	      "file headers: compressed, encrypted, sparse, undecoded, absent, unreadable: said, no head");
+	check(wofCompressed({ L"Zone.Identifier", L"wofcompresseddata" }) && !wofCompressed({ L"Zone.Identifier" }) && !wofCompressed({}),
+	      "file headers: a file compressed by WOF told by its stream, whatever its case");
+}
+
 int wmain(int argc, wchar_t** argv) {
 	if ((argc == 3 || argc == 4) && std::wcscmp(argv[1], L"--bmc") == 0) return dumpBmcCache(argv[2], argc == 4 ? argv[3] : nullptr);
 	processModulesOfOwnProcess();
@@ -4089,6 +4141,7 @@ int wmain(int argc, wchar_t** argv) {
 	browserExtensions();
 	registryLargeValues();
 	wmiLargeValues();
+	fileHeads();
 	check(dnsTypeName(1) == L"A" && dnsTypeName(28) == L"AAAA" && dnsTypeName(5) == L"CNAME" && dnsTypeName(12) == L"PTR"
 	      && dnsTypeName(16) == L"TXT" && dnsTypeName(65) == L"HTTPS" && dnsTypeName(64) == L"SVCB" && dnsTypeName(99) == L"99",
 	      "dns cache: record types named as windns.h and RFC 9460, another as its number");

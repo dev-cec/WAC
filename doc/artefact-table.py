@@ -99,6 +99,9 @@ PHRASES = [
     ("master key file, version 2", "fichier de clé maîtresse, version 2"),
     ("MRUList and strings", "MRUList et chaînes"), ("MRUListEx and shell items", "MRUListEx et éléments de shell"),
     ("MRUListEx and UTF-16 strings", "MRUListEx et chaînes UTF-16"),
+    ("each file of \\Users, \\ProgramData, \\Windows\\Temp, \\$Recycle.Bin, \\Documents and Settings, \\RECYCLER of every fixed NTFS volume",
+     "chaque fichier de \\Users, \\ProgramData, \\Windows\\Temp, \\$Recycle.Bin, \\Documents and Settings, \\RECYCLER de chaque volume NTFS fixe"),
+    ("first 64 bytes, read raw", "64 premiers octets, lus en brut"),
     ("SYSTEM, SOFTWARE, DEFAULT, each profile's NTUSER.DAT and UsrClass.dat: every value of min_bytes or more",
      "SYSTEM, SOFTWARE, DEFAULT, NTUSER.DAT et UsrClass.dat de chaque profil : toute valeur de min_bytes ou plus"),
     ("Chromium browsers: Secure Preferences, Preferences, Extensions\\<id>\\<version>\\manifest.json; Firefox: extensions.json; "
@@ -176,6 +179,8 @@ WHOLE = {"files": "fichiers", "text": "texte", "observation": "observation",
          'NTUSER.DAT\\Software: SimonTatham\\PuTTY, Martin Prikryl\\WinSCP 2, WinRAR, 7-Zip': 'NTUSER.DAT\\Software : SimonTatham\\PuTTY, Martin Prikryl\\WinSCP 2, WinRAR, 7-Zip',
 }
 NOTES = {
+    "The folders are set in wac.yml; those of the profiles before Vista are among the defaults.":
+        "Les dossiers se règlent dans wac.yml ; ceux des profils d'avant Vista sont parmi les valeurs par défaut.",
     "Every string and byte array of min_bytes or more, of an instance or of a class's own defaults.":
         "Toute chaîne et tout tableau d'octets de min_bytes ou plus, d'une instance ou des valeurs par défaut propres d'une classe.",
     "SAM and SECURITY are not walked: their large values are hashes and secrets.":

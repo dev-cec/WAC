@@ -145,6 +145,7 @@ struct AppliConf {
 		bool registryBackups = true;  //!< RegBack: the machine's older hives, raw copy only
 		bool registryLargeValues = true;  //!< every value of the hives above a size: a payload stored in the registry (B-095); its options: registryLargeValuesSettings
 		bool wmiLargeValues = true;       //!< every property of the WMI repository above a size: a payload stored in WMI (B-095); its options: wmiLargeValuesSettings
+		bool fileHeaders = true;          //!< the first bytes of the files of the folders a user writes in (B-095); its options: fileHeadersSettings
 		bool scheduledTasks = true;
 		bool services = true;         //!< services and drivers: configuration and live states
 		bool processes = true;        //!< live
@@ -283,6 +284,20 @@ struct AppliConf {
 		int maxValues = 20000;    //!< values written at most; those beyond are counted and said
 	};
 	LargeValuesSettings registryLargeValuesSettings;   //!< registry_large_values
+	/*! The options of the files' first bytes (wac.yml, `artefacts:` →
+	 *  `file_headers:`, a section or a switch; its `enabled` is
+	 *  artefacts.fileHeaders). */
+	struct FileHeadersSettings {
+		/*! Read on each fixed NTFS volume, from its root: where a user, or a
+		 *  program run as one, can write — Documents and Settings for the
+		 *  profiles before Vista, RECYCLER for their recycle bin. */
+		std::vector<std::wstring> folders = { L"\\Users", L"\\ProgramData", L"\\Windows\\Temp", L"\\$Recycle.Bin",
+		                                      L"\\Documents and Settings", L"\\RECYCLER" };
+		/*! Files read at most, the most recent first. Two raw reads each (the
+		 *  record, the first cluster): 6,858 files on the Windows 11 test
+		 *  machine (2026-11-26); a user's machine may hold far more. */
+		int maxFiles = 200000;
+	} fileHeadersSettings;
 	LargeValuesSettings wmiLargeValuesSettings;        //!< wmi_large_values
 	/*! The options of the web server (wac.yml, `artefacts:` → `web_server:`,
 	 *  a section or a switch; its `enabled` is artefacts.webServer). */

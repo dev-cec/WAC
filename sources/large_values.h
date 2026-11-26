@@ -45,6 +45,11 @@ struct LargeValueFacts {
 	void addTo(Json& o) const;
 };
 
+/*! A value's or a file's first bytes as records write them (`Head`).
+ *  @param bytes the bytes
+ *  @return two upper-case hexadecimal digits per byte, without separator */
+std::wstring headHex(const std::vector<uint8_t>& bytes);
+
 /*! The Shannon entropy of bytes.
  *  @param data,size the bytes
  *  @return bits per byte, 0 to 8; 0 for no byte */

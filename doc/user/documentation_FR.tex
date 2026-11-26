@@ -384,6 +384,10 @@ artefacts:              # une clé par artefact ; une clé absente vaut true
   events:                  true   # journaux d'événements, avec leurs messages
   explorer_recent_docs:    true   # fichiers ouverts par chaque utilisateur (RecentDocs de l'Explorateur)
   fat_volumes:             true   # volumes FAT et exFAT, clés USB du suspect comprises : entrées, supprimées aussi
+  file_headers:                   # les 64 premiers octets de chaque fichier des dossiers où un utilisateur écrit : son vrai type
+    enabled:               true
+    max_files:             200000 # les plus récents d'abord ; ceux au-delà sont comptés
+    folders: [ \Users, \ProgramData, \Windows\Temp, \$Recycle.Bin, \Documents and Settings, \RECYCLER ]
   file_transfer:                # outils de transfert de fichiers : sites, files d'attente, journaux
     <produit>:             true   # un interrupteur par produit (section Traces d'applications)
   firewall:                true   # règles et profils du pare-feu
@@ -2329,6 +2333,27 @@ n'est pas émis (voir chapitre~\ref{chap:lecture}).
         supprimés compris. NTFS range avec chaque descripteur un condensat de
         ses octets : WAC le recalcule, et \champ{HashMismatch} signale un
         descripteur qui ne lui correspond pas.
+  \item[\fichier{file\_headers.json}] les 64 premiers octets de chaque
+        fichier en usage des dossiers où un utilisateur écrit
+        (\texttt{folders} de \fichier{wac.yml} : \path|\Users|,
+        \path|\ProgramData|, \path|\Windows\Temp|, \path|\$Recycle.Bin|,
+        et \path|\Documents and Settings| et \path|\RECYCLER| avant Vista, par
+        défaut, sur chaque volume NTFS fixe) : le nom d'un fichier dit ce
+        que l'Explorateur en fera, ses premiers octets ce qu'il est --- un
+        exécutable nommé \path|facture.pdf| commence par \texttt{MZ}. Chaque
+        fichier : \champ{Volume}, \champ{Entry}, \champ{Sequence} (pour
+        joindre \fichier{mft.json}), \champ{Path}, \champ{Size},
+        \champ{State} et, s'il a été lu, \champ{Head} en hexadécimal. Lu en
+        brut à la collecte, son enregistrement relu d'abord sur le volume :
+        \texttt{Read}, \texttt{RecordChanged} (le fichier a changé ou disparu
+        depuis la copie de la \path|$MFT|), \texttt{Compressed},
+        \texttt{WofCompressed} (CompactOS : son contenu dans le flux
+        \texttt{WofCompressedData}) ou \texttt{Encrypted} (ses octets sur le
+        disque ne sont pas son contenu : pas d'en-tête), \texttt{Sparse} ou \texttt{NotWritten} (des zéros),
+        \texttt{Unreadable}. Aucun fichier n'est ouvert par le système : aucune
+        date d'accès ne change. Au plus \texttt{max\_files}, les plus récents
+        d'abord ; ceux au-delà sont comptés dans \fichier{investigation.json}.
+        Comparer ces octets à l'extension est le travail de l'analyse.
   \item[\fichier{deleted\_files.json}] le \textbf{contenu} des fichiers
         supprimés, là où \fichier{mft.json} n'en donne que l'enregistrement :
         l'outil, le script ou l'archive qu'un intrus a effacés restent dans

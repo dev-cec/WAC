@@ -69,6 +69,9 @@
 \texttt{fat\_volumes} & Windows XP & \texttt{FAT12, FAT16, FAT32 volumes} & FAT directory entries & yes \\
  & Windows Vista & \texttt{…and exFAT volumes (Vista SP1; XP with KB955704)} & exFAT directory entries & yes \\
 \addlinespace
+\texttt{file\_headers} & Windows XP & \texttt{each file of \textbackslash{}Users, \textbackslash{}ProgramData, \textbackslash{}Windows\textbackslash{}Temp, \textbackslash{}\$Recycle.Bin, \textbackslash{}Documents and Settings, \textbackslash{}RECYCLER of every fixed NTFS volume} & first 64 bytes, read raw & yes \\
+ & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape The folders are set in wac.yml; those of the profiles before Vista are among the defaults.} \\
+\addlinespace
 \texttt{firewall} & Windows XP & \texttt{SYSTEM\textbackslash{}CurrentControlSet\textbackslash{}Services\textbackslash{}SharedAccess\textbackslash{}Parameters\textbackslash{}FirewallPolicy (XP SP2)} & registry values, profiles and port lists & yes \\
  & Windows Vista & \texttt{…\textbackslash{}FirewallPolicy\textbackslash{}FirewallRules} & registry values, rule strings v2.x & yes \\
 \addlinespace

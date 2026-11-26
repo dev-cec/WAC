@@ -8,10 +8,7 @@
 #include "application_traces.h"
 #include "sha.h"
 
-namespace {
-
-//! @return the bytes in hexadecimal, two digits each, without separator
-std::wstring hexOf(const std::vector<uint8_t>& bytes) {
+std::wstring headHex(const std::vector<uint8_t>& bytes) {
 	static const wchar_t DIGITS[] = L"0123456789ABCDEF";
 	std::wstring out;
 	out.reserve(bytes.size() * 2);
@@ -21,8 +18,6 @@ std::wstring hexOf(const std::vector<uint8_t>& bytes) {
 	}
 	return out;
 }
-
-} // namespace
 
 double shannonEntropy(const uint8_t* data, size_t size) {
 	if (size == 0) return 0;
@@ -64,6 +59,6 @@ void LargeValueFacts::addTo(Json& o) const {
 	// Three decimals: the entropy of the whole data, not a measurement finer than that.
 	o.add(L"Entropy", Json::real(std::round(entropy * 1000) / 1000));
 	if (secret) o.add(L"HasPassword", Json::boolean(true));
-	o.add(L"Head", Json::str(hexOf(head)));
+	o.add(L"Head", Json::str(headHex(head)));
 	o.add(L"TextHead", Json::str(textHead));
 }

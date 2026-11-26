@@ -557,6 +557,7 @@ def cross_checks(folder):
     found += guarded(check_application_traces, folder)
     found += guarded(check_registry_large_values, folder)
     found += guarded(check_wmi_large_values, folder)
+    found += guarded(check_file_headers, folder)
     found += guarded(check_xp_layout_traces, folder)
     found += guarded(check_third_party_measured, folder)
     found += guarded(check_time_zone_history, folder)
@@ -4179,6 +4180,47 @@ def check_wmi_large_values(folder):
     ok = not wrong
     print(f"  {'✅' if ok else '❌'} wmi_large_values.json: {len(seen)} witness(es) with their size and SHA-256 "
           f"({', '.join(seen)}), the one below the bound left out; {len(values)} propert(ies) in all"
+          + ("" if ok else f": {wrong[:3]}"))
+    return 0 if ok else 1
+
+
+def check_file_headers(folder):
+    """The files' first bytes (B-095 lot 8), on the witnesses
+    place-file-artefacts.ps1 wrote with their bytes known: an executable's
+    start in a .pdf (non-resident) and an archive's in a small .jpg
+    (resident), each once, read, with its size and exactly its first 64
+    bytes; a file outside the folders read not listed."""
+    path = os.path.join(folder, "reference", "file-artefacts.txt")
+    if not os.path.exists(path):
+        return 0
+    lines = open(path, encoding="utf-8-sig", errors="replace").read().splitlines()
+    witnesses = [l[len("headerfile="):].split("|") for l in lines if l.startswith("headerfile=")]
+    outside = [l[len("headeroutside="):].split("|")[0] for l in lines if l.startswith("headeroutside=")]
+    if not witnesses:
+        print("  ⏭️  file_headers.json: no witness placed: not confronted")
+        return 0
+    if switched_off(folder, "file_headers.json"):
+        print("  ⏭️  file_headers.json switched off by wac.yml: its witnesses not looked for")
+        return 0
+    files = load(folder, "file_headers.json")
+    files = files if isinstance(files, list) else []
+    by_path = collections.defaultdict(list)
+    for f in files:
+        by_path[str(f.get("Path", "")).lower()].append(f)
+    wrong, seen = [], []
+    for file, size, head in witnesses:
+        found = by_path.get(file.lower(), [])
+        f = found[0] if len(found) == 1 else {}
+        ok = f.get("State") == "Read" and f.get("Size") == int(size) and f.get("Head") == head \
+            and (f.get("Context") or {}).get("Subject", {}).get("Ntfs")
+        (seen if ok else wrong).append(os.path.basename(file.replace("\\", "/")) + ("" if ok else f" {found[:1]}"))
+    for file in outside:
+        if by_path.get(file.lower()):
+            wrong.append(f"{file}: outside the folders, listed")
+    states = collections.Counter(f.get("State") for f in files)
+    ok = not wrong
+    print(f"  {'✅' if ok else '❌'} file_headers.json: {len(seen)} witness(es) with their size and first 64 bytes "
+          f"({', '.join(seen)}), the file outside the folders left out; {len(files)} file(s) in all {dict(states)}"
           + ("" if ok else f": {wrong[:3]}"))
     return 0 if ok else 1
 

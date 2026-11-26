@@ -74,7 +74,7 @@ std::vector<std::pair<std::string, bool*>> artefactSwitches(AppliConf& conf) {
 		{ "muicache", &a.muiCache }, { "amcache", &a.amcache }, { "userassist", &a.userAssist },
 		{ "run_keys", &a.runKeys }, { "shimcache", &a.shimcache }, { "shellbags", &a.shellbags },
 		{ "mru", &a.mru }, { "mru_apps", &a.mruApps }, { "users", &a.users }, { "local_groups", &a.localGroups },
-		{ "registry_backups", &a.registryBackups }, { "registry_large_values", &a.registryLargeValues }, { "wmi_large_values", &a.wmiLargeValues }, { "scheduled_tasks", &a.scheduledTasks },
+		{ "registry_backups", &a.registryBackups }, { "registry_large_values", &a.registryLargeValues }, { "wmi_large_values", &a.wmiLargeValues }, { "file_headers", &a.fileHeaders }, { "scheduled_tasks", &a.scheduledTasks },
 		{ "services", &a.services }, { "processes", &a.processes }, { "sessions", &a.sessions },
 		{ "network", &a.network },
 		{ "prefetch", &a.prefetch }, { "jump_lists", &a.jumpLists }, { "recent_documents", &a.recentDocuments },
@@ -218,6 +218,36 @@ bool readLargeValues(const YamlNode& node, const std::string& key, bool& enabled
 	return true;
 }
 
+//! The most files whose first bytes may be read: 100 million.
+const int FILE_HEADERS_MAX = 100000000;
+
+/*! The `file_headers` entry of `artefacts:`: a switch, or a section —
+ *  `enabled`, `folders`, `max_files`. A missing option keeps its default;
+ *  `folders` given replaces the default list whole. */
+bool readFileHeaders(const YamlNode& node, AppliConf& conf, std::string& error) {
+	const std::string key = "artefacts.file_headers";
+	if (!node.mapping) return readBool(node, key, conf.artefacts.fileHeaders, error);
+	for (const auto& [option, value] : node.children) {
+		const std::string name = key + "." + option;
+		if (option == "enabled") {
+			if (!readBool(*value, name, conf.artefacts.fileHeaders, error)) return false;
+		}
+		else if (option == "max_files") {
+			if (!readInt(*value, name, 1, FILE_HEADERS_MAX, conf.fileHeadersSettings.maxFiles, error)) return false;
+		}
+		else if (option == "folders") {
+			if (!value->list) return refuse(error, *value, text(Text::ConfigurationListExpected, { wide(name) }));
+			conf.fileHeadersSettings.folders.clear();
+			for (const std::string& folder : value->items) {
+				if (!volumeFolder(folder)) return refuse(error, *value, text(Text::ConfigurationVolumeFolder, { wide(name), wide(folder) }));
+				conf.fileHeadersSettings.folders.push_back(wide(folder));
+			}
+		}
+		else return refuse(error, *value, text(Text::ConfigurationUnknownSetting, { wide(name) }));
+	}
+	return true;
+}
+
 /*! A group of application_traces.h, or application_registry: a switch for the whole
  *  group, or a section of one switch per product. A missing product keeps its
  *  default (TraceProduct::onByDefault); `true` for the group leaves each product
@@ -261,6 +291,10 @@ bool readArtefacts(const YamlNode& section, AppliConf& conf, std::string& error)
 		}
 		if (key == "registry_large_values") {
 			if (!readLargeValues(*node, "artefacts." + key, conf.artefacts.registryLargeValues, conf.registryLargeValuesSettings, error)) return false;
+			continue;
+		}
+		if (key == "file_headers") {
+			if (!readFileHeaders(*node, conf, error)) return false;
 			continue;
 		}
 		if (key == "wmi_large_values") {

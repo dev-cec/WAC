@@ -267,6 +267,20 @@ void addDeletedContext(Json& o, const std::wstring& path, const std::wstring& nt
  *  @return ERROR_SUCCESS, S_FALSE if a volume could not be read */
 HRESULT DeletedFilesCollect();
 
+/*! The latest date a $MFT record carries — its file's last change, a
+ *  deletion's being in no record: the order of the deleted files' recovery
+ *  and of the file headers (file_headers.h), the most recent first.
+ *  @param e the record
+ *  @return its latest date, in FILETIME ticks */
+struct MftEntry;
+uint64_t latestRecordDate(const MftEntry& e);
+
+/*! Whether a path lies in a folder, whatever the case: the folder itself,
+ *  or below it — "C:\\Users2" is not in "C:\\Users".
+ *  @param path,folder absolute paths
+ *  @return true if `path` is `folder` or under it */
+bool pathInFolder(const std::wstring& path, const std::wstring& folder);
+
 /*! The conversion: deleted_files.json from the collection's snapshot. */
 class DeletedFiles {
 public:

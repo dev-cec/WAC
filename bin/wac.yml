@@ -192,6 +192,16 @@ artefacts:
   events:                  true   # the event logs, with their messages
   explorer_recent_docs:    true   # files each user opened, by extension, most recent first (Explorer's RecentDocs)
   fat_volumes:             true   # FAT and exFAT volumes, a suspect's USB keys included: every entry, deleted ones too
+  file_headers:                   # the first 64 bytes of each file of the folders a user writes in, read raw: its real type
+    enabled:               true   # false: nothing read
+    max_files:             200000 # files read at most, the most recent first; those beyond are counted
+    folders:                      # on every fixed NTFS volume, from its root
+      - \Users
+      - \ProgramData
+      - \Windows\Temp
+      - \$Recycle.Bin
+      - \Documents and Settings
+      - \RECYCLER
   firewall:                true   # firewall rules and profiles
   firewall_log:            true   # the firewall's log (pfirewall.log), when logging is on: connections allowed or dropped, addresses, ports, process
   group_policies:          true   # a domain controller: SYSVOL raw; the registry values, scripts, tasks and security templates of its policies

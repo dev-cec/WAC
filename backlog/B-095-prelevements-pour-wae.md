@@ -83,7 +83,7 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
 - [ ] Lot 6 : Outlook — messages associés commités (7968c147), `pst_test` 1808/0 contre pypff ; aucun témoin de règle réelle ; cache des formulaires (`%LOCALAPPDATA%\Microsoft\FORMS`) pris (`outlook_forms`), témoin vert en VM (2026-11-26)
 - [x] Décision de l'utilisateur sur T1027.011 et T1036.008 : relevés bornés (2026-11-26)
 - [x] Lot 7 : valeurs de registre longues (T1027.011) — cycle `--only` vert au seuil de 1 Kio (2026-11-26)
-- [ ] Lot 8 : en-tête des fichiers des dossiers inscriptibles (T1036.008)
+- [x] Lot 8 : en-tête des fichiers des dossiers inscriptibles (T1036.008) — cycle `--only` vert (2026-11-26)
 - [ ] Cycle VM, manuels, règles WAE
 
 ## Journal
@@ -402,3 +402,24 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   valeur par défaut Base64, une instance avec une chaîne et un tableau
   d'octets, une chaîne de 511 caractères sous la borne. Cycle
   `--only=wmi_large_values` : 45 ✅, 0 ❌ ; 4 propriétés en tout sur la VM.
+- 2026-11-26 : **lot 8 écrit**. `file_headers.json` : les 64 premiers
+  octets de chaque fichier en usage de `\Users`, `\ProgramData`,
+  `\Windows\Temp`, `\$Recycle.Bin`, et avant Vista `\Documents and
+  Settings` et `\RECYCLER` (réglables, `folders`), sur chaque volume NTFS
+  fixe ; au plus `max_files` (200 000), les plus récents d'abord. Lus à la
+  collecte depuis la copie de la `$MFT` : l'enregistrement relu en brut,
+  puis le résident ou le premier cluster ; un instantané scellé que la
+  conversion écrit. États : Read, RecordChanged, Compressed,
+  WofCompressed, Encrypted, Sparse, NotWritten, NoData, Unreadable.
+  `pathInFolder` et `latestRecordDate` sortis de `deleted_files.cpp`,
+  partagés. Tests 439/0 ; mutations (longueur de données valide ignorée ;
+  WOF non reconnu) vues échouer. Témoins VM : un `.pdf` qui commence par
+  MZ (non résident), un petit `.jpg` qui commence par PK (résident), un
+  fichier hors des dossiers. Premier cycle : vert, mais 1 788 fichiers
+  « Sparse » — des DLL de Defender, OneDrive.exe : compressés par WOF
+  (CompactOS), leur `$DATA` creux de bout en bout et leur contenu dans le
+  flux `WofCompressedData` (vu dans `mft.json`). Du JSON valide et faux :
+  état `WofCompressed` ajouté, reconnu au flux. Second cycle : 45 ✅, 0 ❌ ;
+  6 392 fichiers (Read 4 088, WofCompressed 1 789, Compressed 504 — le
+  dossier AppRepository et OneDrive, compressés en LZNT1 —, NotWritten 8,
+  NoData 3), 3,6 Mo, 46 s. Aucune trace nouvelle : lecture brute du volume.

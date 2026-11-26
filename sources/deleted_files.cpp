@@ -494,11 +494,6 @@ struct Candidate {
 uint64_t ticks(const FILETIME& f) { return ((uint64_t)f.dwHighDateTime << 32) | f.dwLowDateTime; }
 
 //! Whether a path lies in a folder (case ignored), or is it.
-bool under(const std::wstring& path, const std::wstring& folder) {
-	if (folder.empty() || path.size() < folder.size()) return false;
-	if (toLower(path.substr(0, folder.size())) != toLower(folder)) return false;
-	return path.size() == folder.size() || path[folder.size()] == L'\\';
-}
 
 /*! The folders of a volume never read: those of `excluded_folders`, and the
  *  collection's own output when it lies on that volume.
@@ -510,12 +505,6 @@ std::vector<std::wstring> excludedFolders(const std::wstring& volume) {
 	std::error_code ec;
 	excluded.push_back(std::filesystem::absolute(conf._outputDir, ec).wstring());
 	return excluded;
-}
-
-/*! The latest date a record carries — its file's last change, the deletion's
- *  being in no record: the order of the recovery, and of the claims. */
-uint64_t latestDate(const MftEntry& e) {
-	return std::max({ ticks(e.created), ticks(e.modified), ticks(e.mftModified), ticks(e.fileNameMftModified) });
 }
 
 /*! The runs every deleted record of a $MFT copy claims, dated (ClusterClaims):
@@ -532,7 +521,7 @@ void claimDeletedRuns(const Mft& mft, const std::wstring& volume, ClusterClaims&
 		    || !checkRuns(record.data, layout.clusterSize, layout.clusters).empty()) return;
 		MftEntry entry;
 		if (!entry.parse(bytes, size, number)) return;
-		const uint64_t date = latestDate(entry);
+		const uint64_t date = latestRecordDate(entry);
 		for (const NtfsRun& run : record.data.runs)
 			if (run.lcn >= 0) claims.add((uint64_t)run.lcn, run.count, date);
 	});
@@ -558,7 +547,7 @@ HRESULT listCandidates(std::vector<Candidate>& candidates, std::map<std::wstring
 		const HRESULT walked = mft.forEachFile([&](const MftEntry& e, const std::wstring& path, bool complete) {
 			if (e.inUse || e.directory || !e.sizeKnown || e.size == 0) return;
 			// An incomplete path ("?\…") cannot be placed in a folder: kept.
-			if (complete && std::any_of(excluded.begin(), excluded.end(), [&](const std::wstring& f) { return under(path, f); })) return;
+			if (complete && std::any_of(excluded.begin(), excluded.end(), [&](const std::wstring& f) { return pathInFolder(path, f); })) return;
 			Candidate c;
 			c.volume = volume;
 			c.entry = e.entry;
@@ -571,7 +560,7 @@ HRESULT listCandidates(std::vector<Candidate>& candidates, std::map<std::wstring
 			c.modified = e.modified;
 			c.mftModified = e.mftModified;
 			c.accessed = e.accessed;
-			c.latest = latestDate(e);
+			c.latest = latestRecordDate(e);
 			candidates.push_back(std::move(c));
 		});
 		if (walked != ERROR_SUCCESS) global = S_FALSE;
@@ -1026,7 +1015,7 @@ size_t collectIndexSlack(const std::wstring& volume, Json& files) {
 		}
 		for (const MftEntry::Link& link : e.links) live.insert(nameKey(link.parentEntry, link.name));
 		if (e.directory && complete
-		    && !std::any_of(excluded.begin(), excluded.end(), [&](const std::wstring& f) { return under(path, f); }))
+		    && !std::any_of(excluded.begin(), excluded.end(), [&](const std::wstring& f) { return pathInFolder(path, f); }))
 			directories.emplace_back(e.entry, path);
 	});
 	const std::wstring letter = volume.substr(0, 1);
@@ -1076,6 +1065,16 @@ size_t collectIndexSlack(const std::wstring& volume, Json& files) {
 }
 
 } // namespace
+
+uint64_t latestRecordDate(const MftEntry& e) {
+	return std::max({ ticks(e.created), ticks(e.modified), ticks(e.mftModified), ticks(e.fileNameMftModified) });
+}
+
+bool pathInFolder(const std::wstring& path, const std::wstring& folder) {
+	if (folder.empty() || path.size() < folder.size()) return false;
+	if (toLower(path.substr(0, folder.size())) != toLower(folder)) return false;
+	return path.size() == folder.size() || path[folder.size()] == L'\\';
+}
 
 HRESULT DeletedFilesCollect() {
 	std::vector<Candidate> candidates;

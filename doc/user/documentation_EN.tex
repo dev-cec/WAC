@@ -381,6 +381,10 @@ artefacts:              # one key per artefact; a missing key is true
   events:                  true   # the event logs, with their messages
   explorer_recent_docs:    true   # files each user opened, by extension, most recent first (Explorer's RecentDocs)
   fat_volumes:             true   # FAT and exFAT volumes, a suspect's USB keys included: every entry, deleted ones too
+  file_headers:                   # the first 64 bytes of each file of the folders a user writes in: its real type
+    enabled:               true
+    max_files:             200000 # the most recent first; those beyond are counted
+    folders: [ \Users, \ProgramData, \Windows\Temp, \$Recycle.Bin, \Documents and Settings, \RECYCLER ]
   file_transfer:                # file transfer tools: sites, transfer queues and logs
     <product>:             true   # one switch per product (section Applications' traces)
   firewall:                true   # firewall rules and profiles
@@ -2239,6 +2243,26 @@ a value is not emitted (see chapter~\ref{chap:lecture}).
         files included. NTFS stores with each descriptor a hash of its bytes:
         WAC recomputes it, and \champ{HashMismatch} flags a descriptor that
         does not match it.
+  \item[\fichier{file\_headers.json}] the first 64 bytes of each file in use
+        of the folders a user writes in (\texttt{folders} of \fichier{wac.yml}:
+        \path|\Users|, \path|\ProgramData|, \path|\Windows\Temp|,
+        \path|\$Recycle.Bin|, and \path|\Documents and Settings| and \path|\RECYCLER| before Vista, by default, on every fixed NTFS volume): a file's
+        name says what Explorer will make of it, its first bytes what it is
+        --- an executable named \path|invoice.pdf| starts with \texttt{MZ}.
+        Each file: \champ{Volume}, \champ{Entry}, \champ{Sequence} (to join
+        \fichier{mft.json}), \champ{Path}, \champ{Size}, \champ{State} and,
+        when read, \champ{Head} in hexadecimal. Read raw at collection, its
+        record read again on the volume first: \texttt{Read},
+        \texttt{RecordChanged} (the file changed or went since the
+        \path|$MFT| was copied), \texttt{Compressed}, \texttt{WofCompressed}
+        (CompactOS: its content in the \texttt{WofCompressedData} stream) or
+        \texttt{Encrypted} (its bytes on the disk are not its content: no
+        head), \texttt{Sparse}
+        or \texttt{NotWritten} (zeros), \texttt{Unreadable}. No file is
+        opened through the system: no access date changes. At most
+        \texttt{max\_files}, the most recent first; those beyond are counted
+        in \fichier{investigation.json}. Comparing the bytes with the
+        extension is the analysis' work.
   \item[\fichier{deleted\_files.json}] the \textbf{content} of the deleted
         files, where \fichier{mft.json} gives only their record: the tool, the
         script or the archive an intruder removed stays in its clusters until

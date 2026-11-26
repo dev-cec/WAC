@@ -84,6 +84,7 @@
 #include "browser_extensions.h"
 #include "registry_large_values.h"
 #include "wmi_large_values.h"
+#include "file_headers.h"
 #include "jumplist_automatic.h"
 #include "jumplist_custom.h"
 #include "scheduledTasks.h"
@@ -620,7 +621,8 @@ void extractProfileArtefacts() {
 
 	// $MFT, change journal, $LogFile: the file system's timeline.
 	if (conf.artefacts.mft || conf.artefacts.usnJournal || conf.artefacts.logFile || conf.artefacts.zoneIdentifiers
-	    || conf.artefacts.securityDescriptors || conf.artefacts.ntfsVolumes || conf.artefacts.deletedFiles) {
+	    || conf.artefacts.securityDescriptors || conf.artefacts.ntfsVolumes || conf.artefacts.deletedFiles
+	    || conf.artefacts.fileHeaders) {
 		printStep(Text::StepNtfsMetadata);
 		log(3, L"🔈ExtractNtfsMetadataRaw");
 		hresult = ExtractNtfsMetadataRaw();   // S_FALSE = one could not be read (tolerated)
@@ -814,6 +816,13 @@ void collectForConversion() {
 	if (conf.artefacts.deletedFiles) {
 		printStep(Text::StepDeletedFiles);
 		const HRESULT hr = DeletedFilesCollect();   // S_FALSE = a volume's $MFT could not be read (tolerated)
+		if (FAILED(hr)) printError(hr);
+		else printSuccess();
+	}
+	// The first bytes of the files a user can write, from the same $MFT copies.
+	if (conf.artefacts.fileHeaders) {
+		printStep(Text::StepFileHeaders);
+		const HRESULT hr = FileHeadersCollect();   // S_FALSE = a volume's $MFT could not be read (tolerated)
 		if (FAILED(hr)) printError(hr);
 		else printSuccess();
 	}
@@ -1494,6 +1503,8 @@ void convertArtefacts(bool systemAvailable) {
 	                                    Text::StepPowerShellProfiles);
 	convertArtefact<DeletedFiles>(conf.artefacts.deletedFiles, "deleted_files.json",
 	                              Text::ArtefactDeletedFiles, L"artefacts.deleted_files", Text::StepDeletedFiles);
+	convertArtefact<FileHeaders>(conf.artefacts.fileHeaders, "file_headers.json",
+	                             Text::ArtefactFileHeaders, L"artefacts.file_headers", Text::StepFileHeaders);
 	convertArtefact<SetupApiLogs>(conf.artefacts.setupApi, "setupapi.json", Text::ArtefactSetupApi,
 	                              L"artefacts.setupapi", Text::StepSetupApi);
 	convertArtefact<RecycleBin>(conf.artefacts.recycleBin, "recycle_bin.json", Text::ArtefactRecycleBin,
