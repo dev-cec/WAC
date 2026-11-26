@@ -47,13 +47,13 @@ File Creation & \texttt{mft}, \texttt{usn\_journal}, \texttt{zone\_identifiers} 
 File Modification & \texttt{mft}, \texttt{usn\_journal}, \texttt{log\_file} \\
 File Deletion & \texttt{usn\_journal}, \texttt{deleted\_files}, \texttt{recycle\_bin} \\
 File Access & \texttt{jump\_lists}, \texttt{recent\_documents}, \texttt{shortcuts}, \texttt{shellbags}, \texttt{explorer\_recent\_docs}, \texttt{application\_registry} \\
-File Metadata & \texttt{mft}, \texttt{security\_descriptors}, \texttt{zone\_identifiers} \\
+File Metadata & \texttt{mft}, \texttt{security\_descriptors}, \texttt{zone\_identifiers}, \texttt{file\_headers} \\
 Network Connection Creation & \texttt{srum}, \texttt{network}, \texttt{firewall\_log}, \texttt{rdp\_client}, \texttt{bits}, \texttt{web\_client}, \texttt{remote\_administration}, \texttt{vpn}, \texttt{ssh}, \texttt{application\_registry} \\
 Network Traffic Content & \texttt{dns\_server} \\
 Network Traffic Flow & \texttt{srum}, \texttt{firewall\_log} \\
 Network Share Access & \texttt{mount\_points}, \texttt{network\_shares}, \texttt{shellbags}, \texttt{user\_access\_log} \\
-Windows Registry Key Modification & \texttt{run\_keys}, \texttt{persistence}, \texttt{services}, \texttt{registry\_backups}, \texttt{shadow\_copies} \\
-Windows Registry Key Creation & \texttt{run\_keys}, \texttt{persistence}, \texttt{services}, \texttt{registry\_backups}, \texttt{shadow\_copies} \\
+Windows Registry Key Modification & \texttt{run\_keys}, \texttt{persistence}, \texttt{services}, \texttt{registry\_backups}, \texttt{shadow\_copies}, \texttt{registry\_large\_values} \\
+Windows Registry Key Creation & \texttt{run\_keys}, \texttt{persistence}, \texttt{services}, \texttt{registry\_backups}, \texttt{shadow\_copies}, \texttt{registry\_large\_values} \\
 Windows Registry Key Access & — \\
 Service Creation & \texttt{services} \\
 Service Modification & \texttt{services} \\
@@ -62,7 +62,7 @@ Driver Load & \texttt{services} \\
 Scheduled Job Creation & \texttt{scheduled\_tasks} \\
 Scheduled Job Modification & \texttt{scheduled\_tasks} \\
 Scheduled Job Metadata & \texttt{scheduled\_tasks} \\
-WMI Creation & \texttt{wmi} \\
+WMI Creation & \texttt{wmi}, \texttt{wmi\_large\_values} \\
 Logon Session Creation & \texttt{users}, \texttt{rdp\_server}, \texttt{ssh}, \texttt{remote\_administration} \\
 Logon Session Metadata & \texttt{users}, \texttt{sessions}, \texttt{rdp\_server}, \texttt{user\_access\_log} \\
 User Account Authentication & \texttt{users}, \texttt{server\_logs} \\

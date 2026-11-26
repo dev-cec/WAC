@@ -174,3 +174,10 @@
       {\includegraphics[width=\paperwidth]{#1}};
   \end{tikzpicture}
   \end{titlepage}}
+
+% The table of contents' page numbers: LaTeX keeps 1.55em for them, which a
+% three-digit number in the body font overflows by 1.8pt (the French manual
+% passed 100 pages on 2026-11-26). 2em holds any page number of these documents.
+\makeatletter
+\renewcommand{\@pnumwidth}{2em}
+\makeatother

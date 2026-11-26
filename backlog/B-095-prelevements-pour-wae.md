@@ -423,3 +423,12 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   6 392 fichiers (Read 4 088, WofCompressed 1 789, Compressed 504 — le
   dossier AppRepository et OneDrive, compressés en LZNT1 —, NotWritten 8,
   NoData 3), 3,6 Mo, 46 s. Aucune trace nouvelle : lecture brute du volume.
+- 2026-11-26 : le commit du lot 8 (6498e1f5) a été fait sur des PDF dont
+  le manuel français avait 2 lignes en débordement : la table des
+  matières, le manuel passé à 100 pages (numéro de page à trois chiffres
+  plus large que `\@pnumwidth`). Ma vérification comptait « Overfull »
+  dans la sortie de `build-docs.sh`, qui écrit « overfull » ; son code de
+  retour (1) le disait. Corrigé dans `wac-style.tex` (2em), commun aux
+  documents ; tableau de couverture ATT&CK régénéré avec les quatre
+  nouveaux artefacts (`registry_large_values`, `wmi_large_values`,
+  `file_headers`) ; 10 documents, 0 débordement.
