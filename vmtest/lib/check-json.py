@@ -378,8 +378,11 @@ def main():
         # A line of an application's log, as the product wrote it (Tailscale's Go
         # quotes its paths with doubled backslashes): its text is not WAC's.
         verbatim = name[:-5] in TRACE_GROUPS
+        # A large registry value's first characters, as the value holds them
+        # (Windows keeps JSON there, its paths escaped): its text is not WAC's either.
         faults = [(p, v, m) for p, v in walk(data)
                             if not (verbatim and p == ".Text")
+                            and not (name == "registry_large_values.json" and p == ".TextHead")
                             for m in [inconsistencies(v)] if m]
 
         if faults:
@@ -552,6 +555,7 @@ def cross_checks(folder):
     found += guarded(check_controller_events, folder)
     found += guarded(check_server_roles, folder)
     found += guarded(check_application_traces, folder)
+    found += guarded(check_registry_large_values, folder)
     found += guarded(check_xp_layout_traces, folder)
     found += guarded(check_third_party_measured, folder)
     found += guarded(check_time_zone_history, folder)
@@ -4084,6 +4088,61 @@ def check_xp_layout_traces(folder):
               + (f" ({rows[0].get('File')}), its time as written, local" if ok else f" not as expected: {rows[:2]}"))
         found += 0 if ok else 1
     return found
+
+def check_registry_large_values(folder):
+    """The large registry values (B-095 lot 7), on the witnesses
+    place-file-artefacts.ps1 wrote with their size and SHA-256 computed in
+    the VM: each found once in its hive and key, with that size and digest,
+    its type, its key's last write, an entropy within 0 to 8, its first
+    bytes in hexadecimal those of the data (a PE's MZ, a string's text); the
+    value named like a password found without a byte of it; the one a byte
+    below the bound not written."""
+    path = os.path.join(folder, "reference", "file-artefacts.txt")
+    if not os.path.exists(path):
+        return 0
+    lines = open(path, encoding="utf-8-sig", errors="replace").read().splitlines()
+    def ref(key):
+        return [l[len(key) + 1:].split("|") for l in lines if l.startswith(key + "=")]
+    if not ref("largevalue"):
+        print("  ⏭️  registry_large_values.json: no witness placed: not confronted")
+        return 0
+    if switched_off(folder, "registry_large_values.json"):
+        print("  ⏭️  registry_large_values.json switched off by wac.yml: its witnesses not looked for")
+        return 0
+    values = load(folder, "registry_large_values.json")
+    values = values if isinstance(values, list) else []
+    def mine(hive, sid, key, name):
+        return [v for v in values if v.get("Hive") == hive and (v.get("SID") or "") == sid
+                and v.get("Key") == key and (v.get("Value") or "") == name]
+    wrong, seen = [], []
+    for hive, sid, key, name, size, sha in ref("largevalue"):
+        found = mine(hive, sid, key, name)
+        v = found[0] if len(found) == 1 else {}
+        head = str(v.get("Head", ""))
+        ok = (v.get("Size") == int(size) and str(v.get("Sha256", "")).upper() == sha.upper()
+              and v.get("KeyLastWrite") and isinstance(v.get("Entropy"), (int, float)) and 0 <= v["Entropy"] <= 8
+              and len(head) == 128 and "HasPassword" not in v)
+        if name == "payload":
+            ok = ok and v.get("Type") == "REG_BINARY" and head.startswith("4D5A")
+        if name == "encoded":
+            ok = ok and v.get("Type") == "REG_SZ" and len(v.get("TextHead", "")) == 128 and re.fullmatch(r"[A-Za-z0-9+/]+", v.get("TextHead", ""))
+        (seen if ok else wrong).append(f"{hive}\\{key}\\{name}" + ("" if ok else f" {found[:1]}"))
+    for hive, sid, key, name, size, sha in ref("largesecret"):
+        found = mine(hive, sid, key, name)
+        ok = (len(found) == 1 and found[0].get("HasPassword") is True and "Head" not in found[0]
+              and "TextHead" not in found[0] and found[0].get("Size") == int(size)
+              and str(found[0].get("Sha256", "")).upper() == sha.upper())
+        (seen if ok else wrong).append(f"{name} without its bytes" + ("" if ok else f" {found[:1]}"))
+    for hive, sid, key, name, *_ in ref("largesmall"):
+        if mine(hive, sid, key, name):
+            wrong.append(f"{name}: below min_bytes, written")
+    hives = collections.Counter(v.get("Hive") for v in values)
+    ok = not wrong
+    print(f"  {'✅' if ok else '❌'} registry_large_values.json: {len(seen)} witness(es) with their size and SHA-256 "
+          f"({', '.join(seen)}), the one below the bound left out; {len(values)} value(s) in all {dict(hives)}"
+          + ("" if ok else f": {wrong[:3]}"))
+    return 0 if ok else 1
+
 
 def check_application_traces(folder):
     """The applications' traces (application-traces-witness.ps1), found again in

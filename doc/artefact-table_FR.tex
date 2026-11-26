@@ -176,6 +176,9 @@
  & Windows Vista & \texttt{Windows\textbackslash{}System32\textbackslash{}config\textbackslash{}RegBack} & ruches, copie brute & non \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape Vide depuis Windows 10 1803, sauf si la tâche de sauvegarde a été réactivée. Copié brut : non converti.} \\
 \addlinespace
+\texttt{registry\_large\_values} & Windows XP & \texttt{SYSTEM, SOFTWARE, DEFAULT, NTUSER.DAT et UsrClass.dat de chaque profil : toute valeur de min\_bytes ou plus} & valeurs de registre & oui \\
+ & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape SAM et SECURITY ne sont pas parcourues : leurs valeurs longues sont des condensats et des secrets.} \\
+\addlinespace
 \texttt{root\_certificates} & Windows XP & \texttt{SOFTWARE et NTUSER.DAT …\textbackslash{}SystemCertificates\textbackslash{}Root, AuthRoot} & certificats (blobs) & oui \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape toujours présent depuis Windows XP} \\
 \addlinespace
@@ -297,7 +300,7 @@
 \texttt{ssh} & Windows XP & \texttt{ProgramData\textbackslash{}ssh, .ssh de chaque profil : configuration, journaux, clés autorisées et hôtes connus, clés publiques} & journaux texte, XML, JSON, INI ; bases et binaires & oui \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape Aucune clé privée n'est prise. Conversion générique : un journal texte, un élément par ligne avec la date qui l'ouvre ; XML, JSON et INI en structure, secrets écartés ; une base ou un binaire listés, gardés bruts.} \\
 \addlinespace
-\texttt{system\_traces} & Windows XP & \texttt{Ceux de Windows : pca, SchedLgU.txt, notifications, EventTranscript.db, Panther, Minidump, CrashDumps, shims personnalisés, Syscache, Windows.old…} & journaux texte, XML, JSON, INI ; bases et binaires & oui \\
+\texttt{system\_traces} & Windows XP & \texttt{Ceux de Windows : pca, SchedLgU.txt, notifications, EventTranscript.db, Panther, Minidump, CrashDumps, shims personnalisés, Syscache, Windows.old, cache des formulaires d'Outlook…} & journaux texte, XML, JSON, INI ; bases et binaires & oui \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape Chaque source a son interrupteur et existe sur les versions qui l'écrivent. Conversion générique : un journal texte, un élément par ligne avec la date qui l'ouvre ; XML, JSON et INI en structure, secrets écartés ; une base ou un binaire listés, gardés bruts.} \\
 \addlinespace
 \texttt{virtualisation} & Windows XP & \texttt{Configuration et journaux de VirtualBox et de VMware Workstation, dossiers personnels de WSL 1} & journaux texte, XML, JSON, INI ; bases et binaires & oui \\

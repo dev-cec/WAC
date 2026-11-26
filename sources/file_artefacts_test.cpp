@@ -49,6 +49,7 @@
 #include "web_client.h"
 #include "browser_extensions.h"
 #include "network.h"
+#include "registry_large_values.h"
 #include "search_index.h"
 #include "rdp_client.h"
 #include "deleted_files.h"
@@ -3935,6 +3936,49 @@ void processModulesOfOwnProcess() {
 	own.clear();
 }
 
+/*! The large registry values (registry_large_values.h): the entropy of known
+ *  data, the head bounded by the value, a string's first characters, and a
+ *  value named like a password, of which no byte is written. The walk of the
+ *  hives is proved in the VM, on a witness of known size and content. */
+void registryLargeValues() {
+	std::vector<uint8_t> every(256);
+	for (size_t i = 0; i < every.size(); ++i) every[i] = (uint8_t)i;
+	const std::vector<uint8_t> same(4096, 'A');
+	check(shannonEntropy(every.data(), every.size()) == 8.0 && shannonEntropy(same.data(), same.size()) == 0.0
+	      && shannonEntropy(nullptr, 0) == 0.0,
+	      "large registry values: entropy 8 for every byte once, 0 for one byte repeated or none");
+	const FILETIME written = { 0x12345678, 0x01D00000 };
+	std::vector<BYTE> binary(5000, 0x90);
+	binary[0] = 'M'; binary[1] = 'Z';
+	const LargeRegistryValue pe = describeLargeValue(L"SOFTWARE", L"", L"Classes\\x", L"blob", REG_BINARY, written, binary);
+	check(pe.size == 5000 && pe.head.size() == LARGE_VALUE_HEAD_BYTES && pe.head[0] == 'M' && pe.head[1] == 'Z'
+	      && pe.textHead.empty() && pe.sha256.size() == 64 && !pe.secret,
+	      "large registry values: a binary's size, its first 64 bytes, its SHA-256, no text");
+	const Json o = pe.toJson();
+	check(o.find(L"Head") && o.find(L"Head")->text().substr(0, 4) == L"4D5A" && o.find(L"Type")->text() == L"REG_BINARY"
+	      && !o.find(L"SID") && !o.find(L"TextHead") && !o.find(L"HasPassword"),
+	      "large registry values: the head in hexadecimal, no empty field");
+	const std::wstring text = L"SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA";
+	std::vector<BYTE> sz;
+	for (int round = 0; round < 60; ++round)
+		for (wchar_t c : text) { sz.push_back((BYTE)(c & 0xFF)); sz.push_back((BYTE)(c >> 8)); }
+	sz.push_back(0); sz.push_back(0);
+	sz.push_back('Z');   // an odd last byte: never read as half a character
+	const LargeRegistryValue encoded = describeLargeValue(L"NTUSER.DAT", L"S-1-5-21-1-2-3-1001", L"Software\\x", L"", REG_SZ, written, sz);
+	check(encoded.textHead.size() == LARGE_VALUE_TEXT_CHARS && encoded.textHead.compare(0, text.size(), text) == 0,
+	      "large registry values: a string's first 128 characters");
+	std::vector<BYTE> shortSz = { 'a', 0, 'b', 0, 0, 0, 'c', 0 };
+	shortSz.resize(4096, 0);
+	check(describeLargeValue(L"SOFTWARE", L"", L"k", L"v", REG_SZ, written, shortSz).textHead == L"ab"
+	      && describeLargeValue(L"SOFTWARE", L"", L"k", L"v", REG_MULTI_SZ, written, shortSz).textHead.compare(0, 4, L"ab\nc") == 0,
+	      "large registry values: a string ends at its null, a multi-string's strings one per line");
+	const LargeRegistryValue secret = describeLargeValue(L"NTUSER.DAT", L"S-1-5-21-1-2-3-1001", L"Software\\x", L"ProxyPassword", REG_BINARY, written, binary);
+	const Json hidden = secret.toJson();
+	check(secret.secret && secret.head.empty() && !hidden.find(L"Head") && hidden.find(L"HasPassword") && hidden.find(L"Sha256")
+	      && hidden.find(L"Size")->text() == L"5000",
+	      "large registry values: a value named like a password, its size and fingerprint, never its bytes");
+}
+
 int wmain(int argc, wchar_t** argv) {
 	if ((argc == 3 || argc == 4) && std::wcscmp(argv[1], L"--bmc") == 0) return dumpBmcCache(argv[2], argc == 4 ? argv[3] : nullptr);
 	processModulesOfOwnProcess();
@@ -4004,6 +4048,7 @@ int wmain(int argc, wchar_t** argv) {
 	loginsAndCookies();
 	chromiumProfileWithoutHistory();
 	browserExtensions();
+	registryLargeValues();
 	check(dnsTypeName(1) == L"A" && dnsTypeName(28) == L"AAAA" && dnsTypeName(5) == L"CNAME" && dnsTypeName(12) == L"PTR"
 	      && dnsTypeName(16) == L"TXT" && dnsTypeName(65) == L"HTTPS" && dnsTypeName(64) == L"SVCB" && dnsTypeName(99) == L"99",
 	      "dns cache: record types named as windns.h and RFC 9460, another as its number");

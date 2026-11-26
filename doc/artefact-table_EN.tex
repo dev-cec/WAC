@@ -176,6 +176,9 @@
  & Windows Vista & \texttt{Windows\textbackslash{}System32\textbackslash{}config\textbackslash{}RegBack} & registry hives, raw copy & no \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape Empty since Windows 10 1803 unless the backup task was switched back on. Copied raw: not converted.} \\
 \addlinespace
+\texttt{registry\_large\_values} & Windows XP & \texttt{SYSTEM, SOFTWARE, DEFAULT, each profile's NTUSER.DAT and UsrClass.dat: every value of min\_bytes or more} & registry values & yes \\
+ & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape SAM and SECURITY are not walked: their large values are hashes and secrets.} \\
+\addlinespace
 \texttt{root\_certificates} & Windows XP & \texttt{SOFTWARE and NTUSER.DAT …\textbackslash{}SystemCertificates\textbackslash{}Root, AuthRoot} & certificate blobs & yes \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape always there from Windows XP} \\
 \addlinespace
@@ -297,7 +300,7 @@
 \texttt{ssh} & Windows XP & \texttt{ProgramData\textbackslash{}ssh, .ssh of each profile: configuration, logs, authorized and known hosts, public keys} & text logs, XML, JSON, INI; databases and binaries & yes \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape No private key is taken. Converted generically: a text log one element per line with the time it starts with, XML, JSON and INI as their structure, secrets left out; a database or binary listed, kept raw.} \\
 \addlinespace
-\texttt{system\_traces} & Windows XP & \texttt{Windows's own: pca, SchedLgU.txt, notifications, EventTranscript.db, Panther, Minidump, CrashDumps, custom shims, Syscache, Windows.old…} & text logs, XML, JSON, INI; databases and binaries & yes \\
+\texttt{system\_traces} & Windows XP & \texttt{Windows's own: pca, SchedLgU.txt, notifications, EventTranscript.db, Panther, Minidump, CrashDumps, custom shims, Syscache, Windows.old, Outlook's forms cache…} & text logs, XML, JSON, INI; databases and binaries & yes \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape Each source has its own switch and exists on the versions that write it. Converted generically: a text log one element per line with the time it starts with, XML, JSON and INI as their structure, secrets left out; a database or binary listed, kept raw.} \\
 \addlinespace
 \texttt{virtualisation} & Windows XP & \texttt{VirtualBox and VMware Workstation configuration and logs, WSL 1 home folders} & text logs, XML, JSON, INI; databases and binaries & yes \\

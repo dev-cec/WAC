@@ -99,6 +99,8 @@ PHRASES = [
     ("master key file, version 2", "fichier de clé maîtresse, version 2"),
     ("MRUList and strings", "MRUList et chaînes"), ("MRUListEx and shell items", "MRUListEx et éléments de shell"),
     ("MRUListEx and UTF-16 strings", "MRUListEx et chaînes UTF-16"),
+    ("SYSTEM, SOFTWARE, DEFAULT, each profile's NTUSER.DAT and UsrClass.dat: every value of min_bytes or more",
+     "SYSTEM, SOFTWARE, DEFAULT, NTUSER.DAT et UsrClass.dat de chaque profil : toute valeur de min_bytes ou plus"),
     ("Chromium browsers: Secure Preferences, Preferences, Extensions\\<id>\\<version>\\manifest.json; Firefox: extensions.json; "
      "VS Code, VSCodium, Cursor: .<editor>\\extensions\\extensions.json",
      "navigateurs Chromium : Secure Preferences, Preferences, Extensions\\<id>\\<version>\\manifest.json ; Firefox : extensions.json ; "
@@ -174,6 +176,8 @@ WHOLE = {"files": "fichiers", "text": "texte", "observation": "observation",
          'NTUSER.DAT\\Software: SimonTatham\\PuTTY, Martin Prikryl\\WinSCP 2, WinRAR, 7-Zip': 'NTUSER.DAT\\Software : SimonTatham\\PuTTY, Martin Prikryl\\WinSCP 2, WinRAR, 7-Zip',
 }
 NOTES = {
+    "SAM and SECURITY are not walked: their large values are hashes and secrets.":
+        "SAM et SECURITY ne sont pas parcourues : leurs valeurs longues sont des condensats et des secrets.",
     "Each product has its own switch. Databases and logs only, not the user's files. Converted generically: a text log one element per line with the time it starts with, XML, JSON and INI as their structure, secrets left out; a database or binary listed, kept raw.":
         "Chaque produit a son interrupteur. Bases et journaux seulement, pas les fichiers de l'utilisateur. Conversion générique : un journal texte, un élément par ligne avec la date qui l'ouvre ; XML, JSON et INI en structure, secrets écartés ; une base ou un binaire listés, gardés bruts.",
     'Each product has its own switch. Converted generically: a text log one element per line with the time it starts with, XML, JSON and INI as their structure, secrets left out; a database or binary listed, kept raw.':

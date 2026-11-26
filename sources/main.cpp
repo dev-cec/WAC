@@ -82,6 +82,7 @@
 #include "user_shell_folders.h"
 #include "web_client.h"
 #include "browser_extensions.h"
+#include "registry_large_values.h"
 #include "jumplist_automatic.h"
 #include "jumplist_custom.h"
 #include "scheduledTasks.h"
@@ -1538,6 +1539,16 @@ void convertArtefacts(bool systemAvailable) {
 	                           L"artefacts.web_client", Text::StepWebClient);
 	convertArtefact<BrowserExtensions>(conf.artefacts.browserExtensions, "browser_extensions.json", Text::ArtefactBrowserExtensions,
 	                                   L"artefacts.browser_extensions", Text::StepBrowserExtensions);
+	{
+		RegistryLargeValues largeValues;
+		convertArtefactWith(largeValues, conf.artefacts.registryLargeValues,
+		                    { { "registry_large_values.json", Text::ArtefactRegistryLargeValues } },
+		                    L"artefacts.registry_large_values", Text::StepRegistryLargeValues);
+		// The bound said where the conversion is recorded: a value left out is never silent.
+		if (largeValues.leftOut() > 0)
+			auditRecord(L"Large registry values beyond max_values: " + std::to_wstring(largeValues.leftOut()) + L" not written",
+			            L"artefacts.registry_large_values.max_values", S_FALSE, Footprint::NONE);
+	}
 	convertArtefact<DnsServer>(conf.artefacts.dnsServer,
 	                           { { "dns_server_configuration.json", Text::ArtefactDnsServerConfiguration },
 	                             { "dns_server_zones.json", Text::ArtefactDnsServerZones },

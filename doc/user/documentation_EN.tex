@@ -421,6 +421,10 @@ artefacts:              # one key per artefact; a missing key is true
   recent_documents:        true   # Recent: shortcuts to the files each user opened
   recycle_bin:             true   # $I of every volume's recycle bin: what was deleted, by whom, when
   registry_backups:        true   # RegBack: the machine's older hives, raw copy only
+  registry_large_values:          # every value of the hives of min_bytes or more: a payload hidden in the registry
+    enabled:               true
+    min_bytes:             1024   # a smaller value is not written
+    max_values:            20000  # values written at most; those beyond are counted
   remote_administration:        # remote administration tools: connection logs, configuration
     <product>:             true   # one switch per product (section Applications' traces)
   root_certificates:       true   # root certificates of the machine and of each user
@@ -1436,6 +1440,23 @@ a value is not emitted (see chapter~\ref{chap:lecture}).
         access control entry its type, mask, SID and name. The administrative
         shares (\texttt{C\$}, \texttt{ADMIN\$}) are not there: Windows does not
         store them.
+  \item[\fichier{registry\_large\_values.json}] every value of the hives of
+        \texttt{min\_bytes} or more (1~KiB by default), wherever it lies: a
+        payload stored in the registry --- a script, a DLL, shellcode, encoded
+        or encrypted, which a launcher reads back and runs in memory --- lies
+        in a key no other artefact reads. Walked: SYSTEM, SOFTWARE, DEFAULT,
+        each profile's NTUSER.DAT and UsrClass.dat; never SAM nor SECURITY,
+        whose large values are hashes and secrets. Each value: \champ{Hive},
+        \champ{SID} (a user's hive), \champ{Key}, \champ{Value} (absent for
+        the key's default value), \champ{Type}, \champ{Size},
+        \champ{KeyLastWrite}, \champ{Sha256} and \champ{Entropy} of the whole
+        data (bits per byte: near 8 for compressed, encrypted or random data,
+        4 to 5 for text), \champ{Head} (its first 64 bytes in hexadecimal)
+        and, for a string, \champ{TextHead} (its first 128 characters). A
+        value named like a password gets its size, type and fingerprint, never
+        its bytes (\champ{HasPassword}). Telling a payload from a certificate
+        or a cache is the analysis' work. At most \texttt{max\_values}
+        values: those beyond are counted in \fichier{conversion.json}.
   \item[\fichier{network\_configuration.json}] network configuration read in
         the hives: host name and domain (\champ{Global}), and for each adapter
         its description and driver, a forced hardware address

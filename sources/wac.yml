@@ -231,6 +231,11 @@ artefacts:
   recent_documents:        true   # Recent: shortcuts to the files each user opened
   recycle_bin:             true   # $I of every volume's recycle bin: what was deleted, by whom, when
   registry_backups:        true   # RegBack: the machine's older hives, raw copy only
+  registry_large_values:          # every value of the hives of min_bytes or more, wherever it lies: a payload hidden in the registry;
+                                  # its size, SHA-256, entropy and first bytes (SAM and SECURITY not walked)
+    enabled:               true   # false: nothing read
+    min_bytes:             1024   # a smaller value is not written
+    max_values:            20000  # values written at most; those beyond are counted in conversion.json
   root_certificates:       true   # root certificates of the machine and of each user
   run_keys:                true   # Run and RunOnce keys of the machine and of each user
   scheduled_tasks:         true   # scheduled tasks: commands, triggers, authors, dates

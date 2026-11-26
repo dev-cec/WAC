@@ -554,6 +554,35 @@ try { if (Wants 'office_trust_records', 'typed_paths', 'word_wheel_query', 'run_
     if ($first) { Write-Output ("rootsubject=" + $first.Thumbprint + '|' + $first.GetNameInfo('SimpleName', $false)) }
 } } catch { WitnessFailure 'office_trust_records,typed_paths,word_wheel_query,run_mru,internet_settings,firewall,root_certificates' $_ }
 
+# 9b. B-095 lot 7: large registry values of known content, in wac's hive and
+#     in SOFTWARE — a binary that starts as a PE, a Base64 string, a value
+#     named like a password (its bytes never written), and two at the bound
+#     (min_bytes, 1024 by default): 1024 bytes taken, 1023 not. Fixed names: rewritten each cycle, never added.
+try { if (Wants 'registry_large_values') {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    function LargeWitness([string]$path, [string]$hive, [string]$sid, [string]$key, [string]$name, [byte[]]$bytes, [string]$kind) {
+        if (-not (Test-Path $path)) { New-Item -Force $path | Out-Null }
+        if ($kind -eq 'String') {
+            $text = [Text.Encoding]::ASCII.GetString($bytes)
+            New-ItemProperty -Force -Path $path -Name $name -PropertyType String -Value $text | Out-Null
+            $bytes = [Text.Encoding]::Unicode.GetBytes($text) + [byte[]](0, 0)
+        } else {
+            New-ItemProperty -Force -Path $path -Name $name -PropertyType Binary -Value $bytes | Out-Null
+        }
+        $digest = -join ($sha.ComputeHash($bytes) | ForEach-Object { $_.ToString('X2') })
+        "$hive|$sid|$key|$name|$($bytes.Length)|$digest"
+    }
+    $pe = [byte[]](0..8191 | ForEach-Object { ($_ * 7 + 3) % 256 }); $pe[0] = 0x4D; $pe[1] = 0x5A
+    $encoded = [Text.Encoding]::ASCII.GetBytes([Convert]::ToBase64String([byte[]](0..4499 | ForEach-Object { ($_ * 13 + 5) % 256 })))
+    $user = "Registry::HKEY_USERS\$wacSid\Software\WacLargeValueWitness"
+    Write-Output ("largevalue=" + (LargeWitness $user 'NTUSER.DAT' $wacSid 'Software\WacLargeValueWitness' 'payload' $pe 'Binary'))
+    Write-Output ("largevalue=" + (LargeWitness $user 'NTUSER.DAT' $wacSid 'Software\WacLargeValueWitness' 'encoded' $encoded 'String'))
+    Write-Output ("largesecret=" + (LargeWitness $user 'NTUSER.DAT' $wacSid 'Software\WacLargeValueWitness' 'WitnessPassword' ([byte[]](1..5000 | ForEach-Object { $_ % 251 })) 'Binary'))
+    $machine = 'HKLM:\SOFTWARE\WacLargeValueWitness'
+    Write-Output ("largevalue=" + (LargeWitness $machine 'SOFTWARE' '' 'WacLargeValueWitness' 'bound' ([byte[]](1..1024 | ForEach-Object { $_ % 256 })) 'Binary'))
+    Write-Output ("largesmall=" + (LargeWitness $machine 'SOFTWARE' '' 'WacLargeValueWitness' 'below' ([byte[]](1..1023 | ForEach-Object { $_ % 256 })) 'Binary'))
+} } catch { WitnessFailure 'registry_large_values' $_ }
+
 # 10. The data volume (a second fixed NTFS disk, label WACDATA): a file kept,
 #     a file created then deleted — the second $MFT and change journal.
 try { if (Wants 'mft', 'usn_journal') {

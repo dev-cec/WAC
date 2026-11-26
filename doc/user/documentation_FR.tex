@@ -424,6 +424,10 @@ artefacts:              # une clé par artefact ; une clé absente vaut true
   recent_documents:        true   # Recent : raccourcis vers les fichiers ouverts par chaque utilisateur
   recycle_bin:             true   # $I des corbeilles : quoi, par qui, quand
   registry_backups:        true   # RegBack : anciennes ruches de la machine, copie brute seule
+  registry_large_values:          # toute valeur des ruches de min_bytes ou plus : une charge cachée dans le registre
+    enabled:               true
+    min_bytes:             1024   # une valeur plus petite n'est pas écrite
+    max_values:            20000  # valeurs écrites au plus ; celles au-delà sont comptées
   remote_administration:        # administration à distance : journaux de connexion, configuration
     <produit>:             true   # un interrupteur par produit (section Traces d'applications)
   root_certificates:       true   # certificats racines de la machine et des utilisateurs
@@ -1474,6 +1478,25 @@ n'est pas émis (voir chapitre~\ref{chap:lecture}).
         chaque entrée de la liste de contrôle d'accès son type, son masque, le
         SID et son nom. Les partages administratifs (\texttt{C\$},
         \texttt{ADMIN\$}) n'y figurent pas : Windows ne les stocke pas.
+  \item[\fichier{registry\_large\_values.json}] toute valeur des ruches de
+        \texttt{min\_bytes} ou plus (1~Kio par défaut), où qu'elle soit :
+        une charge rangée dans le registre --- un script, une DLL, un code
+        machine, encodé ou chiffré, qu'un lanceur relit et exécute en mémoire
+        --- se trouve dans une clé qu'aucun autre artefact ne lit. Parcourues :
+        SYSTEM, SOFTWARE, DEFAULT, NTUSER.DAT et UsrClass.dat de chaque
+        profil ; jamais SAM ni SECURITY, dont les valeurs longues sont des
+        condensats et des secrets. Chaque valeur : \champ{Hive}, \champ{SID}
+        (ruche d'un utilisateur), \champ{Key}, \champ{Value} (absent pour la
+        valeur par défaut de la clé), \champ{Type}, \champ{Size},
+        \champ{KeyLastWrite}, \champ{Sha256} et \champ{Entropy} de la donnée
+        entière (bits par octet : près de 8 pour une donnée compressée,
+        chiffrée ou aléatoire, 4 à 5 pour du texte), \champ{Head} (ses 64
+        premiers octets en hexadécimal) et, pour une chaîne, \champ{TextHead}
+        (ses 128 premiers caractères). Une valeur nommée comme un mot de passe
+        a sa taille, son type et son empreinte, jamais ses octets
+        (\champ{HasPassword}). Distinguer une charge d'un certificat ou d'un
+        cache est le travail de l'analyse. Au plus \texttt{max\_values}
+        valeurs : celles au-delà sont comptées dans \fichier{conversion.json}.
   \item[\fichier{network\_configuration.json}] configuration réseau lue dans
         les ruches : nom d'hôte et domaine (\champ{Global}), et pour chaque carte
         sa description et son pilote, une adresse matérielle forcée

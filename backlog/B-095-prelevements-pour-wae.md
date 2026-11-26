@@ -81,7 +81,9 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
 - [x] Lot 4 : extensions — cycle `win11-test` vert (2026-11-25)
 - [x] Lot 5 : cache DNS — dnsapi, secours WMI sous Windows 11 26300 ; cycle `win11-test` vert (2026-11-26)
 - [ ] Lot 6 : Outlook — messages associés commités (7968c147), `pst_test` 1808/0 contre pypff ; aucun témoin de règle réelle ; cache des formulaires (`%LOCALAPPDATA%\Microsoft\FORMS`) pris (`outlook_forms`), témoin vert en VM (2026-11-26)
-- [ ] Décision de l'utilisateur sur T1027.011 et T1036.008
+- [x] Décision de l'utilisateur sur T1027.011 et T1036.008 : relevés bornés (2026-11-26)
+- [x] Lot 7 : valeurs de registre longues (T1027.011) — cycle `--only` vert au seuil de 1 Kio (2026-11-26)
+- [ ] Lot 8 : en-tête des fichiers des dossiers inscriptibles (T1036.008)
 - [ ] Cycle VM, manuels, règles WAE
 
 ## Journal
@@ -338,3 +340,49 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   Prefetch) ne regardaient pas si leur artefact avait été coupé par
   `--only`. Ils se sautent désormais (`switched_off`) ; rejoués : 0 ❌ sur ce
   cycle, et 0 ❌ sur le cycle complet du 2026-11-25, sans aucun saut.
+- 2026-11-26 : **décision de l'utilisateur** sur T1027.011 et T1036.008 :
+  les deux relevés bornés que je proposais. La fiche disait « contraire à
+  l'empreinte minimale » : faux, les deux lectures sont brutes et ne
+  laissent aucune trace ; leur coût est la durée et le volume. Lot 7 : les
+  valeurs de registre au-delà d'une taille réglable dans `wac.yml`, avec
+  leur taille et leurs premiers octets (WAE juge l'entropie et l'encodage).
+  Lot 8 : les premiers octets de chaque fichier des dossiers où un
+  utilisateur écrit (`Users`, `ProgramData`, `Temp`), plafonnés dans
+  `wac.yml`.
+- 2026-11-26 : **lot 7 écrit**. `registry_large_values.json` : toute valeur
+  de `min_bytes` ou plus (4096 d'abord, 1024 après mesure, réglable avec `max_values`,
+  20000) de SYSTEM, SOFTWARE, DEFAULT, NTUSER.DAT et UsrClass.dat ; SAM et
+  SECURITY jamais parcourues (condensats, secrets LSA). Pour chaque valeur :
+  ruche, SID, clé, nom, type, taille, dernière écriture de la clé, SHA-256
+  et entropie de Shannon de la donnée entière, 64 premiers octets en
+  hexadécimal, 128 premiers caractères d'une chaîne. Une valeur nommée
+  comme un mot de passe : taille et empreinte, jamais ses octets. Le
+  nombre laissé au-delà de `max_values` est consigné dans
+  `conversion.json`. Profondeur bornée à 512 niveaux (ruche forgée). Le
+  comptage préalable par regipy sur les ruches de la VM a dépassé 15 min :
+  abandonné, le volume sera mesuré par WAC en VM. Tests : 430/0,
+  `config_test` 109/0 ; mutation (valeur secrète écrite) vue échouer.
+  Témoins VM : un binaire PE de 8 Kio et une chaîne Base64 dans la ruche de
+  `wac`, une valeur nommée `WitnessPassword`, et dans SOFTWARE une valeur
+  de 4096 octets (prise) et une de 4095 (laissée), tailles et SHA-256
+  calculés dans la VM. Aucune trace nouvelle : lecture des copies des
+  ruches, pas de ligne `TRACE`.
+- 2026-11-26 : cycle `--only=registry_large_values` : premier passage, ❌ à
+  l'étape 4 seulement — les témoins écrits dans le registre vivant
+  n'étaient pas encore sur le disque (Windows les garde en mémoire une à
+  deux minutes) ; l'artefact ajouté à `REGISTRY_WITNESSES`, l'attente de
+  90 s du harnais s'applique. Les `TextHead` de valeurs JSON de Windows
+  (chemins échappés dans la donnée) exemptés du contrôle des doubles
+  barres, comme le texte des journaux d'applications. Second passage :
+  45 ✅, 0 ❌, les 4 témoins avec taille et SHA-256, la valeur secrète sans
+  ses octets, celle sous la borne écartée ; 125 valeurs au seuil de 4 Kio.
+  Mesure par le code de WAC (outil jetable, sous Wine, sur les ruches
+  rapatriées) : 1 315 valeurs à 1 Kio (SOFTWARE 689, SYSTEM 540, NTUSER 63,
+  DEFAULT 12, UsrClass 11), ~0,9 Mo de JSON. Seuil par défaut ramené à
+  1024 : un petit chargeur encodé passe sous 4 Kio. Témoins de la borne à
+  1024 et 1023 octets.
+- 2026-11-26 : cycle `--only=registry_large_values` au seuil de 1024 :
+  45 ✅, 0 ❌ ; 1 329 valeurs (SYSTEM 539, SOFTWARE 690, DEFAULT 12,
+  NTUSER.DAT 77, UsrClass.dat 11), 1,1 Mo ; témoins de la borne (1024
+  pris, 1023 écarté) verts. Table des artefacts régénérée (oubliée au
+  commit du cache des formulaires, rattrapée ici) ; manuels 0 débordement.

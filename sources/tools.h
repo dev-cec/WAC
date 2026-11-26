@@ -143,6 +143,7 @@ struct AppliConf {
 		bool users = true;            //!< local accounts (SAM): logons, failures, flags, password hashes
 		bool localGroups = true;      //!< members of each local group (SAM)
 		bool registryBackups = true;  //!< RegBack: the machine's older hives, raw copy only
+		bool registryLargeValues = true;  //!< every value of the hives above a size: a payload stored in the registry (B-095); its options: registryLargeValuesSettings
 		bool scheduledTasks = true;
 		bool services = true;         //!< services and drivers: configuration and live states
 		bool processes = true;        //!< live
@@ -230,7 +231,8 @@ struct AppliConf {
 			    || userShellFolders || webClient   // web client: TypedURLs
 			    || rdpClient   // the servers reached, in NTUSER.DAT
 			    || shortcuts   // a desktop redirected elsewhere is read in NTUSER.DAT (user_shell_folders.h)
-			    || applicationRegistry || cloudIdentity;   // PuTTY, WinSCP…; WorkplaceJoin
+			    || applicationRegistry || cloudIdentity   // PuTTY, WinSCP…; WorkplaceJoin
+			    || registryLargeValues;   // every value of NTUSER.DAT and UsrClass.dat above a size
 		}
 
 		/*! Whether an artefact asked for reads the event logs: they are a
@@ -268,6 +270,17 @@ struct AppliConf {
 			L"\\Windows\\Installer\\$PatchCache$", L"\\Windows\\System32\\catroot",
 			L"\\Windows\\System32\\catroot2", L"\\$Extend\\$RmMetadata" };
 	} deletedFilesSettings;
+	/*! The options of the large registry values (wac.yml, `artefacts:` →
+	 *  `registry_large_values:`, a section or a switch; its `enabled` is
+	 *  artefacts.registryLargeValues). */
+	struct RegistryLargeValuesSettings {
+		/*! A value of this size or more is written. 1 KiB: a stager of a
+		 *  few encoded lines is above it. Measured on the Windows 11 test
+		 *  machine (2026-11-26): 1,315 values, 0.9 MB of JSON, against 125
+		 *  at 4 KiB — a small price for the short payloads. */
+		int minBytes = 1024;
+		int maxValues = 20000;    //!< values written at most; those beyond are counted and said
+	} registryLargeValuesSettings;
 	/*! The options of the web server (wac.yml, `artefacts:` → `web_server:`,
 	 *  a section or a switch; its `enabled` is artefacts.webServer). */
 	struct WebServerSettings {
