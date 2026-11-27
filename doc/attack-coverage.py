@@ -166,7 +166,7 @@ LABELS = {
            "caption": "ATT\\&CK Enterprise {version} ({date}, SHA-256 {sha}): {techniques} Windows techniques and "
                       "sub-techniques; {covered} with at least one trace WAC collects, {nothing} whose sources are all "
                       "off the disk; {absent} (marked *) have no Windows analytic in ATT\\&CK and are decided from the technique itself. \\emph{{Logs}}: a log WAC takes holds a trace of the technique; \\emph{{Disk}}: an artefact on the disk does, beyond the logs. A Windows event log is only there if the "
-                      "machine kept it: WAC records the channels' configuration and the audit policy, which say so.",
+                      "machine kept it: WAC records the channels' configuration and the audit policy, which say so. A trace collected is not a detectable technique: WAE's coverage table (its doc/attack-coverage\\_EN.pdf) says, technique by technique, whether one of its rules decides from these traces, whether it only shows them as context, or whether none of them tells the technique.",
            "reasons": "Sources not taken, and why", "sep": "; "},
     "FR": {"technique": "Technique", "logs": "Journaux", "disk_short": "Disque", "yes": "oui", "left": "Sources non prises",
            "source": "Source de journal", "decision": "WAC",
@@ -175,7 +175,10 @@ LABELS = {
                       "sous-techniques Windows ; {covered} avec au moins une trace que WAC prélève, {nothing} dont "
                       "toutes les sources sont hors du disque ; {absent} (marquées *) n'ont pas d'analytique Windows dans ATT\\&CK et sont décidées d'après la technique elle-même. \\emph{{Journaux}} : un journal que WAC prend porte une trace de la technique ; \\emph{{Disque}} : un artefact sur le disque en porte une, hors des journaux. Un journal "
                       "d'événements n'est là que si la machine l'a tenu : WAC relève la configuration des canaux et "
-                      "la politique d'audit, qui le disent.",
+                      "la politique d'audit, qui le disent. Une trace prélevée n'est pas une technique détectable : "
+                      "le tableau de couverture de WAE (son doc/attack-coverage\\_FR.pdf) dit, technique par technique, "
+                      "si une de ses règles décide d'après ces traces, s'il ne les montre qu'en contexte, ou si aucune "
+                      "ne dit la technique.",
            "reasons": "Sources non prises, et pourquoi", "sep": " ; "},
 }
 
