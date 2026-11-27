@@ -84,7 +84,7 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
 - [x] Décision de l'utilisateur sur T1027.011 et T1036.008 : relevés bornés (2026-11-26)
 - [x] Lot 7 : valeurs de registre longues (T1027.011) — cycle `--only` vert au seuil de 1 Kio (2026-11-26)
 - [x] Lot 8 : en-tête des fichiers des dossiers inscriptibles (T1036.008) — cycle `--only` vert (2026-11-26)
-- [ ] Cycle VM, manuels, règles WAE
+- [x] Cycle VM, manuels, règles WAE — cycle complet vert après correctif (e44be0bc) ; 13 règles SQL de WAE (E-015, df11c95)
 
 ## Journal
 - 2026-11-23 : fiche créée à la demande de l'utilisateur, depuis le
@@ -444,3 +444,11 @@ retrouve ; puis la règle de WAE qui l'attend, écrite sur cette trace réelle.
   — fichiers réécrits entre la copie du `$MFT` et leur relecture),
   `outlook_forms`, et les sessions plus anciennes que le journal
   Security sautées et dites.
+- 2026-11-27 : WAE E-015 a écrit les règles des 13 techniques que ces
+  prélèvements rendent détectables (df11c95), chacune mesurée sur la
+  collecte complète du 2026-11-26 : seuls les témoins du harnais sortent.
+  Une mesure à retenir pour WAC : Windows 11 range lui-même un programme
+  en Base64 sous `Services\UCPD\DR` (protection du choix des
+  applications par défaut) — une valeur longue que `registry_large_values`
+  relève à raison, et que la règle de WAE écarte nommément. Restent : un
+  témoin de vraie règle Outlook, `offline_registry_test` sous Windows.
