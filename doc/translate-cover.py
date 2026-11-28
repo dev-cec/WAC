@@ -14,7 +14,7 @@ How it stays faithful to the original:
     calibrating each size on the measured width of the original line: Nunito
     Sans (weight 450) for the publisher line and the subtitle, Montserrat
     Medium for the letter-spaced capitals at the bottom (WAE's title:
-    Montserrat Bold);
+    Montserrat ExtraBold);
   - colours are sampled from the darkest quarter of each block's text pixels,
     before erasing;
   - erasing interpolates the background row by row between the pixels just
