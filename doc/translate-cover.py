@@ -1,22 +1,36 @@
 #!/usr/bin/env python3
-"""translate-cover.py — builds the English cover page from the French one.
+"""translate-cover.py — builds a cover page in another language from a cover.
 
-The French cover (`cover_FR.png`) is a raster image: its text cannot be
-edited, only repainted. This script erases each French text block and redraws
-the English text in the same fonts, sizes, colours and positions, so both
-covers share one layout and stay in step.
+A cover (`cover_FR.png`) is a raster image: its text cannot be edited, only
+repainted. This script erases each text block and redraws the other
+language's text in the same fonts, sizes, colours and positions, so both
+covers share one layout and stay in step. What to repaint is a layout file
+(`translate-cover.json` beside this script, or --layout): WAC's covers and
+WAE's, which keeps a byte-for-byte copy of this script (its check-shared.sh),
+each have their own.
 
 How it stays faithful to the original:
   - fonts were identified by overlaying candidates on the original glyphs and
-    calibrating each size on the measured width of the French line: Nunito Sans
-    (weight 450) for the publisher line and the subtitle, Montserrat Medium for
-    the letter-spaced capitals at the bottom;
+    calibrating each size on the measured width of the original line: Nunito
+    Sans (weight 450) for the publisher line and the subtitle, Montserrat
+    Medium for the letter-spaced capitals at the bottom (WAE's title:
+    Montserrat Bold);
   - colours are sampled from the darkest quarter of each block's text pixels,
     before erasing;
-  - erasing interpolates the background row by row between the pixels just left
-    and right of the block, which preserves the page's gradients;
-  - the CEC emblem is left untouched: it is an official badge, its lettering is
+  - erasing interpolates the background row by row between the pixels just
+    left and right of the block, which preserves the page's gradients;
+  - an official badge (the CEC emblem) is left untouched: its lettering is
     part of the drawing.
+
+The layout (JSON), its paths relative to its own folder:
+  source, output         the cover read, the cover written
+  fonts                  {name: file}, the files looked for in --fonts
+  colours                {name: [x0, y0, x1, y1]}, sampled before any erasing
+  erase                  [[x0, y0, x1, y1], ...], the blocks erased
+  lines                  [{font, axes, size | fit: {text, width}, tracking,
+                           x, cap_top, text, colour}, ...]: each line drawn,
+                         its capital-letter top at cap_top; tracking in em;
+                         fit: the size at which the original text spans width
 
 Fonts (SIL Open Font License), downloaded next to this script or passed with
 --fonts:
@@ -24,9 +38,10 @@ Fonts (SIL Open Font License), downloaded next to this script or passed with
   https://github.com/google/fonts/raw/main/ofl/nunitosans/NunitoSans%5BYTLC%2Copsz%2Cwdth%2Cwght%5D.ttf
 
 Usage:
-  python3 translate-cover.py [--fonts DIR] [cover_FR.png] [cover_EN.png]
+  python3 translate-cover.py [--fonts DIR] [--layout translate-cover.json]
 """
 import argparse
+import json
 import os
 import statistics
 import sys
@@ -56,16 +71,18 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--fonts", default=here)
-    ap.add_argument("source", nargs="?", default=os.path.join(here, "cover_FR.png"))
-    ap.add_argument("output", nargs="?", default=os.path.join(here, "cover_EN.png"))
+    ap.add_argument("--layout", default=os.path.join(here, "translate-cover.json"))
     a = ap.parse_args()
-    montserrat = os.path.join(a.fonts, "Montserrat[wght].ttf")
-    nunito = os.path.join(a.fonts, "NunitoSans[YTLC,opsz,wdth,wght].ttf")
-    for f in (montserrat, nunito):
-        if not os.path.exists(f):
-            sys.exit(f"missing font: {f} (see the header of this script)")
+    with open(a.layout, encoding="utf-8") as f:
+        layout = json.load(f)
+    base = os.path.dirname(os.path.abspath(a.layout))
+    fonts = {name: os.path.join(a.fonts, file) for name, file in layout["fonts"].items()}
+    for path in fonts.values():
+        if not os.path.exists(path):
+            sys.exit(f"missing font: {path} (see the header of this script)")
+    output = os.path.join(base, layout["output"])
 
-    im = Image.open(a.source).convert("RGB")
+    im = Image.open(os.path.join(base, layout["source"])).convert("RGB")
     px = im.load()
 
     def colour(box):
@@ -92,46 +109,24 @@ def main():
             draw.text((xx, cap_top - top), ch, font=f, fill=fill)
             xx += f.getlength(ch) + tracking
 
-    # Blocks measured on the French cover (pixels of the 1024 x 1536 image).
-    publisher, subtitle = (70, 258, 651, 275), (74, 571, 893, 656)
-    labels = [(70, 1397, 169, 1428), (227, 1397, 335, 1428), (381, 1397, 489, 1429)]
-    motto = (603, 1341, 796, 1395)
-
-    c_publisher, c_subtitle = colour(publisher), colour(subtitle)
-    c_labels, c_motto = colour((70, 1397, 489, 1429)), colour(motto)
-    for box in [publisher, subtitle] + labels + [motto]:
+    colours = {name: colour(box) for name, box in layout["colours"].items()}
+    for box in layout["erase"]:
         erase(box)
 
     draw = ImageDraw.Draw(im)
-    nunito_axes = [450, 100, 12, 500]          # weight, width, optical size, YTLC
+    for line in layout["lines"]:
+        path, axes, tracking = fonts[line["font"]], line["axes"], line.get("tracking", 0.0)
+        fit = line.get("fit")
+        size = fitted_size(path, axes, fit["text"], fit["width"], tracking) if fit else line["size"]
+        write(draw, line["x"], line["cap_top"], line["text"], font(path, size, axes),
+              colours[line["colour"]], tracking * size)
 
-    # Publisher line: size fitted on the French line, with the same tracking.
-    size = fitted_size(nunito, nunito_axes,
-                       "Créé par le Centre d’Excellence Cyberdéfense Aérospatiale (CEC)", 581, 0.04)
-    write(draw, 70, 261, "Created by the Aerospace Cyber Defence Centre of Excellence (CEC)",
-          font(nunito, size, nunito_axes), c_publisher, 0.04 * size)
-
-    size = fitted_size(nunito, nunito_axes, "Logiciel de prélèvement d’artefacts Windows", 819)
-    f = font(nunito, size, nunito_axes)
-    write(draw, 74, 574, "Windows artefact collection software", f, c_subtitle)
-    write(draw, 74, 622, "for digital forensic investigation", f, c_subtitle)
-
-    f = font(montserrat, 14.5, [500])
-    for x, (l1, l2) in [(70, ("SYSTEM", "ARTEFACTS")), (227, ("USER", "FILES")),
-                        (381, ("DIGITAL", "EVIDENCE"))]:
-        write(draw, x, 1397, l1, f, c_labels, 0.16 * 14.5)
-        write(draw, x, 1418, l2, f, c_labels, 0.16 * 14.5)
-
-    f = font(montserrat, 14.3, [500])
-    for y, text in [(1341, "A TOOL IN SUPPORT"), (1362, "OF DIGITAL"), (1383, "INVESTIGATION")]:
-        write(draw, 603, y, text, f, c_motto, 0.16 * 14.3)
-
-    im.save(a.output)
-    print(f"written: {a.output}")
+    im.save(output)
+    print(f"written: {output}")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, KeyError) as e:
         sys.exit(f"error: {e}")

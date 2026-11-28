@@ -1,0 +1,234 @@
+{
+ "source": "cover_FR.png",
+ "output": "cover_EN.png",
+ "fonts": {
+  "montserrat": "Montserrat[wght].ttf",
+  "nunito": "NunitoSans[YTLC,opsz,wdth,wght].ttf"
+ },
+ "colours": {
+  "publisher": [
+   70,
+   258,
+   651,
+   275
+  ],
+  "subtitle": [
+   74,
+   571,
+   893,
+   656
+  ],
+  "labels": [
+   70,
+   1397,
+   489,
+   1429
+  ],
+  "motto": [
+   603,
+   1341,
+   796,
+   1395
+  ]
+ },
+ "erase": [
+  [
+   70,
+   258,
+   651,
+   275
+  ],
+  [
+   74,
+   571,
+   893,
+   656
+  ],
+  [
+   70,
+   1397,
+   169,
+   1428
+  ],
+  [
+   227,
+   1397,
+   335,
+   1428
+  ],
+  [
+   381,
+   1397,
+   489,
+   1429
+  ],
+  [
+   603,
+   1341,
+   796,
+   1395
+  ]
+ ],
+ "lines": [
+  {
+   "font": "nunito",
+   "axes": [
+    450,
+    100,
+    12,
+    500
+   ],
+   "fit": {
+    "text": "Créé par le Centre d’Excellence Cyberdéfense Aérospatiale (CEC)",
+    "width": 581
+   },
+   "tracking": 0.04,
+   "x": 70,
+   "cap_top": 261,
+   "text": "Created by the Aerospace Cyber Defence Centre of Excellence (CEC)",
+   "colour": "publisher"
+  },
+  {
+   "font": "nunito",
+   "axes": [
+    450,
+    100,
+    12,
+    500
+   ],
+   "fit": {
+    "text": "Logiciel de prélèvement d’artefacts Windows",
+    "width": 819
+   },
+   "x": 74,
+   "cap_top": 574,
+   "text": "Windows artefact collection software",
+   "colour": "subtitle"
+  },
+  {
+   "font": "nunito",
+   "axes": [
+    450,
+    100,
+    12,
+    500
+   ],
+   "fit": {
+    "text": "Logiciel de prélèvement d’artefacts Windows",
+    "width": 819
+   },
+   "x": 74,
+   "cap_top": 622,
+   "text": "for digital forensic investigation",
+   "colour": "subtitle"
+  },
+  {
+   "font": "montserrat",
+   "axes": [
+    500
+   ],
+   "size": 14.5,
+   "tracking": 0.16,
+   "x": 70,
+   "cap_top": 1397,
+   "text": "SYSTEM",
+   "colour": "labels"
+  },
+  {
+   "font": "montserrat",
+   "axes": [
+    500
+   ],
+   "size": 14.5,
+   "tracking": 0.16,
+   "x": 70,
+   "cap_top": 1418,
+   "text": "ARTEFACTS",
+   "colour": "labels"
+  },
+  {
+   "font": "montserrat",
+   "axes": [
+    500
+   ],
+   "size": 14.5,
+   "tracking": 0.16,
+   "x": 227,
+   "cap_top": 1397,
+   "text": "USER",
+   "colour": "labels"
+  },
+  {
+   "font": "montserrat",
+   "axes": [
+    500
+   ],
+   "size": 14.5,
+   "tracking": 0.16,
+   "x": 227,
+   "cap_top": 1418,
+   "text": "FILES",
+   "colour": "labels"
+  },
+  {
+   "font": "montserrat",
+   "axes": [
+    500
+   ],
+   "size": 14.5,
+   "tracking": 0.16,
+   "x": 381,
+   "cap_top": 1397,
+   "text": "DIGITAL",
+   "colour": "labels"
+  },
+  {
+   "font": "montserrat",
+   "axes": [
+    500
+   ],
+   "size": 14.5,
+   "tracking": 0.16,
+   "x": 381,
+   "cap_top": 1418,
+   "text": "EVIDENCE",
+   "colour": "labels"
+  },
+  {
+   "font": "montserrat",
+   "axes": [
+    500
+   ],
+   "size": 14.3,
+   "tracking": 0.16,
+   "x": 603,
+   "cap_top": 1341,
+   "text": "A TOOL IN SUPPORT",
+   "colour": "motto"
+  },
+  {
+   "font": "montserrat",
+   "axes": [
+    500
+   ],
+   "size": 14.3,
+   "tracking": 0.16,
+   "x": 603,
+   "cap_top": 1362,
+   "text": "OF DIGITAL",
+   "colour": "motto"
+  },
+  {
+   "font": "montserrat",
+   "axes": [
+    500
+   ],
+   "size": 14.3,
+   "tracking": 0.16,
+   "x": 603,
+   "cap_top": 1383,
+   "text": "INVESTIGATION",
+   "colour": "motto"
+  }
+ ]
+}
