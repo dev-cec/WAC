@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# build-docs.sh — builds the PDF of every WAC document (or of those named),
+# build-docs.sh — builds the PDF of every document of the project (or of those
+# named) — WAC's, and WAE's, which keeps a byte-for-byte copy of this script,
 # with the command of the editor's recipe (LaTeX Workshop, "latexmk
 # (lualatex)"), then removes the build artefacts the editor's clean step
 # removes: only the .tex and the .pdf stay beside each other.
