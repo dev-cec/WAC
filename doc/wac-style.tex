@@ -1,6 +1,8 @@
 % wac-style.tex — layout shared by every WAC document (user manuals, testing
 % guides), French and English editions alike: one copy, so that they cannot
-% drift apart.
+% drift apart. WAE's manuals use it too, as a byte-for-byte copy
+% (WAE/doc/wac-style.tex, checked by WAE's check-shared.sh): changed here,
+% then copied.
 %
 % Built with LuaLaTeX:  latexmk -lualatex <document>.tex  (then latexmk -c).
 %
@@ -10,6 +12,7 @@
 %   \newcommand{\wacpageof}{...}        footer: "Page N <of> M"
 %   \newcommand{\wacnotetitle}{...}     default title of the "note" box
 %   \newcommand{\wacwarningtitle}{...}  default title of the "attention" box
+%   \newcommand{\wacproduct}{...}       optional: the product of the running header (WAC by default)
 % and AFTER it its \hypersetup (PDF title, author, subject).
 
 % ---------------------------------------------------------------- fonts, language
@@ -69,7 +72,8 @@
 % Headers and footers
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{gris}WAC — \wacdoctitle}
+\providecommand{\wacproduct}{WAC}
+\fancyhead[L]{\small\color{gris}\wacproduct{} — \wacdoctitle}
 \fancyhead[R]{\small\color{gris}\leftmark}
 % Footer: "Page N of M" (the word set by \wacpageof), readable. A bare, small, light-grey number went
 % unnoticed.
