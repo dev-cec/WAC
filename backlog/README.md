@@ -92,11 +92,11 @@ attendent et que WAC ne relève pas encore, technique ATT&CK par technique.
 | Fiche | Sujet | Statut | Priorité | Effort |
 |---|---|---|---|---|
 | [B-095](B-095-prelevements-pour-wae.md) | Prélèvements demandés par l'analyse de WAE | en cours | P2 | gros |
-| [B-096](B-096-strategie-audit-decodee.md) | Stratégie d'audit décodée (PolAdtEv), pour E-016 de WAE | en cours | P2 | moyen |
 
 ## Réalisé
 
 Dans [archives/](archives/) :
+- [B-096 — stratégie d'audit décodée (PolAdtEv), journalisation PowerShell](archives/B-096-strategie-audit-decodee.md) : fait (3c408e6a)
 - [B-000 — point de départ](archives/B-000-point-de-depart.md) : ce que WAC
   faisait au 29 septembre 2026, de la version d'origine de 2025 à la migration,
   avec les décisions, leurs raisons et les commits ;

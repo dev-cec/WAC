@@ -2,7 +2,7 @@
 
 | Statut | Priorité | Effort |
 |---|---|---|
-| en cours | P2 | moyen |
+| fait (3c408e6a) | P2 | moyen |
 
 ## Pourquoi
 Demande de l'utilisateur (2026-11-28), pour WAE (fiche E-016) : « aucune
@@ -100,3 +100,4 @@ Aussi, la **stratégie de journalisation PowerShell** (même besoin : pas de
 - 2026-11-29 : cycle complet sur win11-test : 702 ✅, 0 ❌, innocuité verte.
   WAC recompilé après la mise à jour du catalogue, `bin/` vérifié (`cmp`),
   tests unitaires verts.
+- 2026-11-29 : commité (3c408e6a), fiche archivée.
