@@ -978,6 +978,15 @@ HRESULT EventLogConfiguration::getData() {
 	// The ETW sessions started at boot (EventLog-Security, DefenderApiLogger…):
 	// Start 0 stops one, a known way to blind the logs without touching them.
 	if (conf.CurrentControlSet) read(conf.CurrentControlSet, L"Control\\WMI\\Autologger", L"WMI\\Autologger");
+	// B-096: the PowerShell logging policy (ScriptBlockLogging, ModuleLogging,
+	// Transcription), Windows PowerShell's and PowerShell 7's: without it, no
+	// 4104 but the blocks Windows deems suspicious. ModuleLogging's module list
+	// is a key of its own.
+	if (conf.Software) {
+		read(conf.Software, L"Policies\\Microsoft\\Windows\\PowerShell", L"Policies\\PowerShell");
+		read(conf.Software, L"Policies\\Microsoft\\Windows\\PowerShell\\ModuleLogging", L"Policies\\PowerShell\\ModuleLogging");
+		read(conf.Software, L"Policies\\Microsoft\\PowerShellCore", L"Policies\\PowerShellCore");
+	}
 	return ERROR_SUCCESS;
 }
 

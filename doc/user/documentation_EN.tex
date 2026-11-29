@@ -1141,8 +1141,13 @@ a value is not emitted (see chapter~\ref{chap:lecture}).
         LSA secrets and the dates of their values (\texttt{DefaultPassword}
         reveals an automatic logon's stored password, \texttt{\_SC\_<service>}
         a service running under an account), number of cached domain logon
-        slots and how many are used, audit policy (\champ{PolAdtEv}, as bytes:
-        its layout is not published), and the account rights (\champ{AccountRights},
+        slots and how many are used, audit policy (\champ{PolAdtEv}, its bytes;
+        its layout is not published but was measured: when it is one of the
+        layouts measured — Windows 11 build 26300, Windows Server 2025 —,
+        \champ{Subcategories} gives each subcategory, its category, GUID and
+        English name, audited in \champ{Success} and \champ{Failure}, as
+        \texttt{auditpol} shows it; otherwise \champ{Decoded} is false and
+        \champ{NotDecodedBecause} says why, never a guessed reading), and the account rights (\champ{AccountRights},
         read from \texttt{Policy\textbackslash Accounts}): for each account or
         group, its privileges (\champ{Privileges}, e.g. \texttt{SeDebugPrivilege},
         \texttt{SeBackupPrivilege}) and its logon rights (\champ{LogonRights}).
@@ -1479,7 +1484,12 @@ a value is not emitted (see chapter~\ref{chap:lecture}).
         the classic logs (\texttt{Services\textbackslash EventLog}: file,
         \champ{MaxSize}, \champ{Retention}, access) and the ETW sessions
         started at boot (\texttt{WMI\textbackslash Autologger}: \champ{Start},
-        file, size). An intruder who disables a channel, shrinks a log, opens
+        file, size), and the PowerShell logging policy
+        (\texttt{Policies\textbackslash PowerShell} and
+        \texttt{Policies\textbackslash PowerShellCore}:
+        \champ{ScriptBlockLogging}, \champ{ModuleLogging} and its modules,
+        \champ{Transcription}): without it, PowerShell logs only the script
+        blocks Windows deems suspicious. An intruder who disables a channel, shrinks a log, opens
         its access or stops a session such as \texttt{EventLog-Security} leaves
         the trace there;
         \champ{KeyLastWrite} dates the last change of each.

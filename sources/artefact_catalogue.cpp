@@ -102,7 +102,7 @@ const std::vector<ArtefactEntry>& artefactCatalogue() {
 		  { { VISTA, L"Windows\\System32\\LogFiles\\WMI, Windows\\System32\\WDI, Windows\\Logs, ProgramData\\Microsoft\\Diagnosis\\ETLLogs", L"ETL trace files, raw copy", false } },
 		  L"Copied raw: not converted (kernel events in MOF form, providers' manifests)." },
 		{ "event_log_configuration", XP, 0, XP,
-		  { { XP, L"SYSTEM\\CurrentControlSet\\Services\\EventLog", L"registry keys", true },
+		  { { XP, L"SYSTEM\\CurrentControlSet\\Services\\EventLog; the PowerShell logging policy: SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell, Policies\\Microsoft\\PowerShellCore", L"registry keys", true },
 		    { VISTA, L"…and SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels, Control\\WMI\\Autologger", L"registry keys", true } }, L"" },
 		{ "events", XP, 0, XP,
 		  { { XP, L"Windows\\System32\\config\\*.evt", L"EVT (LfLe records)", true },

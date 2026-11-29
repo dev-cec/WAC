@@ -363,9 +363,47 @@ try { if (Wants 'security') {
     # reads as nothing; reg.exe gives its bytes in hexadecimal on every Windows.
     $audit = & reg.exe query 'HKLM\SECURITY\Policy\PolAdtEv' /ve | Where-Object { $_ -match '\sREG_NONE\s' }
     Write-Output ("audit=" + ($audit -split '\s+')[-1])
+    # What auditpol says of each subcategory (B-096): GUID|setting value
+    # (0 none, 1 success, 2 failure, 3 both), from auditpol /backup — a number,
+    # whatever the system's language; /get /r gives words, in the console's
+    # code page (accents lost through the agent, measured). The file is the
+    # harness's, removed at once.
+    $backup = 'C:\wactest\wac-auditpol.csv'
+    & auditpol.exe /backup /file:$backup | Out-Null
+    # Its header is in the system's language too: the columns are named here.
+    $policy = Import-Csv $backup -Header Machine, Target, Subcategory, Guid, Inclusion, Exclusion, Value |
+        Where-Object { $_.Guid -match '^\{[0-9A-Fa-f-]{36}\}$' }
+    Remove-Item -Force $backup
+    Write-Output ("auditpol=" + (($policy | ForEach-Object { "$($_.Guid)|$($_.Value)" }) -join ';'))
     $slots = @((Get-Item 'HKLM:\SECURITY\Cache' -ErrorAction SilentlyContinue).Property | Where-Object { $_ -match '^NL\$\d+$' }).Count
     Write-Output "nl_slots=$slots"
 } } catch { WitnessFailure 'security' $_ }
+
+# 7b. The PowerShell logging policy (B-096): a witness that changes nothing —
+#     transcription named but off (EnableTranscripting 0) —, and what the
+#     policy keys hold, read live. Left in place, like the persistence
+#     witnesses: it turns nothing on.
+try { if (Wants 'event_log_configuration') {
+    $transcription = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\Transcription'
+    New-Item -Force $transcription | Out-Null
+    New-ItemProperty -Force -Path $transcription -Name 'EnableTranscripting' -PropertyType DWord -Value 0 | Out-Null
+    New-ItemProperty -Force -Path $transcription -Name 'OutputDirectory' -Value 'C:\wactest\wac-transcripts' | Out-Null
+    # WAC copies the hive raw: the key written to it now (RegFlushKey), not
+    # left in memory for Windows' lazy flush (missed by the first cycle).
+    $writable = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SOFTWARE\Policies\Microsoft\Windows\PowerShell\Transcription', $true)
+    $writable.Flush()
+    $writable.Close()
+    # Every value under the policy keys, as "Source|Key|Value|Data;...".
+    $read = foreach ($root in 'Policies\Microsoft\Windows\PowerShell', 'Policies\Microsoft\PowerShellCore') {
+        $path = "HKLM:\SOFTWARE\$root"
+        if (-not (Test-Path $path)) { continue }
+        $source = if ($root -like '*PowerShellCore') { 'Policies\PowerShellCore' } else { 'Policies\PowerShell' }
+        foreach ($key in Get-ChildItem $path) {
+            foreach ($name in $key.Property) { "$source|$($key.PSChildName)|$name|$($key.GetValue($name))" }
+        }
+    }
+    Write-Output ("pspolicy=" + ($read -join ';'))
+} } catch { WitnessFailure 'event_log_configuration' $_ }
 
 # 8. Persistence witnesses. Harmless: they name programs and DLLs that do not
 #    exist, for an executable name nothing runs. Written before the first

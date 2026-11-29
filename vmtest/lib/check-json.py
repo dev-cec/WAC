@@ -2567,6 +2567,20 @@ def check_small_file_artefacts(folder):
                f"root_certificates.json: the {len(mine)} roots of LocalMachine\\Root as Windows lists them, every SHA-1 = its thumbprint",
                f"root_certificates.json: roots {len(mine)} / Windows {len(expected)}, mismatched {mismatched[:3]}, subject {subject_ok}")
 
+    logging = load(folder, "event_log_configuration.json")
+    if isinstance(logging, list) and "pspolicy" in reference:
+        # B-096: every value Windows holds under the PowerShell policy keys, in
+        # the record of its key, and the witness (transcription named, off).
+        windows = {tuple(v.split("|", 3)) for v in reference["pspolicy"].split(";") if v.count("|") == 3}
+        mine = {(r.get("Source"), r.get("Name"), name, str(value)) for r in logging
+                if str(r.get("Source", "")).startswith("Policies\\") for name, value in r.items()
+                if name not in ("Source", "Name", "KeyLastWrite", "KeyLastWriteUtc", "Context")}
+        witness = ("Policies\\PowerShell", "Transcription", "EnableTranscripting", "0") in mine and \
+                  ("Policies\\PowerShell", "Transcription", "OutputDirectory", "C:\\wactest\\wac-transcripts") in mine
+        report(mine == windows and witness,
+               f"event_log_configuration.json: the {len(windows)} value(s) of the PowerShell policy keys as Windows reads them, witness found",
+               f"event_log_configuration.json: PowerShell policy {sorted(mine)[:3]} / Windows {sorted(windows)[:3]}, witness {witness}")
+
     security = load(folder, "security.json")
     if isinstance(security, dict) and "secrets" in reference:
         # Compared as sets: PowerShell sorts without case, Python with it.
@@ -2583,6 +2597,8 @@ def check_small_file_artefacts(folder):
         report((security.get("AuditPolicy") or {}).get("PolAdtEv") == reference.get("audit"),
                "security.json: PolAdtEv identical to Windows' byte for byte",
                "security.json: PolAdtEv differs from Windows'")
+        if "auditpol" in reference:
+            report(*audit_subcategories_as_auditpol(security, reference["auditpol"]))
         slots = (security.get("CachedLogons") or {}).get("Slots", 0)
         report(str(slots) == reference.get("nl_slots"),
                f"security.json: {slots} cached logon slot(s), as Windows counts them",
@@ -8438,6 +8454,32 @@ def check_local_groups(folder):
         print(f"  \u274c local_groups.json: witness wacpw ({wacpw}) absent from Administrators {sorted(admins)}")
         found += 1
     return found
+
+
+def audit_subcategories_as_auditpol(security, said):
+    """security.json's decoded audit policy (B-096) against auditpol /backup
+    made at the same moment ("GUID|setting value;...", 0 to 3): every
+    subcategory auditpol lists, decoded once, auditing what it says. A
+    value that is not 0 to 3 fails, never passes silently.
+    Returns (ok, success text, failure text) for report()."""
+    audit = security.get("AuditPolicy") or {}
+    windows, unknown = {}, []
+    for item in filter(None, said.split(";")):
+        guid, _, setting = item.partition("|")
+        if setting not in ("0", "1", "2", "3"):
+            unknown.append(setting)
+            continue
+        windows[guid.upper()] = (setting in ("1", "3"), setting in ("2", "3"))
+    if not audit.get("Decoded"):
+        return (False, "", f"security.json: audit policy not decoded ({audit.get('NotDecodedBecause')}), auditpol lists {len(windows)}")
+    mine = {}
+    for sub in audit.get("Subcategories", []):
+        mine.setdefault(sub.get("Guid", "").upper(), []).append((sub.get("Success"), sub.get("Failure")))
+    differ = [g for g, v in windows.items() if mine.get(g) != [v]] + [g for g in mine if g not in windows]
+    audited = sum(1 for v in windows.values() if any(v))
+    return (not differ and not unknown,
+            f"security.json: the {len(windows)} audit subcategories decoded as auditpol shows them ({audited} audited)",
+            f"security.json: audit subcategories differ from auditpol: {differ[:4]}, settings not read {unknown[:2]}")
 
 
 def check_account_rights(folder):

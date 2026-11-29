@@ -278,7 +278,7 @@ private:
 
 /*! The configuration of one event log channel. */
 struct EventLogChannel {
-	std::wstring source;        //!< "WINEVT\\Channels" (SOFTWARE), "Services\\EventLog" (SYSTEM, the classic logs) or "WMI\\Autologger" (SYSTEM, the ETW sessions started at boot)
+	std::wstring source;        //!< "WINEVT\\Channels" (SOFTWARE), "Services\\EventLog" (SYSTEM, the classic logs), "WMI\\Autologger" (SYSTEM, the ETW sessions started at boot), or "Policies\\PowerShell", "Policies\\PowerShellCore" (SOFTWARE, the PowerShell logging policy, B-096)
 	std::wstring name;          //!< the channel ("Microsoft-Windows-PowerShell/Operational", "Security")
 	std::vector<std::pair<std::wstring, Json>> values; //!< its values, as stored (Enabled, MaxSize, Retention, ChannelAccess, File…)
 	FILETIME keyLastWriteUtc = { 0 };   //!< last write of its key: its last configuration change

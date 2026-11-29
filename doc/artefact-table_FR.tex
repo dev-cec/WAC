@@ -56,7 +56,7 @@
 \texttt{etw\_logs} & Windows Vista & \texttt{Windows\textbackslash{}System32\textbackslash{}LogFiles\textbackslash{}WMI, Windows\textbackslash{}System32\textbackslash{}WDI, Windows\textbackslash{}Logs, ProgramData\textbackslash{}Microsoft\textbackslash{}Diagnosis\textbackslash{}ETLLogs} & fichiers de trace ETL, copie brute & non \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape Copié brut : non converti (événements du noyau au format MOF, manifestes des fournisseurs).} \\
 \addlinespace
-\texttt{event\_log\_configuration} & Windows XP & \texttt{SYSTEM\textbackslash{}CurrentControlSet\textbackslash{}Services\textbackslash{}EventLog} & clés de registre & oui \\
+\texttt{event\_log\_configuration} & Windows XP & \texttt{SYSTEM\textbackslash{}CurrentControlSet\textbackslash{}Services\textbackslash{}EventLog ; la stratégie de journalisation PowerShell : SOFTWARE\textbackslash{}Policies\textbackslash{}Microsoft\textbackslash{}Windows\textbackslash{}PowerShell, Policies\textbackslash{}Microsoft\textbackslash{}PowerShellCore} & clés de registre & oui \\
  & Windows Vista & \texttt{…et SOFTWARE\textbackslash{}Microsoft\textbackslash{}Windows\textbackslash{}CurrentVersion\textbackslash{}WINEVT\textbackslash{}Channels, Control\textbackslash{}WMI\textbackslash{}Autologger} & clés de registre & oui \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape toujours présent depuis Windows XP} \\
 \addlinespace

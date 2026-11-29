@@ -2,6 +2,7 @@
  *  \brief The SECURITY hive (see security_hive.h).
  */
 #include "security_hive.h"
+#include "audit_policy.h"
 #include "context.h"
 #include "registry_common.h"
 #include <cstring>
@@ -234,7 +235,25 @@ HRESULT SecurityHive::toJson() {
 	if (!auditPolicy_.empty()) {
 		Json audit = Json::obj();
 		audit.add(L"PolAdtEv", Json::str(toHexadecimal(auditPolicy_.data(), auditPolicy_.size())));
-		audit.add(L"Decoded", Json::boolean(false));
+		// B-096: decoded only when its layout is a measured one (audit_policy.h).
+		const DecodedAuditPolicy decoded = decodeAuditPolicy(auditPolicy_.data(), auditPolicy_.size());
+		audit.add(L"Decoded", Json::boolean(decoded.decoded));
+		if (!decoded.decoded) audit.add(L"NotDecodedBecause", Json::str(decoded.reason));
+		if (decoded.decoded) {
+			Json list = Json::arr();
+			for (const AuditSetting& setting : decoded.settings) {
+				Json one = Json::obj();
+				one.add(L"Category", Json::str(setting.category));
+				one.add(L"CategoryGuid", Json::str(setting.categoryGuid));
+				if (setting.name != nullptr) one.add(L"Subcategory", Json::str(setting.name));
+				one.add(L"Guid", Json::str(setting.guid));
+				one.add(L"Success", Json::boolean((setting.value & 1) != 0));
+				one.add(L"Failure", Json::boolean((setting.value & 2) != 0));
+				if ((setting.value & ~3u) != 0) one.add(L"Value", Json::num(setting.value));   // bits auditpol never set: said, not dropped
+				list.push(std::move(one));
+			}
+			audit.add(L"Subcategories", std::move(list));
+		}
 		addDate(audit, L"KeyLastWrite", auditPolicyLastWriteUtc_);
 		o.add(L"AuditPolicy", std::move(audit));
 	}

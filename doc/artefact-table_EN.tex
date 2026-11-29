@@ -56,7 +56,7 @@
 \texttt{etw\_logs} & Windows Vista & \texttt{Windows\textbackslash{}System32\textbackslash{}LogFiles\textbackslash{}WMI, Windows\textbackslash{}System32\textbackslash{}WDI, Windows\textbackslash{}Logs, ProgramData\textbackslash{}Microsoft\textbackslash{}Diagnosis\textbackslash{}ETLLogs} & ETL trace files, raw copy & no \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape Copied raw: not converted (kernel events in MOF form, providers' manifests).} \\
 \addlinespace
-\texttt{event\_log\_configuration} & Windows XP & \texttt{SYSTEM\textbackslash{}CurrentControlSet\textbackslash{}Services\textbackslash{}EventLog} & registry keys & yes \\
+\texttt{event\_log\_configuration} & Windows XP & \texttt{SYSTEM\textbackslash{}CurrentControlSet\textbackslash{}Services\textbackslash{}EventLog; the PowerShell logging policy: SOFTWARE\textbackslash{}Policies\textbackslash{}Microsoft\textbackslash{}Windows\textbackslash{}PowerShell, Policies\textbackslash{}Microsoft\textbackslash{}PowerShellCore} & registry keys & yes \\
  & Windows Vista & \texttt{…and SOFTWARE\textbackslash{}Microsoft\textbackslash{}Windows\textbackslash{}CurrentVersion\textbackslash{}WINEVT\textbackslash{}Channels, Control\textbackslash{}WMI\textbackslash{}Autologger} & registry keys & yes \\
  & \multicolumn{4}{@{}L{12.8cm}@{}}{\itshape always there from Windows XP} \\
 \addlinespace

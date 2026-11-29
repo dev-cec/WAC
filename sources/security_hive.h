@@ -13,7 +13,9 @@
  *     on without the domain controller — which accounts is in the encrypted
  *     part, not read.
  *   - Audit policy (`Policy\\PolAdtEv`): what the machine logs. Its layout is
- *     not published: the value is kept as its bytes, undecoded.
+ *     not published: the value is kept as its bytes, and decoded
+ *     subcategory by subcategory when its layout is one measured
+ *     (audit_policy.h, B-096).
  *   - Account rights (`Policy\\Accounts\\<SID>`): the privileges
  *     (`Privilgs`, a list of well-known LUIDs) and the logon rights
  *     (`ActSysAc`, a bitmask) held by each account or group. SeDebugPrivilege,

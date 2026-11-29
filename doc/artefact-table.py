@@ -61,6 +61,7 @@ PHRASES = [
     ("TerminalServices-LocalSessionManager and RemoteConnectionManager logs",
      "journaux TerminalServices-LocalSessionManager et RemoteConnectionManager"),
     ("…and exFAT volumes (Vista SP1; XP with KB955704)", "…et volumes exFAT (Vista SP1 ; XP avec KB955704)"),
+    ("; the PowerShell logging policy: ", " ; la stratégie de journalisation PowerShell : "),
     ("FAT12, FAT16, FAT32 volumes", "volumes FAT12, FAT16, FAT32"),
     ("the same folder, with", "le même dossier, avec"),
     ("the same folders", "les mêmes dossiers"), ("the same folder", "le même dossier"), ("the same keys", "les mêmes clés"),

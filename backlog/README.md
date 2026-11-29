@@ -92,6 +92,7 @@ attendent et que WAC ne relève pas encore, technique ATT&CK par technique.
 | Fiche | Sujet | Statut | Priorité | Effort |
 |---|---|---|---|---|
 | [B-095](B-095-prelevements-pour-wae.md) | Prélèvements demandés par l'analyse de WAE | en cours | P2 | gros |
+| [B-096](B-096-strategie-audit-decodee.md) | Stratégie d'audit décodée (PolAdtEv), pour E-016 de WAE | en cours | P2 | moyen |
 
 ## Réalisé
 

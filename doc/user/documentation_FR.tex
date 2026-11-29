@@ -1159,8 +1159,14 @@ n'est pas émis (voir chapitre~\ref{chap:lecture}).
         un mot de passe de connexion automatique enregistré,
         \texttt{\_SC\_<service>} un service qui tourne sous un compte),
         nombre d'emplacements de connexions de domaine en cache et combien sont
-        occupés, politique d'audit (\champ{PolAdtEv}, en octets : son format
-        n'est pas publié), et les droits des comptes (\champ{AccountRights},
+        occupés, politique d'audit (\champ{PolAdtEv}, ses octets ; son format
+        n'est pas publié mais a été mesuré : quand c'est l'une des
+        dispositions mesurées — Windows 11 build 26300, Windows Server 2025 —,
+        \champ{Subcategories} donne chaque sous-catégorie, sa catégorie, son
+        GUID et son nom anglais, auditée en \champ{Success} et en
+        \champ{Failure}, comme \texttt{auditpol} la montre ; sinon
+        \champ{Decoded} est faux et \champ{NotDecodedBecause} dit pourquoi,
+        jamais une lecture devinée), et les droits des comptes (\champ{AccountRights},
         lus dans \texttt{Policy\textbackslash Accounts}) : pour chaque compte ou
         groupe, ses privilèges (\champ{Privileges}, p.~ex. \texttt{SeDebugPrivilege},
         \texttt{SeBackupPrivilege}) et ses droits de connexion (\champ{LogonRights}).
@@ -1520,7 +1526,12 @@ n'est pas émis (voir chapitre~\ref{chap:lecture}).
         journaux classiques (\texttt{Services\textbackslash EventLog} :
         fichier, \champ{MaxSize}, \champ{Retention}, accès) et les sessions
         ETW lancées au démarrage (\texttt{WMI\textbackslash Autologger} :
-        \champ{Start}, fichier, taille). Un intrus qui coupe un canal, réduit
+        \champ{Start}, fichier, taille), et la stratégie de journalisation
+        PowerShell (\texttt{Policies\textbackslash PowerShell} et
+        \texttt{Policies\textbackslash PowerShellCore} :
+        \champ{ScriptBlockLogging}, \champ{ModuleLogging} et ses modules,
+        \champ{Transcription}) : sans elle, PowerShell ne journalise que les
+        blocs de script que Windows juge suspects. Un intrus qui coupe un canal, réduit
         un journal, en ouvre l'accès ou arrête une session comme
         \texttt{EventLog-Security} y laisse sa trace ; \champ{KeyLastWrite} date la dernière modification de chacun.
   \item[\fichier{boot\_records.json}] ce qui s'exécute avant Windows, lu en
