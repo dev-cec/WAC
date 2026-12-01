@@ -133,8 +133,6 @@ void guarded(std::mt19937_64& rng) {
 
 } // namespace
 
-/*! Runs every check.
- * @return 0 if all passed */
 /*! A resident attribute's value bounded by the attribute; the compression
  *  unit's exponent and the index block size bounded (B-050, lot 1: a forged
  *  $DATA of 0x7FFFFFFF bytes in a 1 KiB record was copied from past it). */
@@ -187,6 +185,8 @@ void lznt1Chunks() {
 	check(n == 1 && out[0] == 'A', "LZNT1: the last chunk keeps its own length");
 }
 
+/*! Runs every check.
+ * @return 0 if all passed */
 int main() {
 	std::mt19937_64 rng(20261022);
 	known();

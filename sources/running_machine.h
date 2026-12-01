@@ -35,7 +35,7 @@ struct RunningMachine {
 		std::wstring fileSystem;   //!< "NTFS", "FAT32"…
 		std::wstring serial;       //!< "60E59B9E": what shortcuts and Prefetch cite
 		std::wstring deviceName;   //!< "\Device\HarddiskVolume3": what BAM and SRUM cite (B-079)
-		std::wstring guid;         //!< "{5e0a…}": what \\?\Volume{…} and VSS cite (B-079)
+		std::wstring guid;         //!< "{5e0a…}": what `\\?\Volume{…}` and VSS cite (B-079)
 	};
 	std::vector<Volume> volumes;   //!< every volume with a mount point
 };

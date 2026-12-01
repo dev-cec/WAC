@@ -6,7 +6,7 @@
  *  WHY. WAE opens the file of any object (an executable, a script, a document,
  *  an account, a software, a device…): everything that relates to it, across
  *  artefacts. The same object is named differently by each artefact
- *  (\Device\HarddiskVolume3\… in BAM, C:\… in Prefetch, a folder id in
+ *  (`\Device\HarddiskVolume3\…` in BAM, `C:\…` in Prefetch, a folder id in
  *  UserAssist, a command line in a Run key); WAC alone knows the machine —
  *  its volumes, its profiles —, so WAC writes, in every record, the objects it
  *  names in one form. WAE only relates.
@@ -109,7 +109,7 @@ struct RecordContext {
 };
 
 /*! THE form of a file path in a Context: its volume on its drive letter
- *  (onDriveLetter: \Device\HarddiskVolumeN, \\?\Volume{…}), then
+ *  (onDriveLetter: `\Device\HarddiskVolumeN`, `\\?\Volume{…}`), then
  *  normalizeFilePath. One function, so that the same file has one form
  *  whatever artefact names it.
  *  @param cited the path as the record cites it
@@ -128,11 +128,13 @@ std::wstring subjectPathIfDifferent(const std::wstring& path);
 /*! THE form of an NTFS identity in a Context: "C:|entry|sequence", the
  *  volume taken from the path's drive letter.
  *  @param path the file's path, with its drive letter
+ *  @param entry the file's MFT entry number
+ *  @param sequence the entry's sequence number
  *  @return the identity, or "" when the path has no drive letter */
 std::wstring contextNtfs(const std::wstring& path, unsigned long long entry, unsigned sequence);
 
 /*! THE Evidence of what is read raw on a volume, outside any file (a FAT
- *  directory entry, free clusters carved): the volume's device, \\.\C:.
+ *  directory entry, free clusters carved): the volume's device, `\\.\C:`.
  *  @param volume "C:"… */
 std::wstring rawVolumeEvidence(const std::wstring& volume);
 
@@ -147,7 +149,7 @@ void setFileObject(ContextObject& object, const std::wstring& cited, const Binar
 enum class WindowsBits { Unknown, Bits32, Bits64 };
 
 /*! The examined Windows' bitness, from PROCESSOR_ARCHITECTURE in its SYSTEM
- *  hive (Session Manager\Environment): AMD64, ARM64 and IA64 are 64-bit,
+ *  hive (`Session Manager\Environment`): AMD64, ARM64 and IA64 are 64-bit,
  *  x86 and ARM 32-bit. Read once the hive is open; Unknown before, or when
  *  the value cannot be read — never the analysis workstation's. */
 WindowsBits examinedWindowsBits();
@@ -159,7 +161,7 @@ WindowsBits examinedWindowsBits();
  *  @return the profile's SID; "" outside the profiles */
 std::wstring profileOwner(const std::wstring& path);
 
-/*! The examined machine's NetBIOS name (Control\ComputerName in its SYSTEM
+/*! The examined machine's NetBIOS name (`Control\ComputerName` in its SYSTEM
  *  hive), read once the hive is open; "" before — never the analysis
  *  workstation's. */
 std::wstring examinedComputerName();
@@ -204,7 +206,7 @@ std::wstring urlHost(const std::wstring& url);
 /*! The program of a service, as Windows reads its ImagePath: its command's
  *  program (commandProgram), and a path with neither drive nor leading
  *  backslash relative to the Windows folder — a driver's
- *  "system32\drivers\x.sys" is %SystemRoot%\system32\drivers\x.sys.
+ *  `system32\drivers\x.sys` is `%SystemRoot%\system32\drivers\x.sys`.
  *  @param imagePath the service's ImagePath, as written
  *  @return the program's path, normalised (contextPath); "" if none */
 std::wstring serviceProgram(const std::wstring& imagePath);
@@ -221,7 +223,7 @@ std::wstring userPath(const std::wstring& cited, const std::wstring& sid);
 /*! What an access names, in whatever form a source writes it, set on a
  *  context: a path (its user's variables expanded, "/" read as "\" — Office
  *  writes "%USERPROFILE%/Documents/x.docm"); a file: URL as that path —
- *  file:///C:/x decoded, the indexer's file:C:/x raw; another URL as How.Url and How.Host; a share (\\server\share)
+ *  file:///C:/x decoded, the indexer's file:C:/x raw; another URL as How.Url and How.Host; a share (`\\server\share`)
  *  by its host, a path WAC cannot place on a local volume left unwritten.
  *  One function, so that the same document has one form whatever names it.
  *  @param context receives Subject.Path, or How.Url and How.Host
@@ -241,7 +243,7 @@ void setRemoteObject(ContextObject& object, const std::wstring& cited);
  *  registry's key ("USBSTOR\Disk&Ven_QEMU&…\WACUSB0001&0"), a PnP event,
  *  Amcache's ("usbstor/disk&ven_qemu&…/wacusb0001&0"), an interface path
  *  ("\\?\USBSTOR#Disk&…#WACUSB0001&0#{53f56307-…}"), a portable device's
- *  ("SWD#WPDBUSENUM#_??_USBSTOR#…"): enumerator\device\instance, in upper
+ *  ("SWD#WPDBUSENUM#_??_USBSTOR#…"): `enumerator\device\instance`, in upper
  *  case — Windows compares them so. A path ("C:\Windows\INF\x.inf") is none.
  *  @param cited the identifier as written
  *  @return the identifier; "" when the text names none */
@@ -251,7 +253,7 @@ std::wstring contextDevice(const std::wstring& cited);
  *  its last "&" ("WACUSB0001&0" gives WACUSB0001), or whole without one;
  *  none when its second character is "&" — an identifier Windows made up
  *  for a device without serial ("5&1e461e56&0&0").
- *  @param device an instance identifier, enumerator\device\instance
+ *  @param device an instance identifier, `enumerator\device\instance`
  *  @return the serial, in the case written; "" when it carries none */
 std::wstring deviceSerial(const std::wstring& device);
 
@@ -272,7 +274,7 @@ std::wstring contextVolumeGuid(const std::wstring& cited);
 std::wstring userCommandProgram(const std::wstring& command, const std::wstring& sid);
 
 /*! The Evidence of a record read in a hive by its name: SOFTWARE, SYSTEM,
- *  SAM, SECURITY, DEFAULT in System32\config; NTUSER.DAT and UsrClass.dat
+ *  SAM, SECURITY, DEFAULT in `System32\config`; NTUSER.DAT and UsrClass.dat
  *  in the profile of \a sid.
  *  @param hive the hive's name, as records write it
  *  @param sid the account of a user hive */

@@ -179,30 +179,30 @@ $(function(){initNavTree('fat__volume_8h_source.html','',''); });
 <div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span></div>
 <div class="line"><a id="l00132" name="l00132"></a><span class="lineno"><a class="line" href="classFatVolume.html#af38ec9d73998bc88f300e6ad5459b610">  132</a></span>    uint32_t <a class="code hl_function" href="classFatVolume.html#af38ec9d73998bc88f300e6ad5459b610">clusterSize</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> clusterSize_; }</div>
 <div class="line"><a id="l00134" name="l00134"></a><span class="lineno"><a class="line" href="classFatVolume.html#ae724879a554174e31a737f73da418009">  134</a></span>    uint32_t <a class="code hl_function" href="classFatVolume.html#ae724879a554174e31a737f73da418009">clusterCount</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> clusterCount_; }</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classFatVolume.html#a07083b668e810440677201cf7100080a">allocation</a>(uint32_t first, uint32_t count, std::vector&lt;bool&gt;&amp; used);</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classFatVolume.html#a2ea84827e0d0a964473ff0d8a51fb310">readClusters</a>(uint32_t first, uint32_t count, uint8_t* out);</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span> </div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    uint32_t next(uint32_t cluster);</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    std::vector&lt;uint8_t&gt; chain(uint32_t first, uint64_t knownSize, <span class="keywordtype">bool</span> contiguous);</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    <span class="keywordtype">void</span> fatDirectory(<span class="keyword">const</span> std::vector&lt;uint8_t&gt;&amp; data, <span class="keyword">const</span> std::wstring&amp; path, <span class="keywordtype">bool</span> deletedParent, <span class="keywordtype">unsigned</span> depth, std::vector&lt;FatEntry&gt;&amp; out);</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keywordtype">void</span> exfatDirectory(<span class="keyword">const</span> std::vector&lt;uint8_t&gt;&amp; data, <span class="keyword">const</span> std::wstring&amp; path, <span class="keywordtype">bool</span> deletedParent, <span class="keywordtype">unsigned</span> depth, std::vector&lt;FatEntry&gt;&amp; out);</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    <span class="keywordtype">void</span> descend(<span class="keyword">const</span> <a class="code hl_struct" href="structFatEntry.html">FatEntry</a>&amp; e, <span class="keywordtype">unsigned</span> depth, std::vector&lt;FatEntry&gt;&amp; out);</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="keywordtype">void</span> findAllocationBitmap();</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span> </div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    <a class="code hl_class" href="classVolumeSource.html">VolumeSource</a>* source_ = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    std::wstring type_, label_;</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    uint32_t clusterSize_ = 0, clusterCount_ = 0, rootCluster_ = 0;</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    uint64_t rootOffset_ = 0, rootSize_ = 0, dataOffset_ = 0;</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    std::vector&lt;uint8_t&gt; fat_;      </div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    uint64_t fatOffset_ = 0;        </div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    std::vector&lt;uint64_t&gt; bitmapClusters_;</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    <span class="keywordtype">unsigned</span> fatBits_ = 0;          </div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    <span class="keywordtype">size_t</span> visited_ = 0;            </div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>};</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classFatVolume.html#a07083b668e810440677201cf7100080a">allocation</a>(uint32_t first, uint32_t count, std::vector&lt;bool&gt;&amp; used);</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classFatVolume.html#a2ea84827e0d0a964473ff0d8a51fb310">readClusters</a>(uint32_t first, uint32_t count, uint8_t* out);</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span> </div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    uint32_t next(uint32_t cluster);</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    std::vector&lt;uint8_t&gt; chain(uint32_t first, uint64_t knownSize, <span class="keywordtype">bool</span> contiguous);</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="keywordtype">void</span> fatDirectory(<span class="keyword">const</span> std::vector&lt;uint8_t&gt;&amp; data, <span class="keyword">const</span> std::wstring&amp; path, <span class="keywordtype">bool</span> deletedParent, <span class="keywordtype">unsigned</span> depth, std::vector&lt;FatEntry&gt;&amp; out);</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    <span class="keywordtype">void</span> exfatDirectory(<span class="keyword">const</span> std::vector&lt;uint8_t&gt;&amp; data, <span class="keyword">const</span> std::wstring&amp; path, <span class="keywordtype">bool</span> deletedParent, <span class="keywordtype">unsigned</span> depth, std::vector&lt;FatEntry&gt;&amp; out);</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    <span class="keywordtype">void</span> descend(<span class="keyword">const</span> <a class="code hl_struct" href="structFatEntry.html">FatEntry</a>&amp; e, <span class="keywordtype">unsigned</span> depth, std::vector&lt;FatEntry&gt;&amp; out);</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    <span class="keywordtype">void</span> findAllocationBitmap();</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span> </div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    <a class="code hl_class" href="classVolumeSource.html">VolumeSource</a>* source_ = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    std::wstring type_, label_;</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    uint32_t clusterSize_ = 0, clusterCount_ = 0, rootCluster_ = 0;</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    uint64_t rootOffset_ = 0, rootSize_ = 0, dataOffset_ = 0;</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    std::vector&lt;uint8_t&gt; fat_;      </div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    uint64_t fatOffset_ = 0;        </div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    std::vector&lt;uint64_t&gt; bitmapClusters_;</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    <span class="keywordtype">unsigned</span> fatBits_ = 0;          </div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    <span class="keywordtype">size_t</span> visited_ = 0;            </div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>};</div>
 </div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span></div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>uint8_t <a class="code hl_function" href="fat__volume_8h.html#a60e93de093c6d84ab4118547f7f0ac46">fatShortNameChecksum</a>(<span class="keyword">const</span> uint8_t name[11]);</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span></div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>uint8_t <a class="code hl_function" href="fat__volume_8h.html#a60e93de093c6d84ab4118547f7f0ac46">fatShortNameChecksum</a>(<span class="keyword">const</span> uint8_t name[11]);</div>
 <div class="ttc" id="aclassCopiedVolumeSource_html"><div class="ttname"><a href="classCopiedVolumeSource.html">CopiedVolumeSource</a></div><div class="ttdef"><b>Definition</b> fat_volume.h:78</div></div>
 <div class="ttc" id="aclassCopiedVolumeSource_html_a10a9f3f5e13c5281363bf7918122ee1a"><div class="ttname"><a href="classCopiedVolumeSource.html#a10a9f3f5e13c5281363bf7918122ee1a">CopiedVolumeSource::size</a></div><div class="ttdeci">uint64_t size() const override</div><div class="ttdoc">the volume&#39;s size, in bytes</div><div class="ttdef"><b>Definition</b> fat_volume.h:84</div></div>
 <div class="ttc" id="aclassCopiedVolumeSource_html_a8ab047938b512ff97456759b107ecd7b"><div class="ttname"><a href="classCopiedVolumeSource.html#a8ab047938b512ff97456759b107ecd7b">CopiedVolumeSource::load</a></div><div class="ttdeci">bool load(const std::wstring &amp;path)</div><div class="ttdef"><b>Definition</b> fat_volume.cpp:172</div></div>

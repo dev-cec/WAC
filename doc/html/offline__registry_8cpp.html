@@ -360,23 +360,6 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Describes a key. Every output may be null. </p><dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">Handle</td><td>an open key </td></tr>
-    <tr><td class="paramname">lpClass</td><td>receives its class </td></tr>
-    <tr><td class="paramname">lpcClass</td><td>in: size of lpClass in characters; out: length of the class </td></tr>
-    <tr><td class="paramname">lpcSubKeys</td><td>number of subkeys </td></tr>
-    <tr><td class="paramname">lpcMaxSubKeyLen</td><td>longest subkey name, in characters </td></tr>
-    <tr><td class="paramname">lpcMaxClassLen</td><td>longest subkey class, in characters </td></tr>
-    <tr><td class="paramname">lpcValues</td><td>number of values </td></tr>
-    <tr><td class="paramname">lpcMaxValueNameLen</td><td>longest value name, in characters </td></tr>
-    <tr><td class="paramname">lpcMaxValueLen</td><td>largest value data, in bytes </td></tr>
-    <tr><td class="paramname">lpcbSecurityDescriptor</td><td>size of its security descriptor </td></tr>
-    <tr><td class="paramname">lpftLastWriteTime</td><td>its last write time </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>ERROR_SUCCESS, ERROR_MORE_DATA (class buffer), ERROR_BADDB</dd></dl>
 <p>The security descriptor of a key (its "sk" cell), self-relative, whole: owner, group, DACL and SACL (B-095: who may change a service's key). </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">Handle</td><td>the key </td></tr>
@@ -570,6 +553,23 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Describes a key. Every output may be null. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">Handle</td><td>an open key </td></tr>
+    <tr><td class="paramname">lpClass</td><td>receives its class </td></tr>
+    <tr><td class="paramname">lpcClass</td><td>in: size of lpClass in characters; out: length of the class </td></tr>
+    <tr><td class="paramname">lpcSubKeys</td><td>number of subkeys </td></tr>
+    <tr><td class="paramname">lpcMaxSubKeyLen</td><td>longest subkey name, in characters </td></tr>
+    <tr><td class="paramname">lpcMaxClassLen</td><td>longest subkey class, in characters </td></tr>
+    <tr><td class="paramname">lpcValues</td><td>number of values </td></tr>
+    <tr><td class="paramname">lpcMaxValueNameLen</td><td>longest value name, in characters </td></tr>
+    <tr><td class="paramname">lpcMaxValueLen</td><td>largest value data, in bytes </td></tr>
+    <tr><td class="paramname">lpcbSecurityDescriptor</td><td>size of its security descriptor </td></tr>
+    <tr><td class="paramname">lpftLastWriteTime</td><td>its last write time </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>ERROR_SUCCESS, ERROR_MORE_DATA (class buffer), ERROR_BADDB </dd></dl>
 
 </div>
 </div>

@@ -136,10 +136,14 @@ public:
 	 *  NOW — read again from the volume, not from the FAT loaded at open: the
 	 *  deleted files' recovery checks a cluster before and after reading it.
 	 *  FAT: its entry is not 0; exFAT: its bit of the allocation bitmap.
+	 *  @param first the first cluster (2 and up)
+	 *  @param count the number of clusters
 	 *  @param used receives one flag per cluster
 	 *  @return false if the range leaves the volume or cannot be read */
 	bool allocation(uint32_t first, uint32_t count, std::vector<bool>& used);
 	/*! Reads `count` clusters from `first`.
+	 *  @param first the first cluster (2 and up)
+	 *  @param count the number of clusters
 	 *  @param out receives count × clusterSize() bytes
 	 *  @return false if the range leaves the volume or cannot be read */
 	bool readClusters(uint32_t first, uint32_t count, uint8_t* out);

@@ -126,7 +126,7 @@ Functions</h2></td></tr>
 <p>WHAT THE ARTEFACT PROVES. A DNS server answers for a whole network. A record added or changed redirects its clients (ATT&amp;CK T1584.002, T1565); the value ServerLevelPluginDll makes the service load a DLL as SYSTEM, the known way from the DnsAdmins group to the domain; forwarders send its queries elsewhere; the debug log, when it is on, names who asked for what.</p>
 <p>WHERE, measured on Server 2022:</p><ul>
 <li>SYSTEM <span class="tt"><a class="el" href="structServices.html">Services</a>\DNS\Parameters</span>: the server's settings, every value kept;</li>
-<li>SOFTWARE <span class="tt">Microsoft\Windows NT\CurrentVersion\DNS Server\Zones\&lt;zone&gt;</span>: a zone kept in a file, its DatabaseFile relative to System32\dns;</li>
+<li>SOFTWARE <span class="tt">Microsoft\Windows NT\CurrentVersion\DNS Server\Zones\&lt;zone&gt;</span>: a zone kept in a file, its DatabaseFile relative to <span class="tt">System32\dns</span>;</li>
 <li><span class="tt">System32\dns\*.dns</span> (and <span class="tt">backup</span>): zones as master files, RFC 1035 text;</li>
 <li><span class="tt">System32\dns\dns.log</span>, or LogFilePath: the debug log, off by default. A zone integrated with Active <a class="el" href="structDirectory.html">Directory</a> is in the directory, not in these files: its objects are in active_directory_objects.json, its records not decoded.</li>
 </ul>

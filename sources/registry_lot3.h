@@ -235,7 +235,7 @@ private:
 struct NetworkShare {
 	std::wstring name;          //!< the share's name
 	NameValues fields;          //!< its "Name=Value" lines, as stored (Path, Remark, Permissions, Type, MaxUses…)
-	Json securityDescriptor = Json::obj(); //!< Shares\\Security\\<name>, decoded: who may use it
+	Json securityDescriptor = Json::obj(); //!< `Shares\Security\<name>`, decoded: who may use it
 	FILETIME keyLastWriteUtc = { 0 };   //!< last write of the Shares key
 	Json toJson() const;        //!< @return the share as a JSON object
 };

@@ -424,10 +424,7 @@ not supported" case. Decoding the count then delegating each element to the scal
         </tr>
       </table>
 </div><div class="memdoc">
-<p>One step down a PIDL: what <em class="arg">item</em> adds to <em class="arg">place</em>. A volume ("C:\")
-or a share (\\server\share) starts a path; a file entry adds its long
-name (block 0xbeef0004, else its primary name) and its $MFT reference to
-a path started; a root item that is a known folder ("This PC\Documents", {D3162B92-…}) starts its folder in the profile of the place's account; an archive's entry gives its name, no path — it is no file of the volume; any other item — the Computer, a control panel, a known folder by its GUID — ends what can be placed: guessed, a path would name another folder than the one browsed. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>One step down a PIDL: what <em class="arg">item</em> adds to <em class="arg">place</em>. A volume ("C:\") or a share (<span class="tt">\\server\share</span>) starts a path; a file entry adds its long name (block 0xbeef0004, else its primary name) and its $MFT reference to a path started; a root item that is a known folder (<span class="tt">This PC\Documents</span>, {D3162B92-…}) starts its folder in the profile of the place's account; an archive's entry gives its name, no path — it is no file of the volume; any other item — the Computer, a control panel, a known folder by its GUID — ends what can be placed: guessed, a path would name another folder than the one browsed. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">place</td><td>the path so far, changed in place </td></tr>
     <tr><td class="paramname">item</td><td>the next item </td></tr>

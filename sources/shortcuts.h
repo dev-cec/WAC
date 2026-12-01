@@ -39,8 +39,8 @@ struct ShortcutFolder {
 extern const ShortcutFolder SHORTCUT_FOLDERS[];
 //! Number of entries of SHORTCUT_FOLDERS.
 extern const size_t SHORTCUT_FOLDER_COUNT;
-/*! Depth of the Start menu and Quick Launch trees: Programs\\<vendor>\\<product>
- *  is three levels, User Pinned\\TaskBar\\ImplicitAppShortcuts\\<id> four. A
+/*! Depth of the Start menu and Quick Launch trees: `Programs\<vendor>\<product>`
+ *  is three levels, `User Pinned\TaskBar\ImplicitAppShortcuts\<id>` four. A
  *  bound, in case a corrupt index loops. */
 constexpr unsigned SHORTCUT_TREE_DEPTH = 6;
 

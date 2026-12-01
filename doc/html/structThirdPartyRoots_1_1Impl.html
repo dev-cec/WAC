@@ -390,6 +390,9 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>The revocation of <span class="tt">c</span>, issued by <span class="tt">issuer</span>, by the CRL it names — or, naming none the set holds, the full CRL of its issuer per the CCADB —, that CRL signed by the issuer. Revoked for a compromise, or without a reason given: refused whatever the time — a compromised key signs anything, at any date. Revoked for another reason: refused unless a verified time stamp puts the signature before the revocation. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
+    <tr><td class="paramname">c</td><td>the certificate checked </td></tr>
+    <tr><td class="paramname">issuer</td><td>its issuer, whose CRL is read </td></tr>
+    <tr><td class="paramname">stamp</td><td>the signature's verified time stamp, if any </td></tr>
     <tr><td class="paramname">oldest</td><td>receives the issue date of the CRL used, if older </td></tr>
     <tr><td class="paramname">missing</td><td>receives the addresses <span class="tt">c</span> names, when none of its CRLs is in the set </td></tr>
   </table>

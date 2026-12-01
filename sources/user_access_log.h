@@ -11,7 +11,7 @@
  *  WHERE, measured on Server 2022. ESE databases, opened by the service UALSVC:
  *    - SystemIdentity.mdb: SYSTEM_IDENTITY (the machine), ROLE_IDS (each role's
  *      GUID and name), CHAINED_DATABASES (the file of each past year);
- *    - Current.mdb, and <GUID>.mdb for a past year: CLIENTS, ROLE_ACCESS, DNS,
+ *    - Current.mdb, and `<GUID>.mdb` for a past year: CLIENTS, ROLE_ACCESS, DNS,
  *      VIRTUALMACHINES. Measured on Server 2016: each restart of the service moves
  *      Current.mdb's rows into a new database whose name is three random UTF-16
  *      units, without extension, whatever CHAINED_DATABASES says; every file of

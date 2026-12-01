@@ -9,7 +9,7 @@
  *  cleaned. Windows rotates it into `setupapi.dev.<date>.log`: both are read.
  *
  *  A SECTION:
- *      >>>  [Device Install (Hardware initiated) - USB\VID_0781&PID_5567\4C53…]
+ *      >>>  `[Device Install (Hardware initiated) - USB\VID_0781&PID_5567\4C53…]`
  *      >>>  Section start 2023/05/12 10:11:12.345
  *      …
  *      <<<  Section end 2023/05/12 10:11:13.456
@@ -19,9 +19,9 @@
  *  VM): a "[SetupAPI Log]" header, then a section per line
  *  "[2026/10/13 17:38:19 280.16]" (start, process, sequence) and its lines
  *  "#<code> <message>" — "#-199 Executing …", "#I121 Device install of
- *  "<instance>" finished successfully.", "#E… <error>". The operation is the
- *  first message, the subject the instance #I121 names, the outcome SUCCESS
- *  by #I121 or the first error; there is no end date.
+ *  "`<instance>`" finished successfully.", "#E… <error>". The operation is the
+ *  first message, the subject the instance `#I121` names, the outcome SUCCESS
+ *  by `#I121` or the first error; there is no end date.
  *
  *  THE DATES are in the LOCAL time of the examined machine, with no offset
  *  written: they are converted with its time zone (suspectLocalToUtc), as

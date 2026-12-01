@@ -78,7 +78,7 @@ struct TimeZoneInfo {
  *  (--full, convert: true) is gone (backlog B-047). */
 enum class RunMode {
 	Collect,  //!< the default, or --collect: live snapshots, raw extraction, sealed exhibit store; nothing converted
-	Convert   //!< --convert=<folder>: conversion of a collection made earlier, from its checked exhibit store
+	Convert   //!< `--convert=<folder>`: conversion of a collection made earlier, from its checked exhibit store
 };
 
 //! Holds the application's configuration.
@@ -128,7 +128,7 @@ struct AppliConf {
 	struct CollectedArtefacts {
 		bool events = true;           //!< the event logs, with their messages
 		bool operatingSystem = true;  //!< version, installation, computer name, uptime (SYSTEM, SOFTWARE)
-		bool usbstor = true;          //!< USB mass storage devices (Enum\USBSTOR)
+		bool usbstor = true;          //!< USB mass storage devices (`Enum\USBSTOR`)
 		bool mountedDevices = true;   //!< volumes and drive letters the machine knew (MountedDevices)
 		bool bam = true;              //!< last execution of each program per user (Background Activity Moderator)
 		bool muiCache = true;         //!< names of the programs each user launched (usrClass.dat)
@@ -650,12 +650,6 @@ void log(int loglevel, std::wstring message);
 */
 void log(int loglevel, std::wstring message, HRESULT result);
 
-
-/*! Extracts the error message of an HRESULT returned by a command.
-* @param hresult the result a command returned
-* @return the text attached to that HRESULT error code
-*/
-std::wstring getErrorMessage(HRESULT hresult);
 
 /*! Prints the content of a buffer in hexadecimal on the console.
 * @param buffer pointer to a buffer holding the data to print
@@ -1421,7 +1415,7 @@ HRESULT writeUndecodedOnVersion(const std::string& name, const std::wstring& art
  * @param key the configuration key */
 std::string catalogueKey(const std::wstring& key);
 
-/*! WAC's version, <major>.<minor>.<bugfix>, read in the program's own
+/*! WAC's version, `<major>.<minor>.<bugfix>`, read in the program's own
  *  version resource (WAC.rc): the one place it is written, the one Windows
  *  shows in the executable's properties.
  * @return e.g. L"1.4.0"; empty if the resource cannot be read */

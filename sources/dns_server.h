@@ -10,7 +10,7 @@
  *  WHERE, measured on Server 2022:
  *    - SYSTEM `Services\DNS\Parameters`: the server's settings, every value kept;
  *    - SOFTWARE `Microsoft\Windows NT\CurrentVersion\DNS Server\Zones\<zone>`: a
- *      zone kept in a file, its DatabaseFile relative to System32\dns;
+ *      zone kept in a file, its DatabaseFile relative to `System32\dns`;
  *    - `System32\dns\*.dns` (and `backup`): zones as master files, RFC 1035 text;
  *    - `System32\dns\dns.log`, or LogFilePath: the debug log, off by default.
  *  A zone integrated with Active Directory is in the directory, not in these

@@ -141,6 +141,8 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Whether each of <span class="tt">count</span> clusters from <span class="tt">first</span> (2 and up) is allocated NOW — read again from the volume, not from the FAT loaded at open: the deleted files' recovery checks a cluster before and after reading it. FAT: its entry is not 0; exFAT: its bit of the allocation bitmap. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
+    <tr><td class="paramname">first</td><td>the first cluster (2 and up) </td></tr>
+    <tr><td class="paramname">count</td><td>the number of clusters </td></tr>
     <tr><td class="paramname">used</td><td>receives one flag per cluster </td></tr>
   </table>
   </dd>
@@ -288,6 +290,8 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Reads <span class="tt">count</span> clusters from <span class="tt">first</span>. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
+    <tr><td class="paramname">first</td><td>the first cluster (2 and up) </td></tr>
+    <tr><td class="paramname">count</td><td>the number of clusters </td></tr>
     <tr><td class="paramname">out</td><td>receives count × <a class="el" href="#af38ec9d73998bc88f300e6ad5459b610">clusterSize()</a> bytes </td></tr>
   </table>
   </dd>

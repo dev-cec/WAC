@@ -295,9 +295,7 @@ template&lt;class T&gt; </div>
         </tr>
       </table>
 </div><div class="memdoc">
-
-<p></p>
-<p>The same, bounded by the buffer: for the readers that walk a structure by offsets read in the data itself (PE resources, WEVT_TEMPLATE, EVTX). </p><dl class="tparams"><dt>Template Parameters</dt><dd>
+<p>The same, in a whole vector: bounded by its size. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>uint8_t, uint16_t, uint32_t or uint64_t </td></tr>
   </table>
@@ -306,12 +304,11 @@ template&lt;class T&gt; </div>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">bytes</td><td>the buffer </td></tr>
-    <tr><td class="paramname">size</td><td>its size </td></tr>
     <tr><td class="paramname">offset</td><td>position of the value </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>the value, or 0 if it does not lie entirely inside the buffer    </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>the value, or 0 if it does not lie entirely inside the buffer </dd></dl>
 
 </div>
 </div>

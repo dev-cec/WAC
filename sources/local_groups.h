@@ -24,7 +24,7 @@
 struct LocalGroup {
 	std::wstring scope;         //!< "Builtin" (S-1-5-32) or "Local" (machine domain)
 	DWORD        rid = 0;       //!< the alias RID (the subkey name, in hex)
-	std::wstring sid;           //!< the group's own SID (S-1-5-32-<rid> or machine-<rid>)
+	std::wstring sid;           //!< the group's own SID (`S-1-5-32-<rid>` or `machine-<rid>`)
 	std::wstring name;          //!< the group name, as the machine knows it
 	std::wstring description;   //!< its description
 	std::vector<std::wstring> members;   //!< member SIDs, as text

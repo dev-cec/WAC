@@ -165,7 +165,7 @@ Functions</h2></td></tr>
 <li>nTSecurityDescriptor holds a number in <span class="tt">sd_table</span>, 8 bytes. <span class="tt">link_table</span> holds the linked attributes: link_DNT the object bearing the link, backlink_DNT the object named, link_base the attribute (linkID / 2).</li>
 </ul>
 <p>THE DATABASE IS COPIED LIVE: the latest changes are only in its logs, collected with it and replayed into the working copy (<a class="el" href="ese__recovery_8h.html" title="Replay of an ESE database&#39;s transaction logs into its working copy, by Windows&#39; own engine (esent....">ese_recovery.h</a>). Measured: without that, objects made after the last checkpoint are absent.</p>
-<p>NOT A CONTROLLER: <a class="el" href="structServices.html">Services</a>\NTDS\Parameters is absent from the SYSTEM hive, nothing was taken, and the files are empty. </p>
+<p>NOT A CONTROLLER: <span class="tt"><a class="el" href="structServices.html">Services</a>\NTDS\Parameters</span> is absent from the SYSTEM hive, nothing was taken, and the files are empty. </p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
 <a id="a76ab7534eb75ebaec1217cda809b12bc" name="a76ab7534eb75ebaec1217cda809b12bc"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a76ab7534eb75ebaec1217cda809b12bc">&#9670;&#160;</a></span>DirectoryValueKind</h2>

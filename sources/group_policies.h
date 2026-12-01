@@ -8,7 +8,7 @@
  *  one folder. The directory (active_directory.h) says which policies exist and
  *  where they are linked; what they do is here.
  *
- *  WHAT IS WRITTEN. One element per policy folder (Policies\{GUID}): its version
+ *  WHAT IS WRITTEN. One element per policy folder (`Policies\{GUID}`): its version
  *  and name from GPT.INI, its registry values (Registry.pol, machine and user),
  *  its scripts (scripts.ini, psscripts.ini), the tasks of its preferences
  *  (ScheduledTasks.xml), its security template (GptTmpl.inf: rights, group
@@ -20,8 +20,8 @@
  *  `cpassword`: its presence is reported (StoredPasswords: the file and the
  *  element), a finding by itself, and its value is not written.
  *
- *  THE FOLDER. Services\Netlogon\Parameters\SysVol names SYSVOL\sysvol, where
- *  each domain is a junction to SYSVOL\domain: the real folder is the one read,
+ *  THE FOLDER. `Services\Netlogon\Parameters\SysVol` names `SYSVOL\sysvol`, where
+ *  each domain is a junction to `SYSVOL\domain`: the real folder is the one read,
  *  a junction giving nothing when listed raw.
  */
 #pragma once

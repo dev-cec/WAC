@@ -151,6 +151,7 @@ struct SignatureVerdict {
  *  @param reading extracted exhibits (or whose extraction failed)
  *  @param method collection method, as it will be recorded
  *         (e.g. L"Raw NTFS reading via \\\\.\\C: ($MFT, attribute $DATA)")
+ *  @param verdict the signature check of an executable, if made
  */
 void ExhibitStoreAdd(const std::vector<RawHiveExtraction>& reading,
                      const std::wstring& method, const SignatureVerdict& verdict = {});

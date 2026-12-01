@@ -1431,9 +1431,9 @@ struct ShellItemPath {
 };
 
 /*! One step down a PIDL: what \a item adds to \a place. A volume ("C:\")
- *  or a share (\\server\share) starts a path; a file entry adds its long
+ *  or a share (`\\server\share`) starts a path; a file entry adds its long
  *  name (block 0xbeef0004, else its primary name) and its $MFT reference to
- *  a path started; a root item that is a known folder ("This PC\Documents",
+ *  a path started; a root item that is a known folder (`This PC\Documents`,
  *  {D3162B92-…}) starts its folder in the profile of the place's account;
  *  an archive's entry gives its name, no path — it is no
  *  file of the volume; any other item — the Computer, a control panel, a known

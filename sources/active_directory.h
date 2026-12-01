@@ -46,7 +46,7 @@
  *  collected with it and replayed into the working copy (ese_recovery.h). Measured:
  *  without that, objects made after the last checkpoint are absent.
  *
- *  NOT A CONTROLLER: Services\NTDS\Parameters is absent from the SYSTEM hive,
+ *  NOT A CONTROLLER: `Services\NTDS\Parameters` is absent from the SYSTEM hive,
  *  nothing was taken, and the files are empty.
  */
 #pragma once

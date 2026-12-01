@@ -683,6 +683,9 @@ struct ThirdPartyRoots::Impl {
 	 *  reason given: refused whatever the time — a compromised key signs
 	 *  anything, at any date. Revoked for another reason: refused unless a
 	 *  verified time stamp puts the signature before the revocation.
+	 *  @param c the certificate checked
+	 *  @param issuer its issuer, whose CRL is read
+	 *  @param stamp the signature's verified time stamp, if any
 	 *  @param oldest receives the issue date of the CRL used, if older
 	 *  @param missing receives the addresses `c` names, when none of its CRLs is in the set
 	 *  @return why the chain must be refused, or "" */

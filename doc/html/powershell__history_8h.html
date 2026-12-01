@@ -127,8 +127,7 @@ Variables</h2></td></tr>
 <div class="textblock"><p>PowerShell command history: the PSReadLine files of each profile. </p>
 <p>WHAT THE ARTEFACT PROVES. PSReadLine, the line editor of every interactive PowerShell console since Windows 10, appends each command typed to <span class="tt">AppData%\\Microsoft\\Windows\\PowerShell\\PSReadLine\\&lt;host&gt;_history.txt</span> — ConsoleHost for the console, other names for the ISE or VS Code. The file survives the session and is rarely cleaned: it is the plainest record of what an intruder typed.</p>
 <p>WHAT IT DOES NOT HOLD. No date per command: only the file's own dates say when the last one was written (SourceModified). A command run by a script (-File, -Command) is not recorded, nor one typed while PSReadLine was unloaded or its history switched off.</p>
-<p>MULTI-LINE COMMANDS. PSReadLine ends each line of a command typed on several lines with a backtick (`) before the newline: those lines are joined back into one command, the backticks kept, as typed. */</p>
-<p>/*! One command of the history. </p>
+<p>MULTI-LINE COMMANDS. PSReadLine ends each line of a command typed on several lines with a backtick (U+0060) before the newline: those lines are joined back into one command, the backticks kept, as typed. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a87c6543df31c625fadf0b613b4d4ee1d" name="a87c6543df31c625fadf0b613b4d4ee1d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a87c6543df31c625fadf0b613b4d4ee1d">&#9670;&#160;</a></span>parsePowerShellHistory()</h2>

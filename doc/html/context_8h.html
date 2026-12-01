@@ -173,7 +173,7 @@ Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The linking context of a record (<span class="tt">Context</span>): what the record attests, of which object, who acted, how, and where WAC read it — backlog B-079, schema validated in B-078 (2026-11-14). </p>
-<p>WHY. WAE opens the file of any object (an executable, a script, a document, an account, a software, a device…): everything that relates to it, across artefacts. The same object is named differently by each artefact (\Device\HarddiskVolume3\… in BAM, C:\… in <a class="el" href="structPrefetch.html">Prefetch</a>, a folder id in <a class="el" href="structUserAssist.html">UserAssist</a>, a command line in a <a class="el" href="structRun.html">Run</a> key); WAC alone knows the machine — its volumes, its profiles —, so WAC writes, in every record, the objects it names in one form. WAE only relates.</p>
+<p>WHY. WAE opens the file of any object (an executable, a script, a document, an account, a software, a device…): everything that relates to it, across artefacts. The same object is named differently by each artefact (<span class="tt">\Device\HarddiskVolume3\…</span> in BAM, <span class="tt">C:\…</span> in <a class="el" href="structPrefetch.html">Prefetch</a>, a folder id in <a class="el" href="structUserAssist.html">UserAssist</a>, a command line in a <a class="el" href="structRun.html">Run</a> key); WAC alone knows the machine — its volumes, its profiles —, so WAC writes, in every record, the objects it names in one form. WAE only relates.</p>
 <p>WHAT IT HOLDS: identities only. The instants stay in the record's own fields, which WAE's timeline already reads.</p>
 <p>ONE WRITER for every collector, as <a class="el" href="classJson.html#a0f936b8a4322c73cb42100ebaf87859f">Json::add</a> is: a member without value is not emitted (shared rule n° 1), a Context with nothing is not emitted. </p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
@@ -341,7 +341,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>THE form of a device's instance identifier, whatever names it: the registry's key ("USBSTOR\Disk&amp;Ven_QEMU&amp;…\WACUSB0001&amp;0"), a PnP event, <a class="el" href="structAmcache.html">Amcache</a>'s ("usbstor/disk&amp;ven_qemu&amp;…/wacusb0001&amp;0"), an interface path ("\\?\USBSTOR#Disk&amp;…#WACUSB0001&amp;0#{53f56307-…}"), a portable device's ("SWD#WPDBUSENUM#_??_USBSTOR#…"): enumerator\device\instance, in upper case — Windows compares them so. A path ("C:\Windows\INF\x.inf") is none. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>THE form of a device's instance identifier, whatever names it: the registry's key ("USBSTOR\Disk&amp;Ven_QEMU&amp;…\WACUSB0001&amp;0"), a PnP event, <a class="el" href="structAmcache.html">Amcache</a>'s ("usbstor/disk&amp;ven_qemu&amp;…/wacusb0001&amp;0"), an interface path ("\\?\USBSTOR#Disk&amp;…#WACUSB0001&amp;0#{53f56307-…}"), a portable device's ("SWD#WPDBUSENUM#_??_USBSTOR#…"): <span class="tt">enumerator\device\instance</span>, in upper case — Windows compares them so. A path ("C:\Windows\INF\x.inf") is none. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">cited</td><td>the identifier as written </td></tr>
   </table>
@@ -395,6 +395,8 @@ Functions</h2></td></tr>
 <p>THE form of an NTFS identity in a Context: "C:|entry|sequence", the volume taken from the path's drive letter. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">path</td><td>the file's path, with its drive letter </td></tr>
+    <tr><td class="paramname">entry</td><td>the file's MFT entry number </td></tr>
+    <tr><td class="paramname">sequence</td><td>the entry's sequence number </td></tr>
   </table>
   </dd>
 </dl>
@@ -416,7 +418,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>THE form of a file path in a Context: its volume on its drive letter (onDriveLetter: \Device\HarddiskVolumeN, \?\Volume{…}), then normalizeFilePath. One function, so that the same file has one form whatever artefact names it. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>THE form of a file path in a Context: its volume on its drive letter (onDriveLetter: <span class="tt">\Device\HarddiskVolumeN</span>, <span class="tt">\\?\Volume{…}</span>), then normalizeFilePath. One function, so that the same file has one form whatever artefact names it. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">cited</td><td>the path as the record cites it </td></tr>
   </table>
@@ -480,7 +482,7 @@ GUID alone.
 </div><div class="memdoc">
 <p>The serial number a device's instance carries: its instance part before its last "&amp;" ("WACUSB0001&amp;0" gives WACUSB0001), or whole without one; none when its second character is "&amp;" — an identifier Windows made up for a device without serial ("5&amp;1e461e56&amp;0&amp;0"). </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">device</td><td>an instance identifier, enumerator\device\instance </td></tr>
+    <tr><td class="paramname">device</td><td>an instance identifier, <span class="tt">enumerator\device\instance</span> </td></tr>
   </table>
   </dd>
 </dl>
@@ -502,7 +504,7 @@ GUID alone.
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The examined machine's NetBIOS name (Control\ComputerName in its SYSTEM hive), read once the hive is open; "" before — never the analysis workstation's. </p>
+<p>The examined machine's NetBIOS name (<span class="tt">Control\ComputerName</span> in its SYSTEM hive), read once the hive is open; "" before — never the analysis workstation's. </p>
 
 </div>
 </div>
@@ -520,7 +522,7 @@ GUID alone.
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The examined Windows' bitness, from PROCESSOR_ARCHITECTURE in its SYSTEM hive (<a class="el" href="structSession.html">Session</a> Manager\Environment): AMD64, ARM64 and IA64 are 64-bit, x86 and ARM 32-bit. Read once the hive is open; Unknown before, or when the value cannot be read — never the analysis workstation's. </p>
+<p>The examined Windows' bitness, from PROCESSOR_ARCHITECTURE in its SYSTEM hive (<span class="tt"><a class="el" href="structSession.html">Session</a> Manager\Environment</span>): AMD64, ARM64 and IA64 are 64-bit, x86 and ARM 32-bit. Read once the hive is open; Unknown before, or when the value cannot be read — never the analysis workstation's. </p>
 
 </div>
 </div>
@@ -542,7 +544,7 @@ GUID alone.
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The Evidence of a record read in a hive by its name: SOFTWARE, SYSTEM, SAM, SECURITY, DEFAULT in System32\config; NTUSER.DAT and UsrClass.dat in the profile of <em class="arg">sid</em>. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>The Evidence of a record read in a hive by its name: SOFTWARE, SYSTEM, SAM, SECURITY, DEFAULT in <span class="tt">System32\config</span>; NTUSER.DAT and UsrClass.dat in the profile of <em class="arg">sid</em>. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">hive</td><td>the hive's name, as records write it </td></tr>
     <tr><td class="paramname">sid</td><td>the account of a user hive </td></tr>
@@ -646,7 +648,7 @@ GUID alone.
         </tr>
       </table>
 </div><div class="memdoc">
-<p>THE Evidence of what is read raw on a volume, outside any file (a FAT directory entry, free clusters carved): the volume's device, \.\C:. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>THE Evidence of what is read raw on a volume, outside any file (a FAT directory entry, free clusters carved): the volume's device, <span class="tt">\\.\C:</span>. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">volume</td><td>"C:"… </td></tr>
   </table>
@@ -669,7 +671,7 @@ GUID alone.
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The program of a service, as Windows reads its ImagePath: its command's program (commandProgram), and a path with neither drive nor leading backslash relative to the Windows folder — a driver's "system32\drivers\x.sys" is SystemRoot%\system32\drivers\x.sys. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>The program of a service, as Windows reads its ImagePath: its command's program (commandProgram), and a path with neither drive nor leading backslash relative to the Windows folder — a driver's <span class="tt">system32\drivers\x.sys</span> is <span class="tt">SystemRoot%\system32\drivers\x.sys</span>. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">imagePath</td><td>the service's ImagePath, as written </td></tr>
   </table>
@@ -703,7 +705,7 @@ GUID alone.
       </table>
 </div><div class="memdoc">
 <p>What an access names, in whatever form a source writes it, set on a context: a path (its user's variables expanded, "/" read as "\" — Office
-writes "USERPROFILE%/Documents/x.docm"); a file: URL as that path — <a href="file:///C:/x">file:///C:/x</a> decoded, the indexer's <a href="file:C:/x">file:C:/x</a> raw; another URL as How.Url and How.Host; a share (\server\share) by its host, a path WAC cannot place on a local volume left unwritten. One function, so that the same document has one form whatever names it. </p><dl class="params"><dt>Parameters</dt><dd>
+writes "USERPROFILE%/Documents/x.docm"); a file: URL as that path — <a href="file:///C:/x">file:///C:/x</a> decoded, the indexer's <a href="file:C:/x">file:C:/x</a> raw; another URL as How.Url and How.Host; a share (<span class="tt">\\server\share</span>) by its host, a path WAC cannot place on a local volume left unwritten. One function, so that the same document has one form whatever names it. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">context</td><td>receives Subject.Path, or How.Url and How.Host </td></tr>
     <tr><td class="paramname">cited</td><td>the location as written </td></tr>

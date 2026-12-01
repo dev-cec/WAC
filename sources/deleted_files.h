@@ -120,6 +120,9 @@ public:
 	//! To be called once every run is added, before any query.
 	void finish();
 	/*! Whether each cluster of a range is claimed by a record later than `date`.
+	 *  @param lcn first cluster of the range
+	 *  @param count clusters of the range
+	 *  @param date the date to compare with (FILETIME ticks)
 	 *  @param claimed receives one flag per cluster */
 	void laterThan(uint64_t lcn, uint64_t count, uint64_t date, std::vector<bool>& claimed) const;
 private:

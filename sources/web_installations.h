@@ -13,7 +13,7 @@
  *  THE CONFIGURATION says what runs and from where: Apache's httpd.conf with
  *  its Include and IncludeOptional (`Define`d variables expanded), nginx's
  *  nginx.conf with its include. Read as written, a conditional section
- *  (<IfModule>, <IfDefine>) included: what it holds is on the disk, whether
+ *  (`<IfModule>`, `<IfDefine>`) included: what it holds is on the disk, whether
  *  or not the condition held. An include is followed to 16 levels, each file
  *  once, in what the collection copied: one outside it is said, not read.
  *
@@ -49,7 +49,7 @@
 struct WebServiceEntry {
 	std::wstring name;         //!< the service's key
 	std::wstring imagePath;    //!< its ImagePath
-	std::wstring application;  //!< its Parameters\Application, for a service NSSM wraps; empty otherwise
+	std::wstring application;  //!< its `Parameters\Application`, for a service NSSM wraps; empty otherwise
 };
 
 /*! Where a web server may be installed. */

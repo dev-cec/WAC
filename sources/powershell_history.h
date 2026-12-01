@@ -14,7 +14,7 @@
  *  unloaded or its history switched off.
  *
  *  MULTI-LINE COMMANDS. PSReadLine ends each line of a command typed on
- *  several lines with a backtick (`) before the newline: those lines are
+ *  several lines with a backtick (U+0060) before the newline: those lines are
  *  joined back into one command, the backticks kept, as typed.
  */
 #pragma once

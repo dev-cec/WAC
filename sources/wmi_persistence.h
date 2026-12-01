@@ -9,7 +9,7 @@
  *  scrcons.exe — a persistence invisible in the registry and in the startup
  *  folders, much used by intrusions.
  *
- *  WHAT IS READ. In EVERY namespace, not only root\subscription: every
+ *  WHAT IS READ. In EVERY namespace, not only `root\subscription`: every
  *  instance of a class deriving from __EventFilter, __EventConsumer (the
  *  standard consumers and any class an intruder defined),
  *  __FilterToConsumerBinding and __TimerInstruction (the timers a filter may

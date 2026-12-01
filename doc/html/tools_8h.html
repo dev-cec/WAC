@@ -460,7 +460,7 @@ Variables</h2></td></tr>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a3dfe11cf1a3a8121f6cd7fec4bf5947eae7ca851922b13f555127b04b70435ca9" name="a3dfe11cf1a3a8121f6cd7fec4bf5947eae7ca851922b13f555127b04b70435ca9"></a>Collect&#160;</td><td class="fielddoc"><p>the default, or &ndash;collect: live snapshots, raw extraction, sealed exhibit store; nothing converted </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a3dfe11cf1a3a8121f6cd7fec4bf5947ea920f4a0c5c8b9a0747380cf7c7f0b3c5" name="a3dfe11cf1a3a8121f6cd7fec4bf5947ea920f4a0c5c8b9a0747380cf7c7f0b3c5"></a>Convert&#160;</td><td class="fielddoc"><p>&ndash;convert=&lt;folder&gt;: conversion of a collection made earlier, from its checked exhibit store </p>
+<tr><td class="fieldname"><a id="a3dfe11cf1a3a8121f6cd7fec4bf5947ea920f4a0c5c8b9a0747380cf7c7f0b3c5" name="a3dfe11cf1a3a8121f6cd7fec4bf5947ea920f4a0c5c8b9a0747380cf7c7f0b3c5"></a>Convert&#160;</td><td class="fielddoc"><p><span class="tt">--convert=&lt;folder&gt;</span>: conversion of a collection made earlier, from its checked exhibit store </p>
 </td></tr>
 </table>
 
@@ -1096,13 +1096,6 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Extracts the error message of an HRESULT returned by a command, in English — the message that goes into the JSON files and the logs. </p><dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">hresult</td><td>the result a command returned </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>the text attached to that HRESULT error code</dd></dl>
-<p>Extracts the error message of an HRESULT returned by a command. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">hresult</td><td>the result a command returned </td></tr>
   </table>
@@ -2911,7 +2904,7 @@ conf.systemDrive)</span>, ignored the volume subfolder: a file coming from <span
         </tr>
       </table>
 </div><div class="memdoc">
-<p>WAC's version, &lt;major&gt;.&lt;minor&gt;.&lt;bugfix&gt;, read in the program's own version resource (WAC.rc): the one place it is written, the one Windows shows in the executable's properties. </p><dl class="section return"><dt>Returns</dt><dd>e.g. L"1.4.0"; empty if the resource cannot be read </dd></dl>
+<p>WAC's version, <span class="tt">&lt;major&gt;.&lt;minor&gt;.&lt;bugfix&gt;</span>, read in the program's own version resource (WAC.rc): the one place it is written, the one Windows shows in the executable's properties. </p><dl class="section return"><dt>Returns</dt><dd>e.g. L"1.4.0"; empty if the resource cannot be read </dd></dl>
 
 </div>
 </div>

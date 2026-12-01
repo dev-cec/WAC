@@ -57,7 +57,11 @@ T readLittleEndian(const uint8_t* bytes, size_t size, size_t offset) {
 	return readLittleEndian<T>(bytes + offset);
 }
 
-//! @copydoc readLittleEndian(const uint8_t*, size_t, size_t)
+/*! The same, in a whole vector: bounded by its size.
+ *  @tparam T uint8_t, uint16_t, uint32_t or uint64_t
+ *  @param bytes the buffer
+ *  @param offset position of the value
+ *  @return the value, or 0 if it does not lie entirely inside the buffer */
 template <class T>
 T readLittleEndian(const std::vector<uint8_t>& bytes, size_t offset) {
 	return readLittleEndian<T>(bytes.data(), bytes.size(), offset);

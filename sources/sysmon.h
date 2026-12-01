@@ -11,7 +11,7 @@
  *  it kept of the files deleted under a FileDelete rule: their content
  *  itself, an intruder's tool erased from the disk.
  *
- *  WHERE. Two keys of SYSTEM\\<ControlSet>\\Services, both renamable at
+ *  WHERE. Two keys of `SYSTEM\<ControlSet>\Services`, both renamable at
  *  installation (`sysmon -i -d <driver>`, a renamed executable):
  *    - the service (Sysmon64, Sysmon): ImagePath, and Parameters\\DriverName,
  *      the name of its driver's key;

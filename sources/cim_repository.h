@@ -74,6 +74,7 @@ using CimValues = std::vector<std::pair<std::wstring, Json>>;
  *  @param record the record
  *  @param chain the class and its ancestors, the root first
  *  @param out receives the values
+ *  @param xp Windows XP's repository, whose instance header is laid out differently
  *  @return false if the record does not fit its class */
 bool parseCimInstance(const std::vector<uint8_t>& record, const std::vector<const CimClass*>& chain, CimValues& out,
                       bool xp = false);
@@ -104,6 +105,7 @@ struct CimMapping {
  *  @param file the file's bytes
  *  @param data receives OBJECTS.DATA's
  *  @param index receives INDEX.BTR's
+ *  @param xp Windows XP's repository, whose header and entries are laid out differently
  *  @return false if a signature is missing or a count exceeds the file */
 bool parseCimMappings(const std::vector<uint8_t>& file, CimMapping& data, CimMapping& index, bool xp = false);
 

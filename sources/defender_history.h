@@ -25,9 +25,9 @@
  *  MSFT_MpThreat and MSFT_MpThreatDetection on two detections.
  *
  *  THE QUARANTINE, established the same way against a file of known dates.
- *  Entries\{GUID} describes a quarantine: three parts, each encrypted with
+ *  `Entries\{GUID}` describes a quarantine: three parts, each encrypted with
  *  RC4 under a fixed key found in mpengine.dll (published: ERNW,
- *  "quarantine-formats"; N. Knežević, "defender-dump"). ResourceData\xx\<SHA-1>
+ *  "quarantine-formats"; N. Knežević, "defender-dump"). `ResourceData\xx\<SHA-1>`
  *  holds the removed file, encrypted the same way. The exhibits are copied
  *  AS THEY ARE, encrypted: nothing malicious is written in clear, on the
  *  collection medium or on the analysis workstation (user decision
@@ -138,7 +138,7 @@ struct QuarantineResource {
 	Json toJson() const;        //!< @return the resource as a JSON object
 };
 
-/*! A quarantine entry (Entries\{GUID}). */
+/*! A quarantine entry (`Entries\{GUID}`). */
 struct QuarantineEntry {
 	std::wstring file;          //!< the entry on the examined machine
 	std::wstring entryId;       //!< the file's name, the GUID DetectionHistory cites

@@ -13,8 +13,8 @@
  *  first installation, `0066` the last connection.
  *
  *  WHO THE DEVICE IS. The key names carry the identification, not values:
- *  `Enum\USBSTOR\<device>\<instance>`, where <device> reads
- *  "Disk&Ven_<vendor>&Prod_<product>&Rev_<revision>" and <instance> is the
+ *  `Enum\USBSTOR\<device>\<instance>`, where `<device>` reads
+ *  "Disk&Ven_<vendor>&Prod_<product>&Rev_<revision>" and `<instance>` is the
  *  serial number followed by "&<n>". WAC used to look for a "SerialNumber"
  *  VALUE, which does not exist there: no collected device carried its serial
  *  number, vendor or product — the very data that ties a stick to a person.

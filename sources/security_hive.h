@@ -43,7 +43,7 @@ struct LsaSecret {
 	Json toJson() const;
 };
 
-/*! The rights held by one account or group, from Policy\Accounts\<SID>. */
+/*! The rights held by one account or group, from `Policy\Accounts\<SID>`. */
 struct AccountRight {
 	std::wstring sid;                        //!< the account or group SID
 	std::vector<std::wstring> privileges;    //!< privilege names (Privilgs LUIDs)

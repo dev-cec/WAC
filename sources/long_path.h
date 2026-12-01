@@ -37,7 +37,7 @@
  *  that do not accept the extended one (some take a path from WAC: esent, the
  *  offline registry) never see it on a common path. The absolute form decides,
  *  not the path as given: Windows applies the limit after resolving it, and a
- *  relative "out\working\…" of 241 characters failed once under C:\wactest.
+ *  relative "out\working\…" of 241 characters failed once under `C:\wactest`.
  *  A longer one is made absolute (GetFullPathNameW, which also turns `/` into
  *  `\` — the extended form takes no `/`, no `.`, no `..`) and prefixed:
  *  `\\?\C:\…`, or `\\?\UNC\server\share\…`.
@@ -112,16 +112,6 @@ inline bool moveFileLong(const std::wstring& source, const std::wstring& target)
 	return MoveFileExW(extendedPath(source).c_str(), extendedPath(target).c_str(), 0) != 0;
 }
 
-/*! Every file below a folder, whatever the depth, with its path RELATIVE to
- *  the folder ("a\b.txt"): each folder's files, then its subfolders in the
- *  order Windows lists them. A subfolder that cannot be listed is skipped, the
- *  walk goes on: std::filesystem's iteration stopped at the first error, and
- *  a deep folder ended it before the system hives were reached (B-049).
- *  @param folder the folder
- *  @param visit called for each regular file
- *  @param enter decides, from its relative path, whether a subfolder is
- *         walked; empty: all of them
- *  @return false if the folder itself cannot be listed */
 /*! Starts the listing of a folder, as each walk here wants it: names only,
  *  fetched in large batches. Both options came with Windows 7; XP and Vista
  *  refuse the call ("the parameter is incorrect") — the walk then listed
@@ -137,6 +127,16 @@ inline HANDLE firstFolderEntry(const std::wstring& pattern, WIN32_FIND_DATAW& fo
 	return FindFirstFileExW(pattern.c_str(), FindExInfoStandard, &found, FindExSearchNameMatch, nullptr, 0);
 }
 
+/*! Every file below a folder, whatever the depth, with its path RELATIVE to
+ *  the folder ("a\b.txt"): each folder's files, then its subfolders in the
+ *  order Windows lists them. A subfolder that cannot be listed is skipped, the
+ *  walk goes on: std::filesystem's iteration stopped at the first error, and
+ *  a deep folder ended it before the system hives were reached (B-049).
+ *  @param folder the folder
+ *  @param visit called for each regular file
+ *  @param enter decides, from its relative path, whether a subfolder is
+ *         walked; empty: all of them
+ *  @return false if the folder itself cannot be listed */
 inline bool forEachFileBelow(const std::wstring& folder, const std::function<void(const std::wstring&)>& visit,
                              const std::function<bool(const std::wstring&)>& enter = nullptr) {
 	const std::wstring root = extendedPath(folder);

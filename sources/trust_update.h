@@ -26,7 +26,7 @@
  *      authorities that issue it, and the authorities it says revoked. Each
  *      CRL is signed by its authority, checked where it is used; the CCADB
  *      report itself is authenticated by HTTPS alone;
- *    - sources\: the unsigned lists as downloaded (drivers, CCADB);
+ *    - `sources\`: the unsigned lists as downloaded (drivers, CCADB);
  *    - trust-manifest.json: date, sources, counts, SHA-256 of every file.
  *
  *  WHY IT CAN BE CARRIED WITHOUT BEING TRUSTED. Both trust lists are signed by

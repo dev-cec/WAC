@@ -108,8 +108,8 @@ const std::vector<WindowsRelease>& windowsReleases();
 const std::vector<ArtefactEntry>& artefactCatalogue();
 
 /*! Whether a version keeps its event logs in the format of before Vista:
- *  `.evt` files next to the hives (System32\config), instead of `.evtx` files
- *  under System32\winevt\Logs. An unread version (build 0) is taken for a
+ *  `.evt` files next to the hives (`System32\config`), instead of `.evtx` files
+ *  under `System32\winevt\Logs`. An unread version (build 0) is taken for a
  *  current one. */
 bool classicEventLogs(const WindowsVersion& version);
 

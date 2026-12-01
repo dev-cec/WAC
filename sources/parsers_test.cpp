@@ -207,9 +207,6 @@ unsigned long long exercise(const std::string& kind, const std::vector<BYTE>& da
 
 } // namespace
 
-/*! Runs the test.
- * @param argc,argv `<kind> <file> [file ...]`
- * @return 0 if no input made a parser read outside its buffer or loop */
 /*! A FORMAT WITHOUT DECODER, presented to the decoder: the decompressed
  *  Prefetch with its version rewritten to one nobody has seen yet. It must be declared
  *  "unsupported format", with its name and hash read and NOTHING decoded with
@@ -240,6 +237,9 @@ bool unsupportedVersionsDeclared(const std::vector<BYTE>& data, const char* name
 	return true;
 }
 
+/*! Runs the test.
+ * @param argc,argv `<kind> <file> [file ...]`
+ * @return 0 if no input made a parser read outside its buffer or loop */
 int main(int argc, char** argv) {
 	if (argc < 3) {
 		std::printf("usage: parsers_test jumplist-auto|jumplist-custom|prefetch|hive <file> [file ...]\n");

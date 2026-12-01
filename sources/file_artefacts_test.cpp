@@ -3171,7 +3171,7 @@ void customDestinationCategoriesRead() {
 	check(customDestinationCategories(f.data(), 10).empty(), "custom jump list: a header cut short gives none");
 }
 
-/*! An .evtx forged here: one record, a template instance whose element <E>
+/*! An .evtx forged here: one record, a template instance whose element `<E>`
  *  holds one substitution, a double (BinXML type 0x0C). Windows' XML gives
  *  it 15 significant digits: 13437911542.342863 is "13437911542.3429" there
  *  (AppReadiness, Server 2022 Core); the shortest text kept 17. */
@@ -3213,7 +3213,7 @@ void evtxDoubleAsWindows() {
 	std::filesystem::remove(file, ec);
 }
 
-/*! An .evtx forged here: one record, an element <E> whose content is a CDATA
+/*! An .evtx forged here: one record, an element `<E>` whose content is a CDATA
  *  section "ab". Its token is the type, a length in characters, the UTF-16
  *  text; read with a name's layout (length at 6, text at 8), the text came
  *  from the wrong place. */
@@ -3352,7 +3352,7 @@ void shimcacheWindowsXp() {
 
 /*! Windows XP's setupapi.log: lines of the XP VM's log, a class install
  *  and a device install, each its section with its start, its operation,
- *  the device's instance and the outcome #I121 states. */
+ *  the device's instance and the outcome `#I121` states. */
 void setupApiXp() {
 	const std::wstring log =
 		L"[SetupAPI Log]\r\nOS Version = 5.1.2600 Service Pack 1\r\n"

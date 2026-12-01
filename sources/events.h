@@ -134,7 +134,7 @@ struct Event {
 	bool processingError = false;         //!< ProcessingErrorData: its values are the error's, the message gets none
 	uint16_t     messageEventId = 0;   //!< identifier of the event
 	uint8_t      messageVersion = 0; //!< version of the schema
-	std::wstring messageSource;      //!< provider name: a classic source's key under Services\EventLog\<log>
+	std::wstring messageSource;      //!< provider name: a classic source's key under `Services\EventLog\<log>`
 	uint16_t     messageQualifiers = 0;  //!< a classic event's qualifiers: high word of its message identifier
 
 	/*! Converts the event to JSON.

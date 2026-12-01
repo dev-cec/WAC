@@ -740,7 +740,7 @@ void sealExhibitStore() {
 	}
 }
 
-/*! Opens SYSTEM's CurrentControlSet: the ControlSetNNN that Select\Current
+/*! Opens SYSTEM's CurrentControlSet: the ControlSetNNN that `Select\Current`
  *  names, in conf.CurrentControlSet. Needed by the conversion and by
  *  --collect alike: without it, a collection for a later conversion took the
  *  event messages' satellites in en-US instead of the machine's language,
@@ -1087,7 +1087,7 @@ void convertShadowCopies() {
 	else printSuccess();
 }
 
-/*! The groups of the applications' traces, each in its JSON file (<group>.json):
+/*! The groups of the applications' traces, each in its JSON file (`<group>.json`):
  *  the files the collection took for its products, converted generically
  *  (application_trace_files.h). A group switched off in wac.yml says so in its
  *  file, as any artefact. */
