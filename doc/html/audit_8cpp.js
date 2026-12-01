@@ -9,6 +9,7 @@ var audit_8cpp =
     [ "auditWrite", "audit_8cpp.html#ac7c50c38d38c2f3b3ccc78f72570d6df", null ],
     [ "runPhase", "audit_8cpp.html#a9588c7fb4cb9d43add3760b1e60f76f4", null ],
     [ "Footprint::CLOCK", "namespaceFootprint.html#a2851d886859c5bd0d3cd4136f8b2cffe", null ],
+    [ "Footprint::DNS_CACHE_WMI", "namespaceFootprint.html#a988d4d08e62ca70aa5bdddebf460b7e0", null ],
     [ "Footprint::ESE_REPLAY", "namespaceFootprint.html#a4a5463b2e6bdbfe3b2b198051b62b981", null ],
     [ "Footprint::EXHIBIT_READ", "namespaceFootprint.html#a104acfde7d6813bf67974791c7f9da2f", null ],
     [ "Footprint::FILE_COPY", "namespaceFootprint.html#ab664b541daab7ddf3cfab280e1523e2c", null ],

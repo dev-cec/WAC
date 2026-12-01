@@ -2,6 +2,7 @@ var namespaces_dup =
 [
     [ "Footprint", "namespaceFootprint.html", [
       [ "CLOCK", "namespaceFootprint.html#a2851d886859c5bd0d3cd4136f8b2cffe", null ],
+      [ "DNS_CACHE_WMI", "namespaceFootprint.html#a988d4d08e62ca70aa5bdddebf460b7e0", null ],
       [ "ESE_REPLAY", "namespaceFootprint.html#a4a5463b2e6bdbfe3b2b198051b62b981", null ],
       [ "EXHIBIT_READ", "namespaceFootprint.html#a104acfde7d6813bf67974791c7f9da2f", null ],
       [ "FILE_COPY", "namespaceFootprint.html#ab664b541daab7ddf3cfab280e1523e2c", null ],

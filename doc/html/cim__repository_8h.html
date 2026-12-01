@@ -130,6 +130,7 @@ Typedefs</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:ad954a2ffa91ceb0d284286d2c4e3b503" id="r_ad954a2ffa91ceb0d284286d2c4e3b503"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad954a2ffa91ceb0d284286d2c4e3b503">parseCimClass</a> (const std::vector&lt; uint8_t &gt; &amp;record, <a class="el" href="structCimClass.html">CimClass</a> &amp;out)</td></tr>
 <tr class="memitem:ad0a437c6acc09b4a29f4fa776675be0e" id="r_ad0a437c6acc09b4a29f4fa776675be0e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0a437c6acc09b4a29f4fa776675be0e">parseCimInstance</a> (const std::vector&lt; uint8_t &gt; &amp;record, const std::vector&lt; const <a class="el" href="structCimClass.html">CimClass</a> * &gt; &amp;chain, <a class="el" href="#a9456bd90d92568cb23df79460edbcc00">CimValues</a> &amp;out, bool xp=false)</td></tr>
+<tr class="memitem:ad2914425368acce6e82f5c1eb0a27b03" id="r_ad2914425368acce6e82f5c1eb0a27b03"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2914425368acce6e82f5c1eb0a27b03">parseCimClassDefaults</a> (const std::vector&lt; const <a class="el" href="structCimClass.html">CimClass</a> * &gt; &amp;chain, <a class="el" href="#a9456bd90d92568cb23df79460edbcc00">CimValues</a> &amp;out)</td></tr>
 <tr class="memitem:a2cf4302131e6ada2d2d538e08ae8369b" id="r_a2cf4302131e6ada2d2d538e08ae8369b"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2cf4302131e6ada2d2d538e08ae8369b">cimNameHash</a> (const std::wstring &amp;name, bool md5=false)</td></tr>
 <tr class="memitem:a6ad1549cbc93a3f86c2214d2664adb1d" id="r_a6ad1549cbc93a3f86c2214d2664adb1d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ad1549cbc93a3f86c2214d2664adb1d">parseCimMappings</a> (const std::vector&lt; uint8_t &gt; &amp;file, <a class="el" href="structCimMapping.html">CimMapping</a> &amp;data, <a class="el" href="structCimMapping.html">CimMapping</a> &amp;index, bool xp=false)</td></tr>
 </table>
@@ -216,6 +217,35 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>false if a length does not fit in the record </dd></dl>
+
+</div>
+</div>
+<a id="ad2914425368acce6e82f5c1eb0a27b03" name="ad2914425368acce6e82f5c1eb0a27b03"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2914425368acce6e82f5c1eb0a27b03">&#9670;&#160;</a></span>parseCimClassDefaults()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool parseCimClassDefaults </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; const <a class="el" href="structCimClass.html">CimClass</a> * &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>chain</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a9456bd90d92568cb23df79460edbcc00">CimValues</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The default values a class definition holds itself — not those it inherits: a class an intruder defines may keep its payload there, with no instance at all (T1027.011). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">chain</td><td>the class and its ancestors, the root first </td></tr>
+    <tr><td class="paramname">out</td><td>receives them, by property name </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>false if the definition does not fit its layout </dd></dl>
 
 </div>
 </div>

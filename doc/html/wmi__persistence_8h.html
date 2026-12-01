@@ -117,6 +117,8 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:aea0e325bf12e5409b3ad90dab68295df" id="r_aea0e325bf12e5409b3ad90dab68295df"><td class="memItemLeft" align="right" valign="top">HRESULT&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea0e325bf12e5409b3ad90dab68295df">openCollectedWmiRepository</a> (<a class="el" href="classCimRepository.html">CimRepository</a> &amp;repository)</td></tr>
+<tr class="memitem:a1402ca22a5651ede04592e69e64eec67" id="r_a1402ca22a5651ede04592e69e64eec67"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1402ca22a5651ede04592e69e64eec67">wmiRepositoryEvidence</a> ()</td></tr>
 <tr class="memitem:a3bf44ec94cbd01d9d76b6008c83a655c" id="r_a3bf44ec94cbd01d9d76b6008c83a655c"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3bf44ec94cbd01d9d76b6008c83a655c">wmiSubscriptionKind</a> (const std::vector&lt; const <a class="el" href="structCimClass.html">CimClass</a> * &gt; &amp;chain)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -125,6 +127,48 @@ Functions</h2></td></tr>
 <p>WHAT IS READ. In EVERY namespace, not only root\subscription: every instance of a class deriving from __EventFilter, __EventConsumer (the standard consumers and any class an intruder defined), __FilterToConsumerBinding and __TimerInstruction (the timers a filter may wait for). Each with all its properties, as the repository holds them.</p>
 <p>NOT EMITTED: the two dates at the start of an instance record. On the test VM, three objects created minutes apart carry the same first date, and the second equals their class's: neither is a creation date. The repository is in the exhibit store for whoever wants to study them. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aea0e325bf12e5409b3ad90dab68295df" name="aea0e325bf12e5409b3ad90dab68295df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea0e325bf12e5409b3ad90dab68295df">&#9670;&#160;</a></span>openCollectedWmiRepository()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">HRESULT openCollectedWmiRepository </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classCimRepository.html">CimRepository</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>repository</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Opens the WMI repository the collection copied, in its version's format (Windows XP's in FS, <a class="el" href="cim__repository_8h.html" title="Offline reader of the WMI repository (CIM): \Windows\System32\wbem\Repository.">cim_repository.h</a>). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">repository</td><td>receives it </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>ERROR_SUCCESS, or why it cannot be read </dd></dl>
+
+</div>
+</div>
+<a id="a1402ca22a5651ede04592e69e64eec67" name="a1402ca22a5651ede04592e69e64eec67"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1402ca22a5651ede04592e69e64eec67">&#9670;&#160;</a></span>wmiRepositoryEvidence()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::wstring wmiRepositoryEvidence </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd>the Evidence of a record read in the repository: its OBJECTS.DATA on the examined machine </dd></dl>
+
+</div>
+</div>
 <a id="a3bf44ec94cbd01d9d76b6008c83a655c" name="a3bf44ec94cbd01d9d76b6008c83a655c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3bf44ec94cbd01d9d76b6008c83a655c">&#9670;&#160;</a></span>wmiSubscriptionKind()</h2>
 

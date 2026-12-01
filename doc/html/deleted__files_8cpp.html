@@ -136,6 +136,8 @@ Functions</h2></td></tr>
 <tr class="memitem:ab179b5dffb2ceea1213fb51882261799" id="r_ab179b5dffb2ceea1213fb51882261799"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab179b5dffb2ceea1213fb51882261799">safeFileName</a> (const std::wstring &amp;name)</td></tr>
 <tr class="memitem:abf75dff7a85354590d742c4d3cc3a0ca" id="r_abf75dff7a85354590d742c4d3cc3a0ca"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structIndexSlackEntry.html">IndexSlackEntry</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf75dff7a85354590d742c4d3cc3a0ca">indexSlackEntries</a> (const uint8_t *block, size_t size, bool inUse, uint64_t directory)</td></tr>
 <tr class="memitem:a919bc2e4d06a04c77576962f175bc4fc" id="r_a919bc2e4d06a04c77576962f175bc4fc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a919bc2e4d06a04c77576962f175bc4fc">addDeletedContext</a> (<a class="el" href="classJson.html">Json</a> &amp;o, const std::wstring &amp;path, const std::wstring &amp;ntfs, const std::wstring &amp;wholeSha256, const std::wstring &amp;evidence, const std::wstring &amp;currentPath)</td></tr>
+<tr class="memitem:aa11acbef44c07c7cb19312beaf0264a4" id="r_aa11acbef44c07c7cb19312beaf0264a4"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa11acbef44c07c7cb19312beaf0264a4">latestRecordDate</a> (const <a class="el" href="structMftEntry.html">MftEntry</a> &amp;e)</td></tr>
+<tr class="memitem:afaff8bbf1176f446cd499364fab96fb9" id="r_afaff8bbf1176f446cd499364fab96fb9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afaff8bbf1176f446cd499364fab96fb9">pathInFolder</a> (const std::wstring &amp;path, const std::wstring &amp;folder)</td></tr>
 <tr class="memitem:a766011dc5a457479034a5b956057ee23" id="r_a766011dc5a457479034a5b956057ee23"><td class="memItemLeft" align="right" valign="top">HRESULT&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a766011dc5a457479034a5b956057ee23">DeletedFilesCollect</a> ()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -322,6 +324,23 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="aa11acbef44c07c7cb19312beaf0264a4" name="aa11acbef44c07c7cb19312beaf0264a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa11acbef44c07c7cb19312beaf0264a4">&#9670;&#160;</a></span>latestRecordDate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t latestRecordDate </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structMftEntry.html">MftEntry</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>e</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="acb252a7015f47fe39682b17d0370ca35" name="acb252a7015f47fe39682b17d0370ca35"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acb252a7015f47fe39682b17d0370ca35">&#9670;&#160;</a></span>parseDeletedRecord()</h2>
 
@@ -348,6 +367,34 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>what it says; <span class="tt">fileRecord</span> false if it is not a FILE record </dd></dl>
+
+</div>
+</div>
+<a id="afaff8bbf1176f446cd499364fab96fb9" name="afaff8bbf1176f446cd499364fab96fb9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afaff8bbf1176f446cd499364fab96fb9">&#9670;&#160;</a></span>pathInFolder()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool pathInFolder </td>
+          <td>(</td>
+          <td class="paramtype">const std::wstring &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::wstring &amp;</td>          <td class="paramname"><span class="paramname"><em>folder</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Whether a path lies in a folder, whatever the case: the folder itself, or below it — "C:\\Users2" is not in "C:\\Users". </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">path,folder</td><td>absolute paths </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true if <span class="tt">path</span> is <span class="tt">folder</span> or under it </dd></dl>
 
 </div>
 </div>

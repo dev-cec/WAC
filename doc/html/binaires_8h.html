@@ -106,6 +106,7 @@ $(function(){initNavTree('binaires_8h.html','',''); });
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="raw__hive_8h_source.html">raw_hive.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="json_8h_source.html">json.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="consigne_8h_source.html">consigne.h</a>&quot;</code><br />
 </div>
 <p><a href="binaires_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -117,6 +118,7 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:affe3b8f2415396fdc3183c16cad4cb23" id="r_affe3b8f2415396fdc3183c16cad4cb23"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#affe3b8f2415396fdc3183c16cad4cb23">refusedSignatureState</a> (const <a class="el" href="structSignatureVerdict.html">SignatureVerdict</a> &amp;verdict)</td></tr>
 <tr class="memitem:a578290bd29707defac05f10d5cc6adfe" id="r_a578290bd29707defac05f10d5cc6adfe"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structBinaryFingerprint.html">BinaryFingerprint</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a578290bd29707defac05f10d5cc6adfe">FingerprintFile</a> (const std::wstring &amp;rawPath)</td></tr>
 <tr class="memitem:a90260ec2659d6e6ac339c5119c8023c7" id="r_a90260ec2659d6e6ac339c5119c8023c7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90260ec2659d6e6ac339c5119c8023c7">addFingerprints</a> (<a class="el" href="classJson.html">Json</a> &amp;o, const <a class="el" href="structBinaryFingerprint.html">BinaryFingerprint</a> &amp;e, const std::wstring &amp;prefix=L&quot;&quot;, const std::wstring &amp;suffix=L&quot;&quot;)</td></tr>
 <tr class="memitem:abec213e18f991fd799f47dfecc884a20" id="r_abec213e18f991fd799f47dfecc884a20"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structBinarySummary.html">BinarySummary</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abec213e18f991fd799f47dfecc884a20">BinariesSummary</a> ()</td></tr>
@@ -160,7 +162,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Adds the three fingerprints to a JSON object, under the keys <span class="tt">&lt;prefix&gt;MD5&lt;suffix&gt;</span>, <span class="tt">&lt;prefix&gt;SHA1&lt;suffix&gt;</span>, <span class="tt">&lt;prefix&gt;SHA256&lt;suffix&gt;</span>. A missing fingerprint is not emitted: an empty field would read as a software defect. </p>
+<p>Adds the fingerprints and the signature to a JSON object, under the keys <span class="tt">&lt;prefix&gt;MD5&lt;suffix&gt;</span>, <span class="tt">&lt;prefix&gt;SHA1&lt;suffix&gt;</span>, <span class="tt">&lt;prefix&gt;SHA256&lt;suffix&gt;</span>, <span class="tt">&lt;prefix&gt;AuthenticodeSHA256&lt;suffix&gt;</span>, <span class="tt">&lt;prefix&gt;Signature&lt;suffix&gt;</span> when valid, and <span class="tt">&lt;prefix&gt;SignatureState&lt;suffix&gt;</span>, <span class="tt">…SignatureSigner…</span>, <span class="tt">…SignatureReason…</span> when refused (B-095). A missing value is not emitted: an empty field would read as a software defect. </p>
 
 </div>
 </div>
@@ -283,6 +285,25 @@ Functions</h2></td></tr>
 <p>Fingerprints of the file an artefact points to.</p>
 <p>The path is normalised by <span class="tt"><a class="el" href="path__normalization_8cpp.html#a149c65ba6bad063ddd627ee19854db72">normalizeFilePath</a></span>; a path that does not designate a determinable local file gives an empty result. Each file is read only ONCE for the whole collection, however many artefacts cite it.</p>
 <p>Without <span class="tt">--binary</span>, returns an empty result without reading anything. </p>
+
+</div>
+</div>
+<a id="affe3b8f2415396fdc3183c16cad4cb23" name="affe3b8f2415396fdc3183c16cad4cb23"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#affe3b8f2415396fdc3183c16cad4cb23">&#9670;&#160;</a></span>refusedSignatureState()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::wstring refusedSignatureState </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structSignatureVerdict.html">SignatureVerdict</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>verdict</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The state of a refused signature (see <a class="el" href="structBinaryFingerprint.html#a70850aa68404318bb35a16b9e8d0af4d">BinaryFingerprint::signatureState</a>), from the check's verdict; empty for a valid or unchecked one.</p>
+<p>See <a class="el" href="binaires_8h.html" title="Fingerprinting and collection of the files cited by artefacts.">binaires.h</a>. </p>
 
 </div>
 </div>

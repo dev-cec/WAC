@@ -6,5 +6,8 @@ var structBinaryFingerprint =
     [ "result", "structBinaryFingerprint.html#a04e6b16e429ee48c2cd57aadbf2ae9fc", null ],
     [ "sha1", "structBinaryFingerprint.html#a961792c04ee0778e8bee6933b7752f6e", null ],
     [ "sha256", "structBinaryFingerprint.html#aafab5914020753a8dd0f12fc2b35f88d", null ],
-    [ "signature", "structBinaryFingerprint.html#aa4e502ceaff5381b38b99c228c618da3", null ]
+    [ "signature", "structBinaryFingerprint.html#aa4e502ceaff5381b38b99c228c618da3", null ],
+    [ "signatureReason", "structBinaryFingerprint.html#a87a5f80615360169c71adcb0e95c2ef1", null ],
+    [ "signatureSigner", "structBinaryFingerprint.html#a722d5d00ce19c2a7d13c0ce417127462", null ],
+    [ "signatureState", "structBinaryFingerprint.html#a70850aa68404318bb35a16b9e8d0af4d", null ]
 ];

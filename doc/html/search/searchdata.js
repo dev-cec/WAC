@@ -7,10 +7,10 @@ var indexSectionsWithContent =
   4: "abcdefghijklmnopqrstuvwxyz~",
   5: "_abcdefghijklmnopqrstuvwxz",
   6: "ceinprvw",
-  7: "acdghklprstw",
+  7: "acdghiklprstw",
   8: "abcdefghijlmnoprstuxz",
   9: "m",
-  10: "_ilmopr"
+  10: "_acilmopr"
 };
 
 var indexSectionNames =

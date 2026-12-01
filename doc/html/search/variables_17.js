@@ -9,10 +9,12 @@ var searchData=
   ['windowsxp_6',['windowsXp',['../structUserAssist.html#ae7ce3d88f0cf0e83a6e13e9e525afae0',1,'UserAssist']]],
   ['wininet_5flocal_5ffolders_7',['WININET_LOCAL_FOLDERS',['../web__client_8cpp.html#ae79b550b98388425a9c8db9a11273a28',1,'WININET_LOCAL_FOLDERS:&#160;web_client.cpp'],['../web__client_8h.html#ae79b550b98388425a9c8db9a11273a28',1,'WININET_LOCAL_FOLDERS:&#160;web_client.cpp']]],
   ['wmi_8',['wmi',['../structAppliConf_1_1CollectedArtefacts.html#a49fdf483775308ef4f5de3bb667062b3',1,'AppliConf::CollectedArtefacts']]],
-  ['wordwheelquery_9',['wordWheelQuery',['../structAppliConf_1_1CollectedArtefacts.html#a5161dcfd30831100471cd0376ef3b681',1,'AppliConf::CollectedArtefacts']]],
-  ['workingdir_10',['workingDir',['../structAction.html#aad978d105e67835d43aa85d9c4ef9177',1,'Action']]],
-  ['workingdirectory_11',['workingDirectory',['../structRecentDoc.html#acd48e8314380f759b7b471c3d59294c7',1,'RecentDoc']]],
-  ['workingfile_12',['workingFile',['../structStoredExhibit.html#ab6f0edb9f7591a2b2b84efecc7686985',1,'StoredExhibit']]],
-  ['writesutc_13',['writesUtc',['../structTraceProduct.html#aa4c61319381412612feb2be29932a13a',1,'TraceProduct']]],
-  ['writtenutc_14',['writtenUtc',['../structEvtxRecord.html#a127107950963dc6fe6e75113919c3180',1,'EvtxRecord']]]
+  ['wmilargevalues_9',['wmiLargeValues',['../structAppliConf_1_1CollectedArtefacts.html#a525c27f2e7e2fc528e33b9e04b0271c2',1,'AppliConf::CollectedArtefacts']]],
+  ['wmilargevaluessettings_10',['wmiLargeValuesSettings',['../structAppliConf.html#af3842145f96e2e1fe091d59f1d1a884d',1,'AppliConf']]],
+  ['wordwheelquery_11',['wordWheelQuery',['../structAppliConf_1_1CollectedArtefacts.html#a5161dcfd30831100471cd0376ef3b681',1,'AppliConf::CollectedArtefacts']]],
+  ['workingdir_12',['workingDir',['../structAction.html#aad978d105e67835d43aa85d9c4ef9177',1,'Action']]],
+  ['workingdirectory_13',['workingDirectory',['../structRecentDoc.html#acd48e8314380f759b7b471c3d59294c7',1,'RecentDoc']]],
+  ['workingfile_14',['workingFile',['../structStoredExhibit.html#ab6f0edb9f7591a2b2b84efecc7686985',1,'StoredExhibit']]],
+  ['writesutc_15',['writesUtc',['../structTraceProduct.html#aa4c61319381412612feb2be29932a13a',1,'TraceProduct']]],
+  ['writtenutc_16',['writtenUtc',['../structEvtxRecord.html#a127107950963dc6fe6e75113919c3180',1,'EvtxRecord']]]
 ];

@@ -8,5 +8,6 @@ var binaires_8h =
     [ "BinariesFinish", "binaires_8h.html#ab4ce0b0aacbea8daa28752e26ef0e57b", null ],
     [ "BinariesStoreRecovered", "binaires_8h.html#a2cfa8ff3643994147639245bc9304cea", null ],
     [ "BinariesSummary", "binaires_8h.html#abec213e18f991fd799f47dfecc884a20", null ],
-    [ "FingerprintFile", "binaires_8h.html#a578290bd29707defac05f10d5cc6adfe", null ]
+    [ "FingerprintFile", "binaires_8h.html#a578290bd29707defac05f10d5cc6adfe", null ],
+    [ "refusedSignatureState", "binaires_8h.html#affe3b8f2415396fdc3183c16cad4cb23", null ]
 ];

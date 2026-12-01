@@ -13,6 +13,8 @@ var searchData=
   ['wevt_5ftest_2ecpp_10',['wevt_test.cpp',['../wevt__test_8cpp.html',1,'']]],
   ['whole_5ffile_2eh_11',['whole_file.h',['../whole__file_8h.html',1,'']]],
   ['wildcard_2eh_12',['wildcard.h',['../wildcard_8h.html',1,'']]],
-  ['wmi_5fpersistence_2ecpp_13',['wmi_persistence.cpp',['../wmi__persistence_8cpp.html',1,'']]],
-  ['wmi_5fpersistence_2eh_14',['wmi_persistence.h',['../wmi__persistence_8h.html',1,'']]]
+  ['wmi_5flarge_5fvalues_2ecpp_13',['wmi_large_values.cpp',['../wmi__large__values_8cpp.html',1,'']]],
+  ['wmi_5flarge_5fvalues_2eh_14',['wmi_large_values.h',['../wmi__large__values_8h.html',1,'']]],
+  ['wmi_5fpersistence_2ecpp_15',['wmi_persistence.cpp',['../wmi__persistence_8cpp.html',1,'']]],
+  ['wmi_5fpersistence_2eh_16',['wmi_persistence.h',['../wmi__persistence_8h.html',1,'']]]
 ];

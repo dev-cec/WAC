@@ -36,5 +36,7 @@ var searchData=
   ['bitsjob_33',['BitsJob',['../structBitsJob.html',1,'']]],
   ['bitsjobs_34',['BitsJobs',['../classBitsJobs.html',1,'']]],
   ['bootpartition_35',['BootPartition',['../structBootPartition.html',1,'']]],
-  ['bootrecords_36',['BootRecords',['../classBootRecords.html',1,'']]]
+  ['bootrecords_36',['BootRecords',['../classBootRecords.html',1,'']]],
+  ['browserextension_37',['BrowserExtension',['../structBrowserExtension.html',1,'']]],
+  ['browserextensions_38',['BrowserExtensions',['../classBrowserExtensions.html',1,'']]]
 ];

@@ -6,6 +6,7 @@ var file__artefacts__test_8cpp =
     [ "dumpBmcCache", "file__artefacts__test_8cpp.html#a4aa4f3e58553676b7523e41c629c1b67", null ],
     [ "evtxCdata", "file__artefacts__test_8cpp.html#a13e78fb321db282bdfdce18a9696370a", null ],
     [ "evtxDoubleAsWindows", "file__artefacts__test_8cpp.html#a1f5e8186a3c7968f66fa96650b4d024d", null ],
+    [ "fileHeads", "file__artefacts__test_8cpp.html#afbd0fe35d3a53351ffd22675a5145e8d", null ],
     [ "firewallXp", "file__artefacts__test_8cpp.html#a8a6186c7319aaf1e0fec0e89a2567daf", null ],
     [ "ieIndexRecordInsideAnOlder", "file__artefacts__test_8cpp.html#a7ed45d9ad1bbc17912d6b3d021a5c444", null ],
     [ "jobFile", "file__artefacts__test_8cpp.html#a300afe9b9c0c75a2194a1be7c6a3b519", null ],
@@ -16,6 +17,7 @@ var file__artefacts__test_8cpp =
     [ "processModulesOfOwnProcess", "file__artefacts__test_8cpp.html#aecdc5acc5d8b0b18823948100286718b", null ],
     [ "rdpBmcCache", "file__artefacts__test_8cpp.html#a62d13e769c926ddf9efa56a09b2030ba", null ],
     [ "recycleBinInfo2", "file__artefacts__test_8cpp.html#a4249df5c51ef8e51103ce7f64f3bf9c1", null ],
+    [ "registryLargeValues", "file__artefacts__test_8cpp.html#a276557de2f014d35819f8683df2dc693", null ],
     [ "setupApiXp", "file__artefacts__test_8cpp.html#a56582f626185325d3f07f4890392edf3", null ],
     [ "shimcacheServer2003", "file__artefacts__test_8cpp.html#aaea6d5ab724d78965730db631ad12491", null ],
     [ "shimcacheVista", "file__artefacts__test_8cpp.html#a6caed6219d1ac9287939d06e6f920202", null ],
@@ -28,6 +30,7 @@ var file__artefacts__test_8cpp =
     [ "wevtOffsetsNear4GiB", "file__artefacts__test_8cpp.html#a693428a5e6237e4eb83b0cec2dee4d86", null ],
     [ "windows7Cache", "file__artefacts__test_8cpp.html#af0801750970b6138fa7c9319329bba5d", null ],
     [ "wmain", "file__artefacts__test_8cpp.html#aa3a67a95d5205c37194aa17a9e4255e3", null ],
+    [ "wmiLargeValues", "file__artefacts__test_8cpp.html#adf67536caf5f49a27b76b1b0dc256e27", null ],
     [ "xmlCdataAndAstralReference", "file__artefacts__test_8cpp.html#a5011b05a97343c2885c6e1b3961b7bf8", null ],
     [ "conf", "file__artefacts__test_8cpp.html#a0696b00a72abe9d549204f9b105514bc", null ]
 ];

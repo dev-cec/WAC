@@ -142,6 +142,12 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:ab64b9534d1566057ca00834e6ee578ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">members of each local group (SAM)  <br /></td></tr>
 <tr class="memitem:af04ab18d6fa0adc3cd5f050e11b631cb" id="r_af04ab18d6fa0adc3cd5f050e11b631cb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af04ab18d6fa0adc3cd5f050e11b631cb">registryBackups</a> = true</td></tr>
 <tr class="memdesc:af04ab18d6fa0adc3cd5f050e11b631cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">RegBack: the machine's older hives, raw copy only.  <br /></td></tr>
+<tr class="memitem:a73a0868c89c777ac370e2d689ba4fcc1" id="r_a73a0868c89c777ac370e2d689ba4fcc1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73a0868c89c777ac370e2d689ba4fcc1">registryLargeValues</a> = true</td></tr>
+<tr class="memdesc:a73a0868c89c777ac370e2d689ba4fcc1"><td class="mdescLeft">&#160;</td><td class="mdescRight">every value of the hives above a size: a payload stored in the registry (B-095); its options: registryLargeValuesSettings  <br /></td></tr>
+<tr class="memitem:a525c27f2e7e2fc528e33b9e04b0271c2" id="r_a525c27f2e7e2fc528e33b9e04b0271c2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a525c27f2e7e2fc528e33b9e04b0271c2">wmiLargeValues</a> = true</td></tr>
+<tr class="memdesc:a525c27f2e7e2fc528e33b9e04b0271c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">every property of the WMI repository above a size: a payload stored in WMI (B-095); its options: wmiLargeValuesSettings  <br /></td></tr>
+<tr class="memitem:aaa641c17b19d1442ce53243ec50e1afd" id="r_aaa641c17b19d1442ce53243ec50e1afd"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa641c17b19d1442ce53243ec50e1afd">fileHeaders</a> = true</td></tr>
+<tr class="memdesc:aaa641c17b19d1442ce53243ec50e1afd"><td class="mdescLeft">&#160;</td><td class="mdescRight">the first bytes of the files of the folders a user writes in (B-095); its options: fileHeadersSettings  <br /></td></tr>
 <tr class="memitem:a0a7e05993ef3334d54eac63f132be3c1" id="r_a0a7e05993ef3334d54eac63f132be3c1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a7e05993ef3334d54eac63f132be3c1">scheduledTasks</a> = true</td></tr>
 <tr class="memitem:ab740beaf95023c115b79ea420ec06232" id="r_ab740beaf95023c115b79ea420ec06232"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab740beaf95023c115b79ea420ec06232">services</a> = true</td></tr>
 <tr class="memdesc:ab740beaf95023c115b79ea420ec06232"><td class="mdescLeft">&#160;</td><td class="mdescRight">services and drivers: configuration and live states  <br /></td></tr>
@@ -216,6 +222,10 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:afe1fe9ec851a93c7e663438fdb77bd62"><td class="mdescLeft">&#160;</td><td class="mdescRight">paths typed in Explorer's address bar  <br /></td></tr>
 <tr class="memitem:a5161dcfd30831100471cd0376ef3b681" id="r_a5161dcfd30831100471cd0376ef3b681"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5161dcfd30831100471cd0376ef3b681">wordWheelQuery</a> = true</td></tr>
 <tr class="memdesc:a5161dcfd30831100471cd0376ef3b681"><td class="mdescLeft">&#160;</td><td class="mdescRight">terms searched in Explorer  <br /></td></tr>
+<tr class="memitem:a9ea5dfcec9782ee363cb600b81bde5db" id="r_a9ea5dfcec9782ee363cb600b81bde5db"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ea5dfcec9782ee363cb600b81bde5db">runMru</a> = true</td></tr>
+<tr class="memdesc:a9ea5dfcec9782ee363cb600b81bde5db"><td class="mdescLeft">&#160;</td><td class="mdescRight">commands run from the <a class="el" href="structRun.html">Run</a> box (B-095)  <br /></td></tr>
+<tr class="memitem:ac757ce496f73a1a207fcb4f437794fcd" id="r_ac757ce496f73a1a207fcb4f437794fcd"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac757ce496f73a1a207fcb4f437794fcd">browserExtensions</a> = true</td></tr>
+<tr class="memdesc:ac757ce496f73a1a207fcb4f437794fcd"><td class="mdescLeft">&#160;</td><td class="mdescRight">extensions of the browsers and code editors (B-095)  <br /></td></tr>
 <tr class="memitem:aaa6ac16966efdded651c6fae9a8c0f44" id="r_aaa6ac16966efdded651c6fae9a8c0f44"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa6ac16966efdded651c6fae9a8c0f44">rootCertificates</a> = true</td></tr>
 <tr class="memdesc:aaa6ac16966efdded651c6fae9a8c0f44"><td class="mdescLeft">&#160;</td><td class="mdescRight">root certificates of the machine and of each user  <br /></td></tr>
 <tr class="memitem:a3937c6e3f8f21ef42a4261fe1fce43f9" id="r_a3937c6e3f8f21ef42a4261fe1fce43f9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3937c6e3f8f21ef42a4261fe1fce43f9">intuneLogs</a> = true</td></tr>
@@ -446,6 +456,22 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>what runs before Windows: disks' first mebibyte, partitions' boot sectors, EFI system partition (<a class="el" href="boot__records_8h.html" title="THE BOOT RECORDS: what runs before Windows — each disk&#39;s first mebibyte, each partition&#39;s boot sector...">boot_records.h</a>) </p>
+
+</div>
+</div>
+<a id="ac757ce496f73a1a207fcb4f437794fcd" name="ac757ce496f73a1a207fcb4f437794fcd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac757ce496f73a1a207fcb4f437794fcd">&#9670;&#160;</a></span>browserExtensions</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool AppliConf::CollectedArtefacts::browserExtensions = true</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>extensions of the browsers and code editors (B-095) </p>
 
 </div>
 </div>
@@ -702,6 +728,22 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>FAT and exFAT volumes (a suspect's keys included): entries, deleted ones too. </p>
+
+</div>
+</div>
+<a id="aaa641c17b19d1442ce53243ec50e1afd" name="aaa641c17b19d1442ce53243ec50e1afd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa641c17b19d1442ce53243ec50e1afd">&#9670;&#160;</a></span>fileHeaders</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool AppliConf::CollectedArtefacts::fileHeaders = true</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>the first bytes of the files of the folders a user writes in (B-095); its options: fileHeadersSettings </p>
 
 </div>
 </div>
@@ -1275,6 +1317,22 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a73a0868c89c777ac370e2d689ba4fcc1" name="a73a0868c89c777ac370e2d689ba4fcc1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73a0868c89c777ac370e2d689ba4fcc1">&#9670;&#160;</a></span>registryLargeValues</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool AppliConf::CollectedArtefacts::registryLargeValues = true</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>every value of the hives above a size: a payload stored in the registry (B-095); its options: registryLargeValuesSettings </p>
+
+</div>
+</div>
 <a id="aaa6ac16966efdded651c6fae9a8c0f44" name="aaa6ac16966efdded651c6fae9a8c0f44"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaa6ac16966efdded651c6fae9a8c0f44">&#9670;&#160;</a></span>rootCertificates</h2>
 
@@ -1304,6 +1362,22 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p><a class="el" href="structRun.html">Run</a> and RunOnce keys of the machine and of each user. </p>
+
+</div>
+</div>
+<a id="a9ea5dfcec9782ee363cb600b81bde5db" name="a9ea5dfcec9782ee363cb600b81bde5db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9ea5dfcec9782ee363cb600b81bde5db">&#9670;&#160;</a></span>runMru</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool AppliConf::CollectedArtefacts::runMru = true</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>commands run from the <a class="el" href="structRun.html">Run</a> box (B-095) </p>
 
 </div>
 </div>
@@ -1702,6 +1776,22 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>WMI repository: event subscriptions (filters, consumers, bindings), read offline. </p>
+
+</div>
+</div>
+<a id="a525c27f2e7e2fc528e33b9e04b0271c2" name="a525c27f2e7e2fc528e33b9e04b0271c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a525c27f2e7e2fc528e33b9e04b0271c2">&#9670;&#160;</a></span>wmiLargeValues</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool AppliConf::CollectedArtefacts::wmiLargeValues = true</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>every property of the WMI repository above a size: a payload stored in WMI (B-095); its options: wmiLargeValuesSettings </p>
 
 </div>
 </div>

@@ -118,6 +118,9 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a0e134a3579262afd1d8c046e0ab7007e"><td class="mdescLeft">&#160;</td><td class="mdescRight">interfaces and their configuration  <br /></td></tr>
 <tr class="memitem:ae9da78f070519f00847e43c4b2efe266" id="r_ae9da78f070519f00847e43c4b2efe266"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structRoute.html">Route</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae9da78f070519f00847e43c4b2efe266">routes</a></td></tr>
 <tr class="memdesc:ae9da78f070519f00847e43c4b2efe266"><td class="mdescLeft">&#160;</td><td class="mdescRight">routing table  <br /></td></tr>
+<tr class="memitem:a682fbe7f0293023561364f400882a394" id="r_a682fbe7f0293023561364f400882a394"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structDnsCacheEntry.html">DnsCacheEntry</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a682fbe7f0293023561364f400882a394">dnsCache</a></td></tr>
+<tr class="memitem:a783888a494a787844cfbcf6ce68d0ef8" id="r_a783888a494a787844cfbcf6ce68d0ef8"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a783888a494a787844cfbcf6ce68d0ef8">dnsCacheReadBy</a></td></tr>
+<tr class="memdesc:a783888a494a787844cfbcf6ce68d0ef8"><td class="mdescLeft">&#160;</td><td class="mdescRight">How it was read: DnsGetCacheDataTable, or MSFT_DNSClientCache where dnsapi refuses WAC; empty if not read.  <br /></td></tr>
 <tr class="memitem:a5bbb4c5afca8f9b2c59fe8dd6e91c17d" id="r_a5bbb4c5afca8f9b2c59fe8dd6e91c17d"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::wstring &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bbb4c5afca8f9b2c59fe8dd6e91c17d">tablesNotRead</a></td></tr>
 <tr class="memitem:adc5bc6f0402263ce9ac05a3a4be0146a" id="r_adc5bc6f0402263ce9ac05a3a4be0146a"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::wstring &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc5bc6f0402263ce9ac05a3a4be0146a">tablesIpv4Only</a></td></tr>
 </table>
@@ -157,7 +160,7 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Loads iphlpapi.dll from System32 and reads the four tables. </p><dl class="section return"><dt>Returns</dt><dd>S_OK (a table not read is in tablesNotRead), or why iphlpapi could not be loaded. </dd></dl>
+<p>Loads iphlpapi.dll from System32 and reads the four tables, then dnsapi.dll for the DNS cache. </p><dl class="section return"><dt>Returns</dt><dd>S_OK (a table not read is in tablesNotRead), or why iphlpapi could not be loaded. </dd></dl>
 
 </div>
 </div>
@@ -193,6 +196,37 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>TCP and UDP, IPv4 and IPv6. </p>
+
+</div>
+</div>
+<a id="a682fbe7f0293023561364f400882a394" name="a682fbe7f0293023561364f400882a394"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a682fbe7f0293023561364f400882a394">&#9670;&#160;</a></span>dnsCache</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;<a class="el" href="structDnsCacheEntry.html">DnsCacheEntry</a>&gt; NetworkState::dnsCache</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>the DNS client's cache </p>
+
+</div>
+</div>
+<a id="a783888a494a787844cfbcf6ce68d0ef8" name="a783888a494a787844cfbcf6ce68d0ef8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a783888a494a787844cfbcf6ce68d0ef8">&#9670;&#160;</a></span>dnsCacheReadBy</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::wstring NetworkState::dnsCacheReadBy</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>How it was read: DnsGetCacheDataTable, or MSFT_DNSClientCache where dnsapi refuses WAC; empty if not read. </p>
 
 </div>
 </div>

@@ -138,6 +138,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a3e65fdf5f12a059cc9fd26d884adbc6c" id="r_a3e65fdf5f12a059cc9fd26d884adbc6c"><td class="memItemLeft" align="right" valign="top">HRESULT&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e65fdf5f12a059cc9fd26d884adbc6c">BinariesCollectAll</a> ()</td></tr>
 <tr class="memitem:a34664c60e401d227b487dc96c610a55a" id="r_a34664c60e401d227b487dc96c610a55a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34664c60e401d227b487dc96c610a55a">recordMissingCrls</a> ()</td></tr>
 <tr class="memitem:ab4ce0b0aacbea8daa28752e26ef0e57b" id="r_ab4ce0b0aacbea8daa28752e26ef0e57b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab4ce0b0aacbea8daa28752e26ef0e57b">BinariesFinish</a> ()</td></tr>
+<tr class="memitem:affe3b8f2415396fdc3183c16cad4cb23" id="r_affe3b8f2415396fdc3183c16cad4cb23"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#affe3b8f2415396fdc3183c16cad4cb23">refusedSignatureState</a> (const <a class="el" href="structSignatureVerdict.html">SignatureVerdict</a> &amp;verdict)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implementation of the fingerprinting and collection of the files cited by artefacts (see <a class="el" href="binaires_8h.html" title="Fingerprinting and collection of the files cited by artefacts.">binaires.h</a>). </p>
@@ -170,7 +171,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Adds the three fingerprints to a JSON object, under the keys <span class="tt">&lt;prefix&gt;MD5&lt;suffix&gt;</span>, <span class="tt">&lt;prefix&gt;SHA1&lt;suffix&gt;</span>, <span class="tt">&lt;prefix&gt;SHA256&lt;suffix&gt;</span>. A missing fingerprint is not emitted: an empty field would read as a software defect. </p>
+<p>Adds the fingerprints and the signature to a JSON object, under the keys <span class="tt">&lt;prefix&gt;MD5&lt;suffix&gt;</span>, <span class="tt">&lt;prefix&gt;SHA1&lt;suffix&gt;</span>, <span class="tt">&lt;prefix&gt;SHA256&lt;suffix&gt;</span>, <span class="tt">&lt;prefix&gt;AuthenticodeSHA256&lt;suffix&gt;</span>, <span class="tt">&lt;prefix&gt;Signature&lt;suffix&gt;</span> when valid, and <span class="tt">&lt;prefix&gt;SignatureState&lt;suffix&gt;</span>, <span class="tt">…SignatureSigner…</span>, <span class="tt">…SignatureReason…</span> when refused (B-095). A missing value is not emitted: an empty field would read as a software defect. </p>
 
 </div>
 </div>
@@ -311,6 +312,24 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>The CRL addresses this collection lacked, added to wanted-crls.txt in the trust set's folder, on the key: the next &ndash;update-trust fetches them too, so that the CRLs of authorities the CCADB does not list — Microsoft's own code signing authorities, first — fill in by themselves. Written to the collection medium only; the manifest of the set does not list the file, whose content is only addresses, each CRL checked by its signature where it is used. </p>
+
+</div>
+</div>
+<a id="affe3b8f2415396fdc3183c16cad4cb23" name="affe3b8f2415396fdc3183c16cad4cb23"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#affe3b8f2415396fdc3183c16cad4cb23">&#9670;&#160;</a></span>refusedSignatureState()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::wstring refusedSignatureState </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structSignatureVerdict.html">SignatureVerdict</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>verdict</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>See <a class="el" href="binaires_8h.html" title="Fingerprinting and collection of the files cited by artefacts.">binaires.h</a>. </p>
 
 </div>
 </div>

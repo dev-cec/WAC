@@ -124,6 +124,11 @@ $(function(){initNavTree('file__artefacts__test_8cpp.html','',''); });
 <code>#include &quot;<a class="el" href="user__shell__folders_8h_source.html">user_shell_folders.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="sqlite__reader_8h_source.html">sqlite_reader.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="web__client_8h_source.html">web_client.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="browser__extensions_8h_source.html">browser_extensions.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="network_8h_source.html">network.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="registry__large__values_8h_source.html">registry_large_values.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="wmi__large__values_8h_source.html">wmi_large_values.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="file__headers_8h_source.html">file_headers.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="search__index_8h_source.html">search_index.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="rdp__client_8h_source.html">rdp_client.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="deleted__files_8h_source.html">deleted_files.h</a>&quot;</code><br />
@@ -210,6 +215,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a62d13e769c926ddf9efa56a09b2030ba" id="r_a62d13e769c926ddf9efa56a09b2030ba"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62d13e769c926ddf9efa56a09b2030ba">rdpBmcCache</a> ()</td></tr>
 <tr class="memitem:a4aa4f3e58553676b7523e41c629c1b67" id="r_a4aa4f3e58553676b7523e41c629c1b67"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4aa4f3e58553676b7523e41c629c1b67">dumpBmcCache</a> (const wchar_t *path, const wchar_t *folder)</td></tr>
 <tr class="memitem:aecdc5acc5d8b0b18823948100286718b" id="r_aecdc5acc5d8b0b18823948100286718b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aecdc5acc5d8b0b18823948100286718b">processModulesOfOwnProcess</a> ()</td></tr>
+<tr class="memitem:a276557de2f014d35819f8683df2dc693" id="r_a276557de2f014d35819f8683df2dc693"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a276557de2f014d35819f8683df2dc693">registryLargeValues</a> ()</td></tr>
+<tr class="memitem:adf67536caf5f49a27b76b1b0dc256e27" id="r_adf67536caf5f49a27b76b1b0dc256e27"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf67536caf5f49a27b76b1b0dc256e27">wmiLargeValues</a> ()</td></tr>
+<tr class="memitem:afbd0fe35d3a53351ffd22675a5145e8d" id="r_afbd0fe35d3a53351ffd22675a5145e8d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afbd0fe35d3a53351ffd22675a5145e8d">fileHeads</a> ()</td></tr>
 <tr class="memitem:aa3a67a95d5205c37194aa17a9e4255e3" id="r_aa3a67a95d5205c37194aa17a9e4255e3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3a67a95d5205c37194aa17a9e4255e3">wmain</a> (int argc, wchar_t **argv)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
@@ -339,6 +347,24 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>An .evtx forged here: one record, a template instance whose element &lt;E&gt; holds one substitution, a double (BinXML type 0x0C). Windows' XML gives it 15 significant digits: 13437911542.342863 is "13437911542.3429" there (AppReadiness, Server 2022 Core); the shortest text kept 17. </p>
+
+</div>
+</div>
+<a id="afbd0fe35d3a53351ffd22675a5145e8d" name="afbd0fe35d3a53351ffd22675a5145e8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afbd0fe35d3a53351ffd22675a5145e8d">&#9670;&#160;</a></span>fileHeads()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void fileHeads </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>A file's first bytes (<a class="el" href="file__headers_8h.html" title="THE FIRST BYTES of each file of the folders a user writes in (file_headers.json, B-095 lot 8).">file_headers.h</a>), on attributes built here: a resident content, the first cluster of a non-resident one bounded by its valid data length, and the states that write no head — compressed, encrypted, sparse, never written, a run list not decoded. </p>
 
 </div>
 </div>
@@ -518,6 +544,24 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>INFO2 of Windows XP: the header and the record of the XP VM's bin (C:\wac-recycle.txt, sent to the bin from Explorer), rebuilt with the values measured; then a record cut short, which is not read. </p>
+
+</div>
+</div>
+<a id="a276557de2f014d35819f8683df2dc693" name="a276557de2f014d35819f8683df2dc693"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a276557de2f014d35819f8683df2dc693">&#9670;&#160;</a></span>registryLargeValues()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void registryLargeValues </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The large registry values (<a class="el" href="registry__large__values_8h.html" title="THE LARGE VALUES of the registry: every value of the hives above a size, wherever it lies (registry_l...">registry_large_values.h</a>): the entropy of known data, the head bounded by the value, a string's first characters, and a value named like a password, of which no byte is written. The walk of the hives is proved in the VM, on a witness of known size and content. </p>
 
 </div>
 </div>
@@ -740,6 +784,24 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="adf67536caf5f49a27b76b1b0dc256e27" name="adf67536caf5f49a27b76b1b0dc256e27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf67536caf5f49a27b76b1b0dc256e27">&#9670;&#160;</a></span>wmiLargeValues()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wmiLargeValues </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The large WMI properties (<a class="el" href="wmi__large__values_8h.html" title="THE LARGE PROPERTIES of the WMI repository: every string or byte array above a size,...">wmi_large_values.h</a>), on a class built here: a string measured as UTF-16, a byte array as its bytes, a number never; the bound met exactly; the instance's Name kept; the room counted. The repository's walk and the class defaults are proved in the VM. </p>
 
 </div>
 </div>

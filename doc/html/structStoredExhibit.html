@@ -115,12 +115,9 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a74ef9929defb951df5e3c489200dcd7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">its fingerprints, as recorded (absent for a fingerprint-only PE)  <br /></td></tr>
 <tr class="memitem:abc2d76ee069878bb9ae3e915b2efa994" id="r_abc2d76ee069878bb9ae3e915b2efa994"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc2d76ee069878bb9ae3e915b2efa994">authenticodeSha256</a></td></tr>
 <tr class="memdesc:abc2d76ee069878bb9ae3e915b2efa994"><td class="mdescLeft">&#160;</td><td class="mdescRight">Authenticode SHA-256 of a PE, if recorded.  <br /></td></tr>
-<tr class="memitem:a96a01b760062861f3bfb0805032547b4" id="r_a96a01b760062861f3bfb0805032547b4"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96a01b760062861f3bfb0805032547b4">signature</a></td></tr>
-<tr class="memdesc:a96a01b760062861f3bfb0805032547b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Microsoft authenticity verdict, if recorded.  <br /></td></tr>
 <tr class="memitem:a3c813163603dc1a826b7e00eee9bd4f5" id="r_a3c813163603dc1a826b7e00eee9bd4f5"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c813163603dc1a826b7e00eee9bd4f5">leadingSparseBytes</a> = 0</td></tr>
 <tr class="memdesc:a3c813163603dc1a826b7e00eee9bd4f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">offset of the copy in its stream (the change journal)  <br /></td></tr>
-<tr class="memitem:a7c9227e1e14d58c1a1bdd75713eabeda" id="r_a7c9227e1e14d58c1a1bdd75713eabeda"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c9227e1e14d58c1a1bdd75713eabeda">signatureChecked</a> = false</td></tr>
-<tr class="memdesc:a7c9227e1e14d58c1a1bdd75713eabeda"><td class="mdescLeft">&#160;</td><td class="mdescRight">the collection checked its signature (SignatureVerified), valid or not  <br /></td></tr>
+<tr class="memitem:a63a5e15dff6fe2a83be1a3fdd78d9e1c" id="r_a63a5e15dff6fe2a83be1a3fdd78d9e1c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSignatureVerdict.html">SignatureVerdict</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63a5e15dff6fe2a83be1a3fdd78d9e1c">verdict</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>An exhibit of a loaded manifest (see ExhibitStoreIndex). </p>
@@ -217,38 +214,6 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a96a01b760062861f3bfb0805032547b4" name="a96a01b760062861f3bfb0805032547b4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a96a01b760062861f3bfb0805032547b4">&#9670;&#160;</a></span>signature</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::wstring StoredExhibit::signature</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Microsoft authenticity verdict, if recorded. </p>
-
-</div>
-</div>
-<a id="a7c9227e1e14d58c1a1bdd75713eabeda" name="a7c9227e1e14d58c1a1bdd75713eabeda"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7c9227e1e14d58c1a1bdd75713eabeda">&#9670;&#160;</a></span>signatureChecked</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool StoredExhibit::signatureChecked = false</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>the collection checked its signature (SignatureVerified), valid or not </p>
-
-</div>
-</div>
 <a id="a6555d0ad6ac850de43056158904421b7" name="a6555d0ad6ac850de43056158904421b7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6555d0ad6ac850de43056158904421b7">&#9670;&#160;</a></span>sourcePath</h2>
 
@@ -262,6 +227,21 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>the file on the examined machine ("X:\…"), as recorded </p>
+
+</div>
+</div>
+<a id="a63a5e15dff6fe2a83be1a3fdd78d9e1c" name="a63a5e15dff6fe2a83be1a3fdd78d9e1c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63a5e15dff6fe2a83be1a3fdd78d9e1c">&#9670;&#160;</a></span>verdict</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structSignatureVerdict.html">SignatureVerdict</a> StoredExhibit::verdict</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The collection's signature check, as recorded: valid (its label), or refused with its signer, its integrity, its chain and its reason — what the conversion writes again (B-095). <span class="tt">checked</span> false when none was made. </p>
 
 </div>
 </div>

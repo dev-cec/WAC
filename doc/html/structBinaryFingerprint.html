@@ -115,6 +115,11 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a04e6b16e429ee48c2cd57aadbf2ae9fc" id="r_a04e6b16e429ee48c2cd57aadbf2ae9fc"><td class="memItemLeft" align="right" valign="top">HRESULT&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04e6b16e429ee48c2cd57aadbf2ae9fc">result</a> = E_FAIL</td></tr>
 <tr class="memdesc:a04e6b16e429ee48c2cd57aadbf2ae9fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">outcome of the raw read  <br /></td></tr>
 <tr class="memitem:aa4e502ceaff5381b38b99c228c618da3" id="r_aa4e502ceaff5381b38b99c228c618da3"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4e502ceaff5381b38b99c228c618da3">signature</a></td></tr>
+<tr class="memitem:a70850aa68404318bb35a16b9e8d0af4d" id="r_a70850aa68404318bb35a16b9e8d0af4d"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70850aa68404318bb35a16b9e8d0af4d">signatureState</a></td></tr>
+<tr class="memitem:a722d5d00ce19c2a7d13c0ce417127462" id="r_a722d5d00ce19c2a7d13c0ce417127462"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a722d5d00ce19c2a7d13c0ce417127462">signatureSigner</a></td></tr>
+<tr class="memdesc:a722d5d00ce19c2a7d13c0ce417127462"><td class="mdescLeft">&#160;</td><td class="mdescRight">the embedded signer, "CN, O"; empty when none  <br /></td></tr>
+<tr class="memitem:a87a5f80615360169c71adcb0e95c2ef1" id="r_a87a5f80615360169c71adcb0e95c2ef1"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87a5f80615360169c71adcb0e95c2ef1">signatureReason</a></td></tr>
+<tr class="memdesc:a87a5f80615360169c71adcb0e95c2ef1"><td class="mdescLeft">&#160;</td><td class="mdescRight">why refused, as the check says it  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Fingerprints of a cited file, and what was done with it. </p>
@@ -226,6 +231,53 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Microsoft authenticity verified (Windows catalog or embedded signature): the binary is not collected. Empty otherwise. See <a class="el" href="authenticode_8h.html" title="Microsoft authenticity of a binary, verified without any API.">authenticode.h</a>. </p>
+
+</div>
+</div>
+<a id="a87a5f80615360169c71adcb0e95c2ef1" name="a87a5f80615360169c71adcb0e95c2ef1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87a5f80615360169c71adcb0e95c2ef1">&#9670;&#160;</a></span>signatureReason</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::wstring BinaryFingerprint::signatureReason</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>why refused, as the check says it </p>
+
+</div>
+</div>
+<a id="a722d5d00ce19c2a7d13c0ce417127462" name="a722d5d00ce19c2a7d13c0ce417127462"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a722d5d00ce19c2a7d13c0ce417127462">&#9670;&#160;</a></span>signatureSigner</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::wstring BinaryFingerprint::signatureSigner</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>the embedded signer, "CN, O"; empty when none </p>
+
+</div>
+</div>
+<a id="a70850aa68404318bb35a16b9e8d0af4d" name="a70850aa68404318bb35a16b9e8d0af4d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70850aa68404318bb35a16b9e8d0af4d">&#9670;&#160;</a></span>signatureState</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::wstring BinaryFingerprint::signatureState</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>A signature checked and refused (B-095), empty when valid or not checked: "Unsigned" (no signature, no catalog), "Altered" (signed, the file no longer as signed), "Untrusted" (intact, its chain refused by the trust set: unknown root, revoked, distrusted, a vulnerable driver), "Unverified" (intact, no trust set to judge its chain). What WAE's rules tell an invalid signature (T1036.001), an abused one (T1553.002) and an unsigned driver (T1014) by. </p>
 
 </div>
 </div>

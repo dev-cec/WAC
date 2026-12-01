@@ -114,10 +114,14 @@ Classes</h2></td></tr>
 <tr class="memitem:Neighbour" id="r_Neighbour"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNeighbour.html">Neighbour</a></td></tr>
 <tr class="memitem:NetworkInterface" id="r_NetworkInterface"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNetworkInterface.html">NetworkInterface</a></td></tr>
 <tr class="memitem:Route" id="r_Route"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structRoute.html">Route</a></td></tr>
+<tr class="memitem:DnsCacheEntry" id="r_DnsCacheEntry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structDnsCacheEntry.html">DnsCacheEntry</a></td></tr>
 <tr class="memitem:NetworkState" id="r_NetworkState"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNetworkState.html">NetworkState</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a23ecc0ee9c1b64fcf4361af2229e77b8" id="r_a23ecc0ee9c1b64fcf4361af2229e77b8"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23ecc0ee9c1b64fcf4361af2229e77b8">dnsTypeName</a> (unsigned type)</td></tr>
+<tr class="memitem:a169d6f26e3a38def9e81d93896943fd3" id="r_a169d6f26e3a38def9e81d93896943fd3"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a169d6f26e3a38def9e81d93896943fd3">dnsStatusName</a> (unsigned long status)</td></tr>
+<tr class="memitem:a78d8d120fe0226a68852589bab37f2bf" id="r_a78d8d120fe0226a68852589bab37f2bf"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78d8d120fe0226a68852589bab37f2bf">dnsSectionName</a> (unsigned long section)</td></tr>
 <tr class="memitem:a99e3b7f327ee1c6e3b9062b88b1294e0" id="r_a99e3b7f327ee1c6e3b9062b88b1294e0"><td class="memItemLeft" align="right" valign="top">HRESULT&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99e3b7f327ee1c6e3b9062b88b1294e0">writeNetworkFromSnapshot</a> ()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -126,11 +130,84 @@ Functions</h2></td></tr>
 <li>Connections: TCP connections and UDP ports, IPv4 and IPv6, their state, the process that owns each (its PID, named at conversion from the processes observed) and WHEN each was created — Windows keeps that time, and it dates a connection the process list alone does not;</li>
 <li>Neighbours: the ARP (IPv4) and NDP (IPv6) caches — the machines of the local network this one spoke with lately, a lateral movement's trail;</li>
 <li>Interfaces: addresses, gateways, DNS servers, DHCP;</li>
-<li>Routes: the routing table, where a route added to divert traffic shows.</li>
+<li>Routes: the routing table, where a route added to divert traffic shows;</li>
+<li>DnsCache: the names the DNS client resolved lately, and the hosts file's (B-095) — the trail of a beacon, of a domain generation algorithm, judged by the names themselves.</li>
 </ul>
-<p>THE FOOTPRINT. Reads of the TCP/IP stack's state, through iphlpapi: in-memory queries, no packet sent, no event logged. iphlpapi.dll is loaded at run time, from System32, and only when this artefact is asked for (wac.yml, artefacts.network): WAC.exe imports no network library, and Winsock is not used at all — the addresses are formatted by WAC (<a class="el" href="ip__address_8h.html" title="IP ADDRESSES AS TEXT, for the network state WAC records.">ip_address.h</a>).</p>
+<p>THE FOOTPRINT. Reads of the TCP/IP stack's state, through iphlpapi: in-memory queries, no packet sent, no event logged. iphlpapi.dll is loaded at run time, from System32, and only when this artefact is asked for (wac.yml, artefacts.network): WAC.exe imports no network library, and Winsock is not used at all — the addresses are formatted by WAC (<a class="el" href="ip__address_8h.html" title="IP ADDRESSES AS TEXT, for the network state WAC records.">ip_address.h</a>). The DNS cache is read the same way through dnsapi.dll (DnsGetCacheDataTable): the DNS client service lists its cache over a local call, no name is resolved, no packet sent. That function is not documented: only what the public descriptions agree on is read — the next entry, the name, the first record type. A recent Windows 11 refuses it to any caller but ipconfig and WMI's provider: there, and only there, the cache is asked of WMI (MSFT_DNSClientCache, documented), which gives each record's data, section, status and time to live too — COM loaded at that moment, from System32, and the query logged by WMI-Activity. DnsCacheReadBy says which. Both are confronted on Windows with Get-DnsClientCache.</p>
 <p>WHAT IT DOES NOT SEE: a connection already closed (its trace, if any, is in the event logs), nor one a kernel rootkit hides from the stack's tables. Recorded as a sealed live snapshot (<a class="el" href="live__snapshot_8h.html" title="Snapshot of the LIVE state: what WAC observes on the running system (processes, sessions,...">live_snapshot.h</a>), converted here or on an analysis workstation. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a78d8d120fe0226a68852589bab37f2bf" name="a78d8d120fe0226a68852589bab37f2bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78d8d120fe0226a68852589bab37f2bf">&#9670;&#160;</a></span>dnsSectionName()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::wstring dnsSectionName </td>
+          <td>(</td>
+          <td class="paramtype">unsigned long</td>          <td class="paramname"><span class="paramname"><em>section</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The name of a DNS record's section (MSFT_DNSClientCache.Section). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">section</td><td>1, 2 or 3 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Answer, Authority, Additional; the number for another </dd></dl>
+
+</div>
+</div>
+<a id="a169d6f26e3a38def9e81d93896943fd3" name="a169d6f26e3a38def9e81d93896943fd3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a169d6f26e3a38def9e81d93896943fd3">&#9670;&#160;</a></span>dnsStatusName()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::wstring dnsStatusName </td>
+          <td>(</td>
+          <td class="paramtype">unsigned long</td>          <td class="paramname"><span class="paramname"><em>status</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The name of a DNS cache entry's status (MSFT_DNSClientCache.Status). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">status</td><td>0, or the DNS error the cache keeps for the name </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Success, NameError (9003), NoRecords (9501); the number for another </dd></dl>
+
+</div>
+</div>
+<a id="a23ecc0ee9c1b64fcf4361af2229e77b8" name="a23ecc0ee9c1b64fcf4361af2229e77b8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23ecc0ee9c1b64fcf4361af2229e77b8">&#9670;&#160;</a></span>dnsTypeName()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::wstring dnsTypeName </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>type</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The name of a DNS record type (windns.h). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">type</td><td>the type's number </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A, NS, CNAME, SOA, PTR, MX, TXT, AAAA, SRV, SVCB, HTTPS, ANY; the number for another </dd></dl>
+
+</div>
+</div>
 <a id="a99e3b7f327ee1c6e3b9062b88b1294e0" name="a99e3b7f327ee1c6e3b9062b88b1294e0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a99e3b7f327ee1c6e3b9062b88b1294e0">&#9670;&#160;</a></span>writeNetworkFromSnapshot()</h2>
 

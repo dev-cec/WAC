@@ -123,7 +123,7 @@ Variables</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Confronts WAC's PST and OST reader with pypff (libpff), message by message, on the files pst_fixtures.sh downloads. </p>
-<p>WHY THIS TEST. A message decoded wrong — a block decrypted with the wrong table, a heap item cut one byte off, a compressed block inflated short — still gives valid JSON. pypff, libpff's reader written independently of WAC, reads the same files: subject, sender, delivery and submission times, every attachment's name, size and SHA-256, and the plain body's SHA-256 must be the same for each message. The items pypff itself cannot read must not stop WAC.</p>
+<p>WHY THIS TEST. A message decoded wrong — a block decrypted with the wrong table, a heap item cut one byte off, a compressed block inflated short — still gives valid JSON. pypff, libpff's reader written independently of WAC, reads the same files: subject, sender, delivery and submission times, every attachment's name, size and SHA-256, and the plain body's SHA-256 must be the same for each message. The items pypff itself cannot read must not stop WAC. The folders' associated messages (rules, forms, views) are confronted apart, by their class and subject: pypff lists them in its item tree only (pst-associated.txt).</p>
 <p>Usage (runs under wine): pst_test.exe <span class="tt">&lt;folder of pst_fixtures.sh&gt;</span> </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="aa3a67a95d5205c37194aa17a9e4255e3" name="aa3a67a95d5205c37194aa17a9e4255e3"></a>

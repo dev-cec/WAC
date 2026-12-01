@@ -5,6 +5,7 @@ var offline__registry_8cpp =
     [ "ORCloseKey", "offline__registry_8cpp.html#a61ab47d7536df009d6eb6fa325e3d060", null ],
     [ "OREnumKey", "offline__registry_8cpp.html#ad8ccf24f67ddc819b5b5a2fcc543ddfd", null ],
     [ "OREnumValue", "offline__registry_8cpp.html#aa18741be2187ba39766e5ba9035b8f1e", null ],
+    [ "ORGetKeySecurity", "offline__registry_8cpp.html#a535aed0346fa4b6026bf56e015ac5ea1", null ],
     [ "ORGetValue", "offline__registry_8cpp.html#adf4d4b5634c9da9ea5f3e67c01e061d2", null ],
     [ "OROpenHive", "offline__registry_8cpp.html#adf79c3817781c5d2b3686ddf8bd22a73", null ],
     [ "OROpenKey", "offline__registry_8cpp.html#a2bb141b4a6fd617fb1ecb8ee53def712", null ],

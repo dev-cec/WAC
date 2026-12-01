@@ -11,6 +11,7 @@ var pst__file_8h =
     [ "PST_NID_ATTACHMENT_TABLE", "pst__file_8h.html#a09c9b7257b8d718249344852eb81fc32", null ],
     [ "PST_NID_RECIPIENT_TABLE", "pst__file_8h.html#a3b549b3a7e469b5736115e4b5528fce7", null ],
     [ "PST_NID_ROOT_FOLDER", "pst__file_8h.html#ac0af1e48079005f6971a8d0149c28eb1", null ],
+    [ "PST_NODE_ASSOCIATED", "pst__file_8h.html#a5ffc8cf8e862e2482342b3da3f0026ac", null ],
     [ "PST_NODE_ATTACHMENT", "pst__file_8h.html#a4e903b15bc84ae772a0ad20f8c2a1a09", null ],
     [ "PST_NODE_FOLDER", "pst__file_8h.html#a1565494210264bfab9310ea43ae7f2f7", null ],
     [ "PST_NODE_MESSAGE", "pst__file_8h.html#a6301fac9a2d9867383f93e572c6e75a6", null ]

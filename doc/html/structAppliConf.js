@@ -2,6 +2,8 @@ var structAppliConf =
 [
     [ "CollectedArtefacts", "structAppliConf_1_1CollectedArtefacts.html", "structAppliConf_1_1CollectedArtefacts" ],
     [ "DeletedFilesSettings", "structAppliConf_1_1DeletedFilesSettings.html", "structAppliConf_1_1DeletedFilesSettings" ],
+    [ "LargeValuesSettings", "structAppliConf_1_1LargeValuesSettings.html", "structAppliConf_1_1LargeValuesSettings" ],
+    [ "FileHeadersSettings", "structAppliConf_1_1FileHeadersSettings.html", "structAppliConf_1_1FileHeadersSettings" ],
     [ "WebServerSettings", "structAppliConf_1_1WebServerSettings.html", "structAppliConf_1_1WebServerSettings" ],
     [ "_debug", "structAppliConf.html#a151893a3524449a4011cf5fc98e6c7b0", null ],
     [ "_dump", "structAppliConf.html#ace615cfa782d49e40b9083dc7ce67ed2", null ],
@@ -15,6 +17,7 @@ var structAppliConf =
     [ "CurrentControlSet", "structAppliConf.html#a0de471ec727ec98a44470b1804c959de", null ],
     [ "deletedFilesSettings", "structAppliConf.html#a380212b467c472af710cfc83c63c8221", null ],
     [ "examinedVersion", "structAppliConf.html#ae6c03aa2cf6416fe24443d56a7c1b902", null ],
+    [ "fileHeadersSettings", "structAppliConf.html#a1c5ee1575d63c843ff8ae656bda0bdc6", null ],
     [ "hConsole", "structAppliConf.html#a35d53149047512b1e19581415c79bdcd", null ],
     [ "jsonFolder", "structAppliConf.html#a3a26143c2fb0494ecbfd13de4a1c9480", null ],
     [ "language", "structAppliConf.html#a77267ef19e528fe9a90bf0777272a737", null ],
@@ -24,6 +27,7 @@ var structAppliConf =
     [ "mountpoint", "structAppliConf.html#a9968074249a92e938580e34c7769e46d", null ],
     [ "name", "structAppliConf.html#a5213c22a5d55c36782dabbeda4791e48", null ],
     [ "profiles", "structAppliConf.html#acebd5e49e779376202a9766407664256", null ],
+    [ "registryLargeValuesSettings", "structAppliConf.html#a0d2603270dab1be5a794764401f18633", null ],
     [ "Software", "structAppliConf.html#a7f9aa7e1f590f754b5952ccc15d7fee1", null ],
     [ "System", "structAppliConf.html#abc7f350a870d4dc5e3a3ffbdc2634d3d", null ],
     [ "systemDrive", "structAppliConf.html#a5f3076de7f30505010ae57b166e615e6", null ],
@@ -31,5 +35,6 @@ var structAppliConf =
     [ "timeZone", "structAppliConf.html#a5e4e7e6aee66141b1eb0ea2fea6c8eba", null ],
     [ "traceProducts", "structAppliConf.html#a4767fae9c0f49594fbabee079c247075", null ],
     [ "undecodedOnVersion", "structAppliConf.html#a9487dcc12dee08b84f0fbcfd8414cc79", null ],
-    [ "webServerSettings", "structAppliConf.html#aebb09c9cd553516c92cc8009ade4de10", null ]
+    [ "webServerSettings", "structAppliConf.html#aebb09c9cd553516c92cc8009ade4de10", null ],
+    [ "wmiLargeValuesSettings", "structAppliConf.html#af3842145f96e2e1fe091d59f1d1a884d", null ]
 ];

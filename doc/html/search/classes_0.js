@@ -15,5 +15,6 @@ var searchData=
   ['archivefilecontent_12',['ArchiveFileContent',['../structArchiveFileContent.html',1,'']]],
   ['artefactentry_13',['ArtefactEntry',['../structArtefactEntry.html',1,'']]],
   ['artefactform_14',['ArtefactForm',['../structArtefactForm.html',1,'']]],
-  ['automaticdestination_15',['AutomaticDestination',['../structAutomaticDestination.html',1,'']]]
+  ['auditsetting_15',['AuditSetting',['../structAuditSetting.html',1,'']]],
+  ['automaticdestination_16',['AutomaticDestination',['../structAutomaticDestination.html',1,'']]]
 ];

@@ -140,10 +140,24 @@ Variables</h2></td></tr>
 <tr class="memitem:a90415342dc981f1c53457bc253f8e4a5" id="r_a90415342dc981f1c53457bc253f8e4a5"><td class="memItemLeft" align="right" valign="top">const uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90415342dc981f1c53457bc253f8e4a5">PST_CREATION_TIME</a> = 0x3007</td></tr>
 <tr class="memitem:ae80a448d57c48f837d2e8fcb693d0e39" id="r_ae80a448d57c48f837d2e8fcb693d0e39"><td class="memItemLeft" align="right" valign="top">const uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae80a448d57c48f837d2e8fcb693d0e39">PST_LAST_MODIFICATION_TIME</a> = 0x3008</td></tr>
 <tr class="memitem:aa587fa7d559ac8fcb2fb3aba117b6729" id="r_aa587fa7d559ac8fcb2fb3aba117b6729"><td class="memItemLeft" align="right" valign="top">const uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa587fa7d559ac8fcb2fb3aba117b6729">PST_DISPLAY_NAME</a> = 0x3001</td></tr>
+<tr class="memitem:ad22e31ef43b92f3f6b6a8498cb2ddd59" id="r_ad22e31ef43b92f3f6b6a8498cb2ddd59"><td class="memItemLeft" align="right" valign="top">const uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad22e31ef43b92f3f6b6a8498cb2ddd59">PST_RULE_STATE</a> = 0x65E9</td></tr>
+<tr class="memdesc:ad22e31ef43b92f3f6b6a8498cb2ddd59"><td class="mdescLeft">&#160;</td><td class="mdescRight">PidTagRuleMessageState: bit 0 enabled.  <br /></td></tr>
+<tr class="memitem:a39809843871680c43ba9cb60633209c8" id="r_a39809843871680c43ba9cb60633209c8"><td class="memItemLeft" align="right" valign="top">const uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a39809843871680c43ba9cb60633209c8">PST_RULE_PROVIDER</a> = 0x65EB</td></tr>
+<tr class="memdesc:a39809843871680c43ba9cb60633209c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">PidTagRuleMessageProvider: who runs it ("RuleOrganizer" for Outlook).  <br /></td></tr>
+<tr class="memitem:ad987f6d1012b2fe6c4458b0c9cabf64b" id="r_ad987f6d1012b2fe6c4458b0c9cabf64b"><td class="memItemLeft" align="right" valign="top">const uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad987f6d1012b2fe6c4458b0c9cabf64b">PST_RULE_NAME</a> = 0x65EC</td></tr>
+<tr class="memdesc:ad987f6d1012b2fe6c4458b0c9cabf64b"><td class="mdescLeft">&#160;</td><td class="mdescRight">PidTagRuleMessageName.  <br /></td></tr>
+<tr class="memitem:a2313f9e02e341a766b6a38bedd5d1f2c" id="r_a2313f9e02e341a766b6a38bedd5d1f2c"><td class="memItemLeft" align="right" valign="top">const uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2313f9e02e341a766b6a38bedd5d1f2c">PST_RULE_SEQUENCE</a> = 0x65F3</td></tr>
+<tr class="memdesc:a2313f9e02e341a766b6a38bedd5d1f2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">PidTagRuleMessageSequence: its rank.  <br /></td></tr>
+<tr class="memitem:a6d8220ccfa8d9c7766cd1f8b5fce7b27" id="r_a6d8220ccfa8d9c7766cd1f8b5fce7b27"><td class="memItemLeft" align="right" valign="top">const uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d8220ccfa8d9c7766cd1f8b5fce7b27">PST_RULE_ACTIONS</a> = 0x0E99</td></tr>
+<tr class="memdesc:a6d8220ccfa8d9c7766cd1f8b5fce7b27"><td class="mdescLeft">&#160;</td><td class="mdescRight">PidTagExtendedRuleMessageActions: binary.  <br /></td></tr>
+<tr class="memitem:afa1288ca4181f43256ef9ec1e5561928" id="r_afa1288ca4181f43256ef9ec1e5561928"><td class="memItemLeft" align="right" valign="top">const uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa1288ca4181f43256ef9ec1e5561928">PST_RULE_CONDITION</a> = 0x0E9A</td></tr>
+<tr class="memdesc:afa1288ca4181f43256ef9ec1e5561928"><td class="mdescLeft">&#160;</td><td class="mdescRight">PidTagExtendedRuleMessageCondition: binary.  <br /></td></tr>
+<tr class="memitem:a6a3dd90e70a4250e205f5f8aa09c495b" id="r_a6a3dd90e70a4250e205f5f8aa09c495b"><td class="memItemLeft" align="right" valign="top">const uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a3dd90e70a4250e205f5f8aa09c495b">PST_RULES_STREAM</a> = 0x6802</td></tr>
+<tr class="memdesc:a6a3dd90e70a4250e205f5f8aa09c495b"><td class="mdescLeft">&#160;</td><td class="mdescRight">PidTagRwRulesStream: Outlook's own rules, binary.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The messages of a PST or OST file: folders, messages, recipients, attachments, bodies — the messaging layer on <a class="el" href="pst__file_8h.html" title="Outlook&#39;s data files, PST and OST, read with WAC&#39;s own code: the node and block layer (NDB) and the l...">pst_file.h</a>. </p>
-<p>A message is a node of type 4 whose parent is a folder (type 2): the node B-tree gives them all, with no need for the folders' contents tables. Its properties are its property context; its recipients and its attachments are table contexts among its subnodes (0x692, 0x671), each attachment a property context of its own subnode. The folder path is built from the folders' display names up to the root folder (0x122).</p>
+<p>A message is a node of type 4 whose parent is a folder (type 2): the node B-tree gives them all, with no need for the folders' contents tables. A folder also holds associated messages (FAI, type 8), hidden from the reader: Outlook's rules (IPM.Rule.Version2.Message, in the Inbox), the forms published in a folder, its views and settings — where an attacker leaves a rule that starts a program, or a form that runs a script (ATT&amp;CK T1137.005, T1137.003). They are read as the messages are. Its properties are its property context; its recipients and its attachments are table contexts among its subnodes (0x692, 0x671), each attachment a property context of its own subnode. The folder path is built from the folders' display names up to the root folder (0x122).</p>
 <p>Checked against pypff (libpff), message by message, on the test corpus: pst_test. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a30ef98941c4afc5af3354ed5dcfed2bd" name="a30ef98941c4afc5af3354ed5dcfed2bd"></a>
@@ -169,7 +183,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Every message of a file, one at a time, its attachments' data read: a mailbox of gigabytes is never held whole in memory. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Every message of a file, the associated ones too, one at a time, its attachments' data read: a mailbox of gigabytes is never held whole in memory. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">file</td><td>the opened file </td></tr>
     <tr><td class="paramname">onMessage</td><td>called for each message, in the node tree's order; the message is released when it returns </td></tr>
@@ -361,6 +375,118 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6d8220ccfa8d9c7766cd1f8b5fce7b27" name="a6d8220ccfa8d9c7766cd1f8b5fce7b27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d8220ccfa8d9c7766cd1f8b5fce7b27">&#9670;&#160;</a></span>PST_RULE_ACTIONS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const uint16_t PST_RULE_ACTIONS = 0x0E99</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>PidTagExtendedRuleMessageActions: binary. </p>
+
+</div>
+</div>
+<a id="afa1288ca4181f43256ef9ec1e5561928" name="afa1288ca4181f43256ef9ec1e5561928"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afa1288ca4181f43256ef9ec1e5561928">&#9670;&#160;</a></span>PST_RULE_CONDITION</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const uint16_t PST_RULE_CONDITION = 0x0E9A</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>PidTagExtendedRuleMessageCondition: binary. </p>
+
+</div>
+</div>
+<a id="ad987f6d1012b2fe6c4458b0c9cabf64b" name="ad987f6d1012b2fe6c4458b0c9cabf64b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad987f6d1012b2fe6c4458b0c9cabf64b">&#9670;&#160;</a></span>PST_RULE_NAME</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const uint16_t PST_RULE_NAME = 0x65EC</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>PidTagRuleMessageName. </p>
+
+</div>
+</div>
+<a id="a39809843871680c43ba9cb60633209c8" name="a39809843871680c43ba9cb60633209c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a39809843871680c43ba9cb60633209c8">&#9670;&#160;</a></span>PST_RULE_PROVIDER</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const uint16_t PST_RULE_PROVIDER = 0x65EB</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>PidTagRuleMessageProvider: who runs it ("RuleOrganizer" for Outlook). </p>
+
+</div>
+</div>
+<a id="a2313f9e02e341a766b6a38bedd5d1f2c" name="a2313f9e02e341a766b6a38bedd5d1f2c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2313f9e02e341a766b6a38bedd5d1f2c">&#9670;&#160;</a></span>PST_RULE_SEQUENCE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const uint16_t PST_RULE_SEQUENCE = 0x65F3</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>PidTagRuleMessageSequence: its rank. </p>
+
+</div>
+</div>
+<a id="ad22e31ef43b92f3f6b6a8498cb2ddd59" name="ad22e31ef43b92f3f6b6a8498cb2ddd59"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad22e31ef43b92f3f6b6a8498cb2ddd59">&#9670;&#160;</a></span>PST_RULE_STATE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const uint16_t PST_RULE_STATE = 0x65E9</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>PidTagRuleMessageState: bit 0 enabled. </p>
+
+</div>
+</div>
+<a id="a6a3dd90e70a4250e205f5f8aa09c495b" name="a6a3dd90e70a4250e205f5f8aa09c495b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a3dd90e70a4250e205f5f8aa09c495b">&#9670;&#160;</a></span>PST_RULES_STREAM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const uint16_t PST_RULES_STREAM = 0x6802</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>PidTagRwRulesStream: Outlook's own rules, binary. </p>
 
 </div>
 </div>

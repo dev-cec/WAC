@@ -126,6 +126,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ad8ccf24f67ddc819b5b5a2fcc543ddfd" id="r_ad8ccf24f67ddc819b5b5a2fcc543ddfd"><td class="memItemLeft" align="right" valign="top">DWORD&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8ccf24f67ddc819b5b5a2fcc543ddfd">OREnumKey</a> (ORHKEY Handle, DWORD dwIndex, PWSTR lpName, PDWORD lpcName, PWSTR lpClass, PDWORD lpcClass, PFILETIME lpftLastWriteTime)</td></tr>
 <tr class="memitem:aa18741be2187ba39766e5ba9035b8f1e" id="r_aa18741be2187ba39766e5ba9035b8f1e"><td class="memItemLeft" align="right" valign="top">DWORD&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa18741be2187ba39766e5ba9035b8f1e">OREnumValue</a> (ORHKEY Handle, DWORD dwIndex, PWSTR lpValueName, PDWORD lpcValueName, PDWORD lpType, PBYTE lpData, PDWORD lpcbData)</td></tr>
 <tr class="memitem:adf4d4b5634c9da9ea5f3e67c01e061d2" id="r_adf4d4b5634c9da9ea5f3e67c01e061d2"><td class="memItemLeft" align="right" valign="top">DWORD&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf4d4b5634c9da9ea5f3e67c01e061d2">ORGetValue</a> (ORHKEY Handle, PCWSTR lpSubKey, PCWSTR lpValue, PDWORD pdwType, PVOID pvData, PDWORD pcbData)</td></tr>
+<tr class="memitem:a535aed0346fa4b6026bf56e015ac5ea1" id="r_a535aed0346fa4b6026bf56e015ac5ea1"><td class="memItemLeft" align="right" valign="top">DWORD&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a535aed0346fa4b6026bf56e015ac5ea1">ORGetKeySecurity</a> (ORHKEY Handle, SECURITY_INFORMATION SecurityInformation, PSECURITY_DESCRIPTOR pSecurityDescriptor, PDWORD lpcbSecurityDescriptor)</td></tr>
 <tr class="memitem:a3696308837c47a9e54ab8e1ae18e5531" id="r_a3696308837c47a9e54ab8e1ae18e5531"><td class="memItemLeft" align="right" valign="top">DWORD&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3696308837c47a9e54ab8e1ae18e5531">ORQueryInfoKey</a> (ORHKEY Handle, PWSTR lpClass, PDWORD lpcClass, PDWORD lpcSubKeys, PDWORD lpcMaxSubKeyLen, PDWORD lpcMaxClassLen, PDWORD lpcValues, PDWORD lpcMaxValueNameLen, PDWORD lpcMaxValueLen, PDWORD lpcbSecurityDescriptor, PFILETIME lpftLastWriteTime)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -391,6 +392,64 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a535aed0346fa4b6026bf56e015ac5ea1" name="a535aed0346fa4b6026bf56e015ac5ea1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a535aed0346fa4b6026bf56e015ac5ea1">&#9670;&#160;</a></span>ORGetKeySecurity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DWORD ORGetKeySecurity </td>
+          <td>(</td>
+          <td class="paramtype">ORHKEY</td>          <td class="paramname"><span class="paramname"><em>Handle</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">SECURITY_INFORMATION</td>          <td class="paramname"><span class="paramname"><em>SecurityInformation</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">PSECURITY_DESCRIPTOR</td>          <td class="paramname"><span class="paramname"><em>pSecurityDescriptor</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">PDWORD</td>          <td class="paramname"><span class="paramname"><em>lpcbSecurityDescriptor</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Describes a key. Every output may be null. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">Handle</td><td>an open key </td></tr>
+    <tr><td class="paramname">lpClass</td><td>receives its class </td></tr>
+    <tr><td class="paramname">lpcClass</td><td>in: size of lpClass in characters; out: length of the class </td></tr>
+    <tr><td class="paramname">lpcSubKeys</td><td>number of subkeys </td></tr>
+    <tr><td class="paramname">lpcMaxSubKeyLen</td><td>longest subkey name, in characters </td></tr>
+    <tr><td class="paramname">lpcMaxClassLen</td><td>longest subkey class, in characters </td></tr>
+    <tr><td class="paramname">lpcValues</td><td>number of values </td></tr>
+    <tr><td class="paramname">lpcMaxValueNameLen</td><td>longest value name, in characters </td></tr>
+    <tr><td class="paramname">lpcMaxValueLen</td><td>largest value data, in bytes </td></tr>
+    <tr><td class="paramname">lpcbSecurityDescriptor</td><td>size of its security descriptor </td></tr>
+    <tr><td class="paramname">lpftLastWriteTime</td><td>its last write time </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>ERROR_SUCCESS, ERROR_MORE_DATA (class buffer), ERROR_BADDB</dd></dl>
+<p>The security descriptor of a key (its "sk" cell), self-relative, whole: owner, group, DACL and SACL (B-095: who may change a service's key). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">Handle</td><td>the key </td></tr>
+    <tr><td class="paramname">SecurityInformation</td><td>what is asked; the whole descriptor is given </td></tr>
+    <tr><td class="paramname">pSecurityDescriptor</td><td>the buffer, or nullptr to learn the size </td></tr>
+    <tr><td class="paramname">lpcbSecurityDescriptor</td><td>its size in bytes; set to the size needed </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>ERROR_SUCCESS, ERROR_INSUFFICIENT_BUFFER (size set), ERROR_INVALID_HANDLE, ERROR_BADDB (no security cell, or one whose announced size passes its cell: never read beyond) </dd></dl>
+
+</div>
+</div>
 <a id="adf4d4b5634c9da9ea5f3e67c01e061d2" name="adf4d4b5634c9da9ea5f3e67c01e061d2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adf4d4b5634c9da9ea5f3e67c01e061d2">&#9670;&#160;</a></span>ORGetValue()</h2>
 
@@ -571,23 +630,6 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Describes a key. Every output may be null. </p><dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">Handle</td><td>an open key </td></tr>
-    <tr><td class="paramname">lpClass</td><td>receives its class </td></tr>
-    <tr><td class="paramname">lpcClass</td><td>in: size of lpClass in characters; out: length of the class </td></tr>
-    <tr><td class="paramname">lpcSubKeys</td><td>number of subkeys </td></tr>
-    <tr><td class="paramname">lpcMaxSubKeyLen</td><td>longest subkey name, in characters </td></tr>
-    <tr><td class="paramname">lpcMaxClassLen</td><td>longest subkey class, in characters </td></tr>
-    <tr><td class="paramname">lpcValues</td><td>number of values </td></tr>
-    <tr><td class="paramname">lpcMaxValueNameLen</td><td>longest value name, in characters </td></tr>
-    <tr><td class="paramname">lpcMaxValueLen</td><td>largest value data, in bytes </td></tr>
-    <tr><td class="paramname">lpcbSecurityDescriptor</td><td>size of its security descriptor </td></tr>
-    <tr><td class="paramname">lpftLastWriteTime</td><td>its last write time </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>ERROR_SUCCESS, ERROR_MORE_DATA (class buffer), ERROR_BADDB </dd></dl>
 
 </div>
 </div>

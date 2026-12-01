@@ -16,5 +16,6 @@ var searchData=
   ['trustrootcertificates_13',['TrustRootCertificates',['../translations_8h.html#acc7082841e5456e12d5a73ab5197ebd4a1c953c55e1437215a5e8dc8160c69d16',1,'translations.h']]],
   ['trustroots_14',['TrustRoots',['../translations_8h.html#acc7082841e5456e12d5a73ab5197ebd4a574b7a361f5687857fe1efdf43305dd2',1,'translations.h']]],
   ['trustrootsmissing_15',['TrustRootsMissing',['../translations_8h.html#acc7082841e5456e12d5a73ab5197ebd4a747dd5d74cc78eb83dd70d7f7574e285',1,'translations.h']]],
-  ['trustwriting_16',['TrustWriting',['../translations_8h.html#acc7082841e5456e12d5a73ab5197ebd4aab6c555b0394b06380e82beaea77ea66',1,'translations.h']]]
+  ['trustwriting_16',['TrustWriting',['../translations_8h.html#acc7082841e5456e12d5a73ab5197ebd4aab6c555b0394b06380e82beaea77ea66',1,'translations.h']]],
+  ['typedpath_17',['TypedPath',['../registry__lot2_8h.html#a6b505c3ddb0a0da10152108255dbd5eba4968f459b3beb1fc3b9ca465b7588bd2',1,'registry_lot2.h']]]
 ];

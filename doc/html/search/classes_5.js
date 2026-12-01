@@ -9,12 +9,15 @@ var searchData=
   ['favoriteshellitem_6',['FavoriteShellitem',['../structFavoriteShellitem.html',1,'']]],
   ['fileattributes_7',['FileAttributes',['../structFileAttributes.html',1,'']]],
   ['fileentryshellitem_8',['FileEntryShellItem',['../structFileEntryShellItem.html',1,'']]],
-  ['filename_9',['Filename',['../structFilename.html',1,'']]],
-  ['filesource_10',['FileSource',['../classFileSource.html',1,'']]],
-  ['filevolumesource_11',['FileVolumeSource',['../classFileVolumeSource.html',1,'']]],
-  ['firewall_12',['Firewall',['../classFirewall.html',1,'']]],
-  ['firewalllog_13',['FirewallLog',['../classFirewallLog.html',1,'']]],
-  ['firewallrule_14',['FirewallRule',['../structFirewallRule.html',1,'']]],
-  ['foldertypenames_15',['FolderTypeNames',['../structFolderTypeNames.html',1,'']]],
-  ['fsflags_16',['FsFlags',['../structFsFlags.html',1,'']]]
+  ['filehead_9',['FileHead',['../structFileHead.html',1,'']]],
+  ['fileheaders_10',['FileHeaders',['../classFileHeaders.html',1,'']]],
+  ['fileheaderssettings_11',['FileHeadersSettings',['../structAppliConf_1_1FileHeadersSettings.html',1,'AppliConf']]],
+  ['filename_12',['Filename',['../structFilename.html',1,'']]],
+  ['filesource_13',['FileSource',['../classFileSource.html',1,'']]],
+  ['filevolumesource_14',['FileVolumeSource',['../classFileVolumeSource.html',1,'']]],
+  ['firewall_15',['Firewall',['../classFirewall.html',1,'']]],
+  ['firewalllog_16',['FirewallLog',['../classFirewallLog.html',1,'']]],
+  ['firewallrule_17',['FirewallRule',['../structFirewallRule.html',1,'']]],
+  ['foldertypenames_18',['FolderTypeNames',['../structFolderTypeNames.html',1,'']]],
+  ['fsflags_19',['FsFlags',['../structFsFlags.html',1,'']]]
 ];

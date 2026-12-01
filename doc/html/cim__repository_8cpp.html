@@ -116,6 +116,7 @@ Functions</h2></td></tr>
 <tr class="memitem:adab29387d887e807e30df2ae4125a6bd" id="r_adab29387d887e807e30df2ae4125a6bd"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adab29387d887e807e30df2ae4125a6bd">cimNameHash</a> (const std::wstring &amp;name, bool md5)</td></tr>
 <tr class="memitem:a99ce3cba5f25134bab88e2a591105c0a" id="r_a99ce3cba5f25134bab88e2a591105c0a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99ce3cba5f25134bab88e2a591105c0a">parseCimClass</a> (const std::vector&lt; uint8_t &gt; &amp;b, <a class="el" href="structCimClass.html">CimClass</a> &amp;c)</td></tr>
 <tr class="memitem:a361ef0e6b55d5f658b05ef386157e13b" id="r_a361ef0e6b55d5f658b05ef386157e13b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a361ef0e6b55d5f658b05ef386157e13b">parseCimInstance</a> (const std::vector&lt; uint8_t &gt; &amp;b, const std::vector&lt; const <a class="el" href="structCimClass.html">CimClass</a> * &gt; &amp;chain, <a class="el" href="cim__repository_8h.html#a9456bd90d92568cb23df79460edbcc00">CimValues</a> &amp;out, bool xp)</td></tr>
+<tr class="memitem:ad2914425368acce6e82f5c1eb0a27b03" id="r_ad2914425368acce6e82f5c1eb0a27b03"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2914425368acce6e82f5c1eb0a27b03">parseCimClassDefaults</a> (const std::vector&lt; const <a class="el" href="structCimClass.html">CimClass</a> * &gt; &amp;chain, <a class="el" href="cim__repository_8h.html#a9456bd90d92568cb23df79460edbcc00">CimValues</a> &amp;out)</td></tr>
 <tr class="memitem:a0e4dbb2bae0cf2daf15fb5fb310dc8a2" id="r_a0e4dbb2bae0cf2daf15fb5fb310dc8a2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e4dbb2bae0cf2daf15fb5fb310dc8a2">parseCimMappings</a> (const std::vector&lt; uint8_t &gt; &amp;file, <a class="el" href="structCimMapping.html">CimMapping</a> &amp;data, <a class="el" href="structCimMapping.html">CimMapping</a> &amp;index, bool xp)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -176,6 +177,35 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>false if a length does not fit in the record </dd></dl>
+
+</div>
+</div>
+<a id="ad2914425368acce6e82f5c1eb0a27b03" name="ad2914425368acce6e82f5c1eb0a27b03"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2914425368acce6e82f5c1eb0a27b03">&#9670;&#160;</a></span>parseCimClassDefaults()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool parseCimClassDefaults </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; const <a class="el" href="structCimClass.html">CimClass</a> * &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>chain</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="cim__repository_8h.html#a9456bd90d92568cb23df79460edbcc00">CimValues</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The default values a class definition holds itself — not those it inherits: a class an intruder defines may keep its payload there, with no instance at all (T1027.011). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">chain</td><td>the class and its ancestors, the root first </td></tr>
+    <tr><td class="paramname">out</td><td>receives them, by property name </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>false if the definition does not fit its layout </dd></dl>
 
 </div>
 </div>

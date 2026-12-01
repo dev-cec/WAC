@@ -139,6 +139,7 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a25ac644758a9811b386c8ee7f2ebd04f"><td class="mdescLeft">&#160;</td><td class="mdescRight">fingerprints of the ServiceDll, if <span class="tt">--binary</span>  <br /></td></tr>
 <tr class="memitem:a3bcd55f0cf858b1da7d0576c78e19534" id="r_a3bcd55f0cf858b1da7d0576c78e19534"><td class="memItemLeft" align="right" valign="top">FILETIME&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3bcd55f0cf858b1da7d0576c78e19534">lastWriteTimeUtc</a> = { 0, 0 }</td></tr>
 <tr class="memdesc:a3bcd55f0cf858b1da7d0576c78e19534"><td class="mdescLeft">&#160;</td><td class="mdescRight">last write to the key, in UTC  <br /></td></tr>
+<tr class="memitem:a542d2d584f427ea03c3b7680ed4f66f7" id="r_a542d2d584f427ea03c3b7680ed4f66f7"><td class="memItemLeft" align="right" valign="top">std::vector&lt; BYTE &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a542d2d584f427ea03c3b7680ed4f66f7">keySecurity</a></td></tr>
 <tr class="memitem:a0d2e8a7a13cbebf7232be26627826ae8" id="r_a0d2e8a7a13cbebf7232be26627826ae8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0d2e8a7a13cbebf7232be26627826ae8">stateRead</a> = false</td></tr>
 <tr class="memdesc:a0d2e8a7a13cbebf7232be26627826ae8"><td class="mdescLeft">&#160;</td><td class="mdescRight">true if the SCM answered for this service  <br /></td></tr>
 <tr class="memitem:adc14d1350ea234e7799b8dd1336e2199" id="r_adc14d1350ea234e7799b8dd1336e2199"><td class="memItemLeft" align="right" valign="top">std::wstring&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc14d1350ea234e7799b8dd1336e2199">serviceStatus</a></td></tr>
@@ -200,6 +201,21 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>services it depends on (DependOnService) </p>
+
+</div>
+</div>
+<a id="a542d2d584f427ea03c3b7680ed4f66f7" name="a542d2d584f427ea03c3b7680ed4f66f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a542d2d584f427ea03c3b7680ed4f66f7">&#9670;&#160;</a></span>keySecurity</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;BYTE&gt; ServiceStruct::keySecurity</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The key's security descriptor, self-relative, as the hive holds it (B-095, T1574.011): who may change ImagePath takes the service. Empty when the hive gives none. </p>
 
 </div>
 </div>

@@ -114,6 +114,7 @@ Variables</h2></td></tr>
 <tr class="memitem:a3426ef6ecf6b4c42672b434a97238fed" id="r_a3426ef6ecf6b4c42672b434a97238fed"><td class="memItemLeft" align="right" valign="top">const wchar_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3426ef6ecf6b4c42672b434a97238fed">SESSIONS</a></td></tr>
 <tr class="memdesc:a3426ef6ecf6b4c42672b434a97238fed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Query of the open sessions through LSA / Terminal <a class="el" href="structServices.html">Services</a>.  <br /></td></tr>
 <tr class="memitem:a463c7f177799a7c6e21b4f6a728721e9" id="r_a463c7f177799a7c6e21b4f6a728721e9"><td class="memItemLeft" align="right" valign="top">const wchar_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a463c7f177799a7c6e21b4f6a728721e9">NETWORK</a></td></tr>
+<tr class="memitem:a988d4d08e62ca70aa5bdddebf460b7e0" id="r_a988d4d08e62ca70aa5bdddebf460b7e0"><td class="memItemLeft" align="right" valign="top">const wchar_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a988d4d08e62ca70aa5bdddebf460b7e0">DNS_CACHE_WMI</a></td></tr>
 <tr class="memitem:a0f4e23dd36a28a486fe8d93c7f381d9d" id="r_a0f4e23dd36a28a486fe8d93c7f381d9d"><td class="memItemLeft" align="right" valign="top">const wchar_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f4e23dd36a28a486fe8d93c7f381d9d">USB_WRITE</a></td></tr>
 <tr class="memdesc:a0f4e23dd36a28a486fe8d93c7f381d9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write to the collection medium (the USB key), never to the target.  <br /></td></tr>
 <tr class="memitem:a2851d886859c5bd0d3cd4136f8b2cffe" id="r_a2851d886859c5bd0d3cd4136f8b2cffe"><td class="memItemLeft" align="right" valign="top">const wchar_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2851d886859c5bd0d3cd4136f8b2cffe">CLOCK</a></td></tr>
@@ -144,6 +145,25 @@ Variables</h2></td></tr>
 <div class="line">                              L<span class="stringliteral">&quot;time-of-day information: in-memory queries, no artefact touched.&quot;</span></div>
 </div><!-- fragment -->
 <p>reading of the clock and of the boot time: in-memory queries, no artefact touched </p>
+
+</div>
+</div>
+<a id="a988d4d08e62ca70aa5bdddebf460b7e0" name="a988d4d08e62ca70aa5bdddebf460b7e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a988d4d08e62ca70aa5bdddebf460b7e0">&#9670;&#160;</a></span>DNS_CACHE_WMI</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const wchar_t * Footprint::DNS_CACHE_WMI</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= L<span class="stringliteral">&quot;One WMI query (ROOT\\StandardCimv2, MSFT_DNSClientCache), made &quot;</span></div>
+<div class="line">                              L<span class="stringliteral">&quot;only because this Windows refuses the DNS cache enumeration to WAC: &quot;</span></div>
+<div class="line">                              L<span class="stringliteral">&quot;the WMI provider host answers it, and the &quot;</span></div>
+<div class="line">                              L<span class="stringliteral">&quot;Microsoft-Windows-WMI-Activity/Operational log records the query.&quot;</span></div>
+</div><!-- fragment --><p>The DNS cache read through WMI where dnsapi refuses it (<a class="el" href="network_8cpp.html" title="The network state, observed live (see network.h).">network.cpp</a>): a query the WMI-Activity log records. </p>
 
 </div>
 </div>
@@ -269,9 +289,11 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">= L<span class="stringliteral">&quot;Reading of the TCP/IP stack&#39;s tables (connections, ARP/NDP &quot;</span></div>
-<div class="line">                              L<span class="stringliteral">&quot;neighbours, interfaces, routes) through iphlpapi, loaded from &quot;</span></div>
-<div class="line">                              L<span class="stringliteral">&quot;System32 for this purpose: in-memory queries, no packet sent.&quot;</span></div>
-</div><!-- fragment --><p>Reading of the TCP/IP stack's tables (connections, neighbours, interfaces, routes): in-memory, no packet sent. </p>
+<div class="line">                              L<span class="stringliteral">&quot;neighbours, interfaces, routes) through iphlpapi, and of the DNS &quot;</span></div>
+<div class="line">                              L<span class="stringliteral">&quot;client&#39;s cache through dnsapi (a local call to the DNS client &quot;</span></div>
+<div class="line">                              L<span class="stringliteral">&quot;service), both loaded from System32 for this purpose: in-memory &quot;</span></div>
+<div class="line">                              L<span class="stringliteral">&quot;queries, no packet sent, no name resolved.&quot;</span></div>
+</div><!-- fragment --><p>Reading of the TCP/IP stack's tables (connections, neighbours, interfaces, routes) and of the DNS client's cache: in-memory, no packet sent. </p>
 
 </div>
 </div>

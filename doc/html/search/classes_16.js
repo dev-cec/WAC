@@ -16,8 +16,9 @@ var searchData=
   ['wevtvaluemap_13',['WevtValueMap',['../structWevtValueMap.html',1,'']]],
   ['windowsrelease_14',['WindowsRelease',['../structWindowsRelease.html',1,'']]],
   ['windowsversion_15',['WindowsVersion',['../structWindowsVersion.html',1,'']]],
-  ['wmipersistence_16',['WmiPersistence',['../classWmiPersistence.html',1,'']]],
-  ['wmisubscriptionobject_17',['WmiSubscriptionObject',['../structWmiSubscriptionObject.html',1,'']]],
-  ['wordwheelqueries_18',['WordWheelQueries',['../classWordWheelQueries.html',1,'']]],
-  ['writtentime_19',['WrittenTime',['../structWrittenTime.html',1,'']]]
+  ['wmilargevalues_16',['WmiLargeValues',['../classWmiLargeValues.html',1,'']]],
+  ['wmipersistence_17',['WmiPersistence',['../classWmiPersistence.html',1,'']]],
+  ['wmisubscriptionobject_18',['WmiSubscriptionObject',['../structWmiSubscriptionObject.html',1,'']]],
+  ['wordwheelqueries_19',['WordWheelQueries',['../classWordWheelQueries.html',1,'']]],
+  ['writtentime_20',['WrittenTime',['../structWrittenTime.html',1,'']]]
 ];
