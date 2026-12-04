@@ -4,8 +4,8 @@
 %
 % Build (LuaLaTeX, as the editor's recipe; build artefacts removed after):
 %     ../build-docs.sh testing_FR.tex
-% The cover page is ../cover_tests_FR.png, derived from ../cover_FR.png by
-% ../retitle-cover.py. The layout is ../wac-style.tex, shared with the user manual.
+% The cover page is drawn by ../wac-style.tex, with this document's title; the
+% project's background and texts are in ../cover-layout.tex.
 
 \documentclass[11pt,a4paper,oneside]{report}
 
@@ -26,7 +26,8 @@
 
 % ============================================================ COVER PAGE
 \pagenumbering{roman}
-\coverpage{cover_tests_FR.png}
+\covertitle{Guide des tests}
+\coverpage
 
 % ============================================================ INFORMATION PAGE
 \thispagestyle{empty}

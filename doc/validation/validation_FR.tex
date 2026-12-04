@@ -4,8 +4,8 @@
 %
 % Build (LuaLaTeX, as the editor's recipe; build artefacts removed after):
 %     ../build-docs.sh validation_FR.tex
-% The cover page is ../cover_validation_FR.png, derived from ../cover_FR.png by
-% ../retitle-cover.py. The layout is ../wac-style.tex, shared with every WAC document.
+% The cover page is drawn by ../wac-style.tex, with this document's title; the
+% project's background and texts are in ../cover-layout.tex.
 %
 % This report says WHAT is verified and what it guarantees; how to run each test
 % by hand is in the testing guide (../tests/testing_FR.tex).
@@ -29,7 +29,8 @@
 
 % ============================================================ COVER PAGE
 \pagenumbering{roman}
-\coverpage{cover_validation_FR.png}
+\covertitle{Dossier de validation}
+\coverpage
 
 % ============================================================ INFORMATION PAGE
 \thispagestyle{empty}

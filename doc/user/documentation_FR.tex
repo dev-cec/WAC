@@ -4,7 +4,7 @@
 %
 % Build (LuaLaTeX, as the editor's recipe; build artefacts removed after):
 %     ../build-docs.sh documentation_FR.tex
-% The cover page is ../cover_FR.png.
+% The cover page is drawn by ../wac-style.tex (texts and positions: ../cover-layout.tex).
 
 \documentclass[11pt,a4paper,oneside]{report}
 
@@ -25,7 +25,8 @@
 
 % ============================================================ COVER PAGE
 \pagenumbering{roman}
-\coverpage{cover_FR.png}
+\covertitle{Documentation}
+\coverpage
 
 % ============================================================ INFORMATION PAGE
 \thispagestyle{empty}

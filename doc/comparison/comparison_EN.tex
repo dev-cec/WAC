@@ -4,8 +4,8 @@
 %
 % Build (LuaLaTeX, as the editor's recipe; build artefacts removed after):
 %     ../build-docs.sh comparison_EN.tex
-% The cover page is ../cover_comparison_EN.png, derived from ../cover_EN.png by
-% ../retitle-cover.py. The layout is ../wac-style.tex, shared with every WAC document.
+% The cover page is drawn by ../wac-style.tex, with this document's title; the
+% project's background and texts are in ../cover-layout.tex.
 %
 % Every figure comes from backlog/B-015 and the runs of vmtest/ez-compare.sh and
 % vmtest/kape-compare.sh, which reproduce them.
@@ -29,7 +29,8 @@
 
 % ============================================================ COVER PAGE
 \pagenumbering{roman}
-\coverpage{cover_comparison_EN.png}
+\covertitle{Against KAPE and EZ}
+\coverpage
 
 % ============================================================ INFORMATION PAGE
 \thispagestyle{empty}

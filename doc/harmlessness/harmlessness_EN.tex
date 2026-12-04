@@ -4,8 +4,8 @@
 %
 % Build (LuaLaTeX, as the editor's recipe; build artefacts removed after):
 %     ../build-docs.sh harmlessness_EN.tex
-% The cover page is ../cover_harmlessness_EN.png, derived from ../cover_EN.png by
-% ../retitle-cover.py. The layout is ../wac-style.tex, shared with every WAC document.
+% The cover page is drawn by ../wac-style.tex, with this document's title; the
+% project's background and texts are in ../cover-layout.tex.
 %
 % This file says WHAT WAC does to the examined machine, every trace included, and
 % HOW that is verified. It is to be revised with every change that touches a
@@ -30,7 +30,8 @@
 
 % ============================================================ COVER PAGE
 \pagenumbering{roman}
-\coverpage{cover_harmlessness_EN.png}
+\covertitle{Harmlessness file}
+\coverpage
 
 % ============================================================ INFORMATION PAGE
 \thispagestyle{empty}

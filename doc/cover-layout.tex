@@ -1,0 +1,48 @@
+% cover-layout.tex — the cover page of WAC's documents: its background and
+% its texts, drawn by \coverpage of wac-style.tex. Specific to WAC (wac-style.tex
+% itself is shared with WAE, byte for byte).
+%
+% The background, cover-background.png (1024 x 1536), is the former cover with
+% every text erased: the texts are now set here, in the language of the
+% document. Positions and sizes are in pixels of that image, measured on the
+% former cover: x is the left edge of a line, the second figure its baseline.
+% Colours were sampled from the former text (darkest quarter of its pixels).
+% Fonts (SIL Open Font License, fonts/): Nunito Sans 450, Figtree 600,
+% Montserrat 500 and 800 — the ones identified on the former cover.
+
+\def\waccoverbackground{cover-background.png}
+\definecolor{waccoverpublisher}{HTML}{416DA4}
+\definecolor{waccovertitle}{HTML}{326CA8}
+\definecolor{waccoverproduct}{HTML}{010D22}
+\definecolor{waccoversubtitle}{HTML}{3B6DA5}
+\definecolor{waccoverlabels}{HTML}{165CB1}
+\definecolor{waccovermotto}{HTML}{1862B7}
+
+% Size (px), letter spacing (em), x, first baseline, then the line pitch of a
+% block of several lines (its lines are separated by \\ in the texts below).
+\def\waccoverpublisherat{{18.31}{0.04}{70}{274}}
+\def\waccovertitleat{{82.75}{73}{373}}
+\def\waccovertitlefont{\wac@font@title}
+\def\waccoverproductat{{66.45}{71}{448}{76}}
+\def\waccoversubtitleat{{40.17}{74}{602}{48}}
+\def\waccoverlabelsat{{14.5}{0.16}{70}{227}{381}{1408}{21}}
+\def\waccovermottoat{{14.3}{0.16}{603}{1351}{21}}
+
+% Texts of each language. The title and the subtitle are defaults: a document
+% sets its own with \covertitle{...} and \coversubtitle{line\\line...}.
+\@namedef{waccover@french}{%
+  \def\waccoverpublisher{Créé par le Centre d’Excellence Cyberdéfense Aérospatiale (CEC)}%
+  \def\waccoverproduct{WAC (Windows Artefacts\\Collector)}%
+  \def\waccoverdefaulttitle{Documentation}%
+  \def\waccoverdefaultsubtitle{Logiciel de prélèvement d’artefacts Windows\\pour l’investigation numérique}%
+  \def\waccoverlabels{{ARTEFACTS\\SYSTÈME}{FICHIERS\\UTILISATEUR}{PREUVES\\NUMÉRIQUES}}%
+  \def\waccovermotto{UN OUTIL AU SERVICE\\DE L’INVESTIGATION\\NUMÉRIQUE}%
+}
+\@namedef{waccover@english}{%
+  \def\waccoverpublisher{Created by the Aerospace Cyber Defence Centre of Excellence (CEC)}%
+  \def\waccoverproduct{WAC (Windows Artefacts\\Collector)}%
+  \def\waccoverdefaulttitle{Documentation}%
+  \def\waccoverdefaultsubtitle{Windows artefact collection software\\for digital forensic investigation}%
+  \def\waccoverlabels{{SYSTEM\\ARTEFACTS}{USER\\FILES}{DIGITAL\\EVIDENCE}}%
+  \def\waccovermotto{A TOOL IN SUPPORT\\OF DIGITAL\\INVESTIGATION}%
+}

@@ -1125,23 +1125,24 @@ cmp /tmp/out/events.json /tmp/out2/events.json   # must be silent
   `verifier-consigne.ps1|.sh` (French) check the seal and every exhibit of a
   collection, from Windows or Linux — their sources in `sources/scripts`,
   copied into `bin/` with `WAC.exe` by the build; `sources/verify_exhibits_test.sh` tests the
-  two `.sh` on forged collections. The English cover
-  page, `doc/cover_EN.png`, is generated from the French one by
-  `doc/translate-cover.py`, which repaints its text in the same fonts and
-  layout.
+  two `.sh` on forged collections. The cover page is drawn by
+  `doc/wac-style.tex`: a background without text (`doc/cover-background.png`)
+  and, over it, the texts of the document's language, in the fonts of
+  `doc/fonts/` (SIL Open Font License); the texts, colours and positions are in
+  `doc/cover-layout.tex`.
 - **Testing guide**, in English and French: `doc/tests/testing_EN.pdf` and
   `doc/tests/testing_FR.pdf`. How to run each test by hand — the VM cycle
   and its cross-checks, the format harnesses, the robustness harnesses — what
-  each one proves and does not prove, and how to read a failure. Its covers are
-  derived from the manual's by `doc/retitle-cover.py`, which changes only
-  the title. Every document shares one layout, `doc/wac-style.tex`.
+  each one proves and does not prove, and how to read a failure. Every
+  document shares one layout and cover, `doc/wac-style.tex`; each sets only its
+  title (`\covertitle`).
 - **Validation report**, in English and French:
   `doc/validation/validation_EN.pdf` and `validation_FR.pdf`. What
   establishes WAC's quality: the checks WAC runs itself during every
   collection, the test programs and their judges, the VM cycle and the
   cross-checks of `check-json.py`, the cross-checks on a real collection — with
   the reference result of each, the defects each one caught, and the limits of
-  what they guarantee. Same template, cover retitled by `retitle-cover.py`.
+  what they guarantee. Same template, with its own cover title.
 - **Harmlessness file**, in English and French:
   `doc/harmlessness/harmlessness_EN.pdf` and `harmlessness_FR.pdf`. What
   WAC does to the examined machine: every trace, operation by operation, what
