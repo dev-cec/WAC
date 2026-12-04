@@ -2,7 +2,7 @@
 
 | Statut | Priorité | Effort |
 |---|---|---|
-| fait | P2 | moyen |
+| fait (1f9c7e6f) | P2 | moyen |
 
 ## Pourquoi
 Demande de l'utilisateur (2026-12-04) : « remplacer la mise en page actuelle
